@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Home | GameArena{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'main/css/main.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="arena-section">
+
+    <div class="arena-container">
+
+        <h1 class="page-title">
+            Welcome to
+            <span class="text-arena">GameArena</span>
+        </h1>
+
+        <p class="text-arena-muted">
+            Play. Compete. Win.
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main/js/main.js' %}"></script>
+{% endblock %}

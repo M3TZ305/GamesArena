@@ -1,0 +1,884 @@
+/* 1. DARK MODE */
+
+:root,
+[data-bs-theme="dark"] {
+
+    --arena-bg: #07141e;
+    --arena-surface: #10232e;
+    --arena-surface-hover: #17313e;
+    --arena-navbar: #08151f;
+
+    --arena-primary: #00e5e5;
+    --arena-primary-hover: #00c5c5;
+    --arena-primary-contrast: #07141e;
+    --arena-primary-soft: rgba(0, 229, 229, 0.10);
+
+    --arena-text: #f5f7fa;
+    --arena-muted: #94a3b8;
+    --arena-border: #29414d;
+
+    --arena-success: #22c55e;
+    --arena-warning: #f59e0b;
+    --arena-danger: #ef4444;
+
+    --arena-radius: 12px;
+    --arena-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+    --arena-transition: 0.2s ease;
+
+    --bs-body-bg: var(--arena-bg);
+    --bs-body-color: var(--arena-text);
+    --bs-border-color: var(--arena-border);
+    --bs-secondary-color: var(--arena-muted);
+    --bs-tertiary-bg: var(--arena-surface);
+}
+
+
+/* 2. LIGHT MODE */
+
+[data-bs-theme="light"] {
+
+    --arena-bg: #f5f7fa;
+    --arena-surface: #ffffff;
+    --arena-surface-hover: #edf2f7;
+    --arena-navbar: #ffffff;
+
+    --arena-primary: #008b91;
+    --arena-primary-hover: #00777c;
+    --arena-primary-contrast: #ffffff;
+    --arena-primary-soft: rgba(0, 139, 145, 0.08);
+
+    --arena-text: #0f172a;
+    --arena-muted: #475569;
+    --arena-border: #dce3eb;
+
+    --arena-success: #15803d;
+    --arena-warning: #a16207;
+    --arena-danger: #dc2626;
+
+    --arena-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+}
+
+
+/* 3. GLOBAL RESET */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    font-family: "Inter", sans-serif;
+    background: var(--arena-bg);
+    color: var(--arena-text);
+
+    transition:
+        background-color var(--arena-transition),
+        color var(--arena-transition);
+}
+
+main {
+    flex: 1;
+    min-width: 0;
+}
+
+a {
+    color: var(--arena-primary);
+    text-decoration: none;
+    transition: color var(--arena-transition);
+}
+
+a:hover {
+    color: var(--arena-primary-hover);
+}
+
+img {
+    max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+    font-family: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--arena-text);
+    font-weight: 700;
+}
+
+:focus-visible {
+    outline: 2px solid var(--arena-primary);
+    outline-offset: 3px;
+}
+
+::selection {
+    background: var(--arena-primary);
+    color: var(--arena-primary-contrast);
+}
+
+
+/* 4. SHARED CONTAINER */
+
+.arena-container {
+    width: 100%;
+    max-width: 1600px;
+    padding: 0 5%;
+    margin: 0 auto;
+}
+
+.arena-section {
+    padding: 40px 0;
+}
+
+
+/* 5. BRAND */
+
+.arena-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+
+    margin: 0;
+    padding: 0;
+
+    color: var(--arena-text);
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    white-space: nowrap;
+}
+
+.arena-brand:hover {
+    color: var(--arena-text);
+}
+
+.arena-brand i {
+    color: var(--arena-text);
+    font-size: 34px;
+    line-height: 1;
+}
+
+.brand-name {
+    color: var(--arena-text);
+}
+
+.brand-accent {
+    color: var(--arena-primary);
+}
+
+
+/* 6. NAVBAR */
+
+.arena-navbar {
+    min-height: 60px;
+    padding: 0;
+
+    background: var(--arena-navbar);
+    border-bottom: 1px solid var(--arena-border);
+
+    z-index: 1030;
+}
+
+.arena-navbar-container {
+    width: 100%;
+    max-width: 1800px;
+    margin: 0 auto;
+    padding: 0 5%;
+}
+
+.arena-nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+}
+
+.arena-navbar .nav-link {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    height: 60px;
+    padding: 0 10px !important;
+
+    color: var(--arena-text);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.arena-navbar .nav-link:hover {
+    color: var(--arena-primary);
+}
+
+.arena-navbar .nav-link.active {
+    color: var(--arena-text);
+    font-weight: 700;
+}
+
+.arena-navbar .nav-link.active::after {
+    content: "";
+
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    height: 4px;
+
+    background: var(--arena-primary);
+}
+
+.navbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    min-width: 0;
+}
+
+.navbar-toggler {
+    border-color: var(--arena-border);
+}
+
+
+/* 7. NAVBAR SEARCH */
+
+.arena-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: 280px;
+    height: 36px;
+    padding: 0 14px;
+
+    background: var(--arena-surface);
+    border: 1px solid var(--arena-border);
+    border-radius: 30px;
+}
+
+.arena-search:focus-within {
+    border-color: var(--arena-primary);
+}
+
+.arena-search button {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--arena-muted);
+}
+
+.arena-search input {
+    width: 100%;
+    min-width: 0;
+
+    background: transparent;
+    border: none;
+    outline: none;
+
+    color: var(--arena-text);
+    font-size: 12px;
+}
+
+.arena-search input::placeholder {
+    color: var(--arena-muted);
+}
+
+
+/* 8. ICON BUTTONS */
+
+.icon-button {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+    padding: 0;
+
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 50%;
+
+    color: var(--arena-text);
+    font-size: 20px;
+    cursor: pointer;
+
+    transition: all var(--arena-transition);
+}
+
+.icon-button:hover:not(:disabled) {
+    color: var(--arena-primary);
+    background: var(--arena-primary-soft);
+}
+
+.profile-button {
+    border: 1.5px solid var(--arena-primary);
+}
+
+.notification-button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+
+/* 9. BUTTONS */
+
+.btn {
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.btn-primary {
+    --bs-btn-color: var(--arena-primary-contrast);
+    --bs-btn-bg: var(--arena-primary);
+    --bs-btn-border-color: var(--arena-primary);
+
+    --bs-btn-hover-color: var(--arena-primary-contrast);
+    --bs-btn-hover-bg: var(--arena-primary-hover);
+    --bs-btn-hover-border-color: var(--arena-primary-hover);
+
+    --bs-btn-active-color: var(--arena-primary-contrast);
+    --bs-btn-active-bg: var(--arena-primary-hover);
+    --bs-btn-active-border-color: var(--arena-primary-hover);
+
+    --bs-btn-disabled-color: var(--arena-primary-contrast);
+    --bs-btn-disabled-bg: var(--arena-primary);
+    --bs-btn-disabled-border-color: var(--arena-primary);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--arena-primary);
+    --bs-btn-border-color: var(--arena-primary);
+
+    --bs-btn-hover-color: var(--arena-primary-contrast);
+    --bs-btn-hover-bg: var(--arena-primary);
+    --bs-btn-hover-border-color: var(--arena-primary);
+
+    --bs-btn-active-color: var(--arena-primary-contrast);
+    --bs-btn-active-bg: var(--arena-primary);
+    --bs-btn-active-border-color: var(--arena-primary);
+}
+
+.btn-rounded {
+    border-radius: 30px;
+}
+
+
+/* 10. CARDS AND PANELS */
+
+.card,
+.arena-card,
+.arena-panel {
+    background: var(--arena-surface);
+    border: 1px solid var(--arena-border);
+    border-radius: var(--arena-radius);
+
+    color: var(--arena-text);
+    box-shadow: var(--arena-shadow);
+}
+
+.arena-panel {
+    padding: 24px;
+}
+
+.arena-card {
+    overflow: hidden;
+
+    transition:
+        transform var(--arena-transition),
+        border-color var(--arena-transition);
+}
+
+.arena-card-hover:hover {
+    transform: translateY(-4px);
+    border-color: var(--arena-primary);
+}
+
+.arena-card-body {
+    padding: 20px;
+}
+
+
+/* 11. HEADINGS */
+
+.page-title {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+
+    margin-bottom: 20px;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.section-title i {
+    color: var(--arena-primary);
+}
+
+.section-link {
+    color: var(--arena-primary);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.text-arena {
+    color: var(--arena-primary) !important;
+}
+
+.text-arena-muted {
+    color: var(--arena-muted) !important;
+}
+
+
+/* 12. FORMS */
+
+.form-label {
+    color: var(--arena-text);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.form-control,
+.form-select {
+    background-color: var(--arena-bg);
+    color: var(--arena-text);
+
+    border: 1px solid var(--arena-border);
+    border-radius: 8px;
+
+    padding: 11px 14px;
+    font-size: 14px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--arena-bg);
+    color: var(--arena-text);
+
+    border-color: var(--arena-primary);
+    box-shadow: 0 0 0 3px var(--arena-primary-soft);
+}
+
+.form-control::placeholder {
+    color: var(--arena-muted);
+}
+
+.form-text {
+    color: var(--arena-muted);
+}
+
+.form-check-input:checked {
+    background-color: var(--arena-primary);
+    border-color: var(--arena-primary);
+}
+
+
+/* 13. TABLES */
+
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--arena-text);
+    --bs-table-border-color: var(--arena-border);
+    --bs-table-hover-bg: var(--arena-surface-hover);
+    --bs-table-hover-color: var(--arena-text);
+
+    margin-bottom: 0;
+}
+
+.table thead th {
+    padding: 15px;
+    color: var(--arena-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.table tbody td {
+    padding: 15px;
+    vertical-align: middle;
+}
+
+
+/* 14. TOURNAMENT STATUS */
+
+.arena-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    border-radius: 30px;
+    padding: 5px 12px;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-live {
+    color: var(--arena-success);
+    background: rgba(34, 197, 94, 0.12);
+}
+
+.status-registration {
+    color: var(--arena-primary);
+    background: var(--arena-primary-soft);
+}
+
+.status-upcoming {
+    color: var(--arena-warning);
+    background: rgba(245, 158, 11, 0.12);
+}
+
+.status-completed {
+    color: var(--arena-muted);
+    background: var(--arena-surface-hover);
+}
+
+.status-cancelled {
+    color: var(--arena-danger);
+    background: rgba(239, 68, 68, 0.12);
+}
+
+
+/* 15. DROPDOWNS */
+
+.dropdown-menu {
+    --bs-dropdown-bg: var(--arena-surface);
+    --bs-dropdown-color: var(--arena-text);
+    --bs-dropdown-border-color: var(--arena-border);
+    --bs-dropdown-link-color: var(--arena-text);
+    --bs-dropdown-link-hover-color: var(--arena-primary);
+    --bs-dropdown-link-hover-bg: var(--arena-surface-hover);
+
+    padding: 8px;
+    border-radius: 10px;
+    box-shadow: var(--arena-shadow);
+}
+
+.dropdown-item {
+    border-radius: 6px;
+    font-size: 14px;
+    padding: 9px 12px;
+}
+
+
+/* 16. PAGINATION */
+
+.pagination {
+    --bs-pagination-color: var(--arena-text);
+    --bs-pagination-bg: var(--arena-surface);
+    --bs-pagination-border-color: var(--arena-border);
+
+    --bs-pagination-hover-color: var(--arena-primary);
+    --bs-pagination-hover-bg: var(--arena-surface-hover);
+    --bs-pagination-hover-border-color: var(--arena-border);
+
+    --bs-pagination-active-color: var(--arena-primary-contrast);
+    --bs-pagination-active-bg: var(--arena-primary);
+    --bs-pagination-active-border-color: var(--arena-primary);
+}
+
+
+/* 17. DJANGO MESSAGES */
+
+.arena-messages {
+    padding-top: 16px;
+}
+
+.arena-messages .alert {
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+
+/* 18. FOOTER */
+
+.arena-footer {
+    background: var(--arena-navbar);
+    border-top: 1px solid var(--arena-primary);
+    margin-top: 40px;
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+
+    min-height: 80px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+.arena-footer .arena-brand {
+    font-size: 20px;
+    gap: 8px;
+}
+
+.arena-footer .arena-brand i {
+    font-size: 26px;
+}
+
+.footer-divider {
+    width: 1px;
+    height: 24px;
+    background: var(--arena-border);
+}
+
+.footer-description {
+    color: var(--arena-muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
+}
+
+.footer-links a {
+    color: var(--arena-text);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.footer-links a:hover {
+    color: var(--arena-primary);
+}
+
+.footer-socials {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+
+    color: var(--arena-text);
+    font-size: 19px;
+}
+
+
+/* 19. DESKTOP NAVBAR */
+
+@media (min-width: 1200px) {
+
+    .arena-navbar-container {
+        display: grid !important;
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            auto
+            minmax(0, 1fr);
+
+        align-items: center;
+        gap: 16px;
+    }
+
+    .arena-navbar-collapse {
+        display: contents !important;
+    }
+
+    .arena-navbar .arena-brand {
+        justify-self: start;
+    }
+
+    .arena-nav-links {
+        justify-self: center;
+    }
+
+    .navbar-actions {
+        justify-self: end;
+    }
+
+    .arena-search {
+        min-width: 0;
+        flex-shrink: 1;
+    }
+}
+
+
+/* 20. SMALL DESKTOP */
+
+@media (min-width: 1200px) and (max-width: 1499px) {
+
+    .arena-navbar-container {
+        padding: 0 3%;
+    }
+
+    .arena-nav-links {
+        gap: 6px;
+    }
+
+    .arena-navbar .nav-link {
+        padding: 0 8px !important;
+    }
+
+    .arena-search {
+        width: 160px;
+    }
+
+    .navbar-actions {
+        gap: 8px;
+    }
+
+    .footer-content {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* 21. TABLET */
+
+@media (max-width: 1199px) {
+
+    .arena-navbar {
+        padding: 10px 0;
+    }
+
+    .arena-navbar-container {
+        padding: 0 20px;
+    }
+
+    .arena-navbar .arena-brand {
+        font-size: 23px;
+    }
+
+    .arena-navbar .arena-brand i {
+        font-size: 28px;
+    }
+
+    .arena-nav-links {
+        align-items: stretch;
+        gap: 0;
+        padding: 20px 0 10px;
+    }
+
+    .arena-navbar .nav-link {
+        height: 44px;
+        padding: 0 10px !important;
+        border-radius: 6px;
+    }
+
+    .arena-navbar .nav-link.active {
+        color: var(--arena-primary);
+        background: var(--arena-primary-soft);
+    }
+
+    .arena-navbar .nav-link.active::after {
+        display: none;
+    }
+
+    .navbar-actions {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+
+        padding: 15px 0 5px;
+        border-top: 1px solid var(--arena-border);
+    }
+
+    .arena-search {
+        width: 100%;
+        margin-bottom: 5px;
+    }
+
+    .footer-content {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .footer-divider {
+        display: none;
+    }
+
+    .footer-links {
+        justify-content: center;
+    }
+}
+
+
+/* 22. MOBILE */
+
+@media (max-width: 768px) {
+
+    .arena-container {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .arena-section {
+        padding: 25px 0;
+    }
+
+    .arena-panel {
+        padding: 16px;
+    }
+
+    .section-title {
+        font-size: 19px;
+    }
+
+    .footer-content {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+    }
+
+    .footer-links {
+        gap: 15px;
+    }
+
+    .footer-description {
+        text-align: center;
+    }
+}
+
+
+/* 23. ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
