@@ -1,0 +1,75 @@
+{% extends "arena/base.html" %}
+{% block arena %}
+<a href="{% url 'tournaments:list' %}">← Tournaments</a>
+<header class="ga-hero">
+  {% include "arena/art.html" with banner=event.banner %}
+  <div>
+  <div class="ga-note">{{ event.phase }} · {{ game }} · {{ game.team_size }}v{{ game.team_size }}</div>
+  <h1>{{ event }}</h1><p>{{ event.description }}</p>
+  <div class="ga-actions"><b>{{ event.prize_pool|floatformat:"-2" }} SAR</b> <span>Single elimination</span> <span>Hosted by {{ event.organizer }}</span></div>
+  </div>
+</header>
+{% if owner %}
+<section class="ga-box">
+<h2>Organizer controls</h2>
+<form method="post" action="{% url 'tournaments:action' event.slug %}" class="ga-actions">{% csrf_token %}
+{% if event.status == "draft" or event.status == "closed" %}
+<button class="ga-btn" name="action" value="open">{% if event.status == "draft" %}Publish{% else %}Reopen registration{% endif %}</button>
+{% endif %}
+{% if event.status == "open" %}<button class="ga-btn" name="action" value="closed">Close registration</button>{% endif %}
+{% if event.status == "closed" %}<button class="ga-btn" name="action" value="ongoing" data-confirm="Start the tournament and lock all entries?">Start tournament</button>{% endif %}
+{% if event.status == "open" or event.status == "closed" or event.status == "draft" %}<a href="{% url 'tournaments:edit' event.slug %}">Edit details</a>{% endif %}
+{% if event.status == "draft" %}<a href="{% url 'tournaments:delete' event.slug %}">Delete draft</a>
+{% elif event.status != "cancelled" and event.status != "completed" %}<button name="action" value="cancelled" data-confirm="Cancel the tournament for all teams? This is final.">Cancel tournament</button>{% endif %}
+</form>
+{% if event.status == "open" or event.status == "closed" %}
+<h3>Pending entries</h3>
+{% for item in pending %}
+<div class="ga-row"><a href="{{ item.team.get_absolute_url }}">{{ item.team }}</a>
+<form class="ga-actions" action="{% url 'tournaments:action' event.slug %}" method="post">{% csrf_token %}
+<input type="hidden" name="entry" value="{{ item.pk }}">
+<button class="ga-btn" name="action" value="accept">Approve</button>
+<input name="reason" maxlength="200" placeholder="Reason if declined" aria-label="Reason if declined">
+<button name="action" value="reject" data-confirm="Decline this team?">Decline</button>
+</form></div>
+{% empty %}<p>All entries reviewed.</p>{% endfor %}{% endif %}
+</section>
+{% endif %}
+<div class="ga-columns">
+<div>
+<section class="ga-box"><h2>Schedule</h2><p>Riyadh time · UTC+3</p>
+<div class="ga-row">Registration opens <b>{{ event.registration_start|date:"j M Y · H:i" }}</b></div>
+<div class="ga-row">Registration closes <b>{{ event.registration_end|date:"j M Y · H:i" }}</b></div>
+<div class="ga-row">Competition starts <b>{{ event.start_date|date:"j M Y · H:i" }}</b></div>
+<h3>Rules</h3>{{ event.rules|linebreaks }}</section>
+<section class="ga-box"><h2>Confirmed teams · {{ participants|length }}/{{ event.max_teams }}</h2>
+<progress max="{{ event.max_teams }}" value="{{ participants|length }}" aria-label="Confirmed teams"></progress>
+{% for team in participants %}<a class="ga-row" href="{{ team.get_absolute_url }}">{{ team }} <small>{{ team.tag }} ↗</small></a>
+{% empty %}<p>Confirmed rosters will appear here.</p>{% endfor %}
+</section>
+</div>
+<section class="ga-box">
+{% if event.winner %}<h2>Champion</h2><a href="{{ event.winner.get_absolute_url }}">{{ event.winner }}</a>
+{% elif event.status == "open" or event.status == "closed" %}
+<h2>Entry check</h2>
+{% for team,entry,checks,ready in options %}
+<h3><a href="{{ team.get_absolute_url }}">{{ team }} ↗</a></h3>
+<form method="post" action="{% url 'tournaments:action' event.slug %}">{% csrf_token %}<input type="hidden" name="team" value="{{ team.pk }}">
+{% if entry %}
+<p>{{ entry.get_status_display }} {{ entry.rejection_reason }}</p>
+{% if entry.status != "rejected" %}<button name="action" value="withdraw" data-confirm="Withdraw this team from the tournament?">Withdraw entry</button>{% endif %}
+{% else %}
+{% for label,ok in checks %}<div class="ga-row">{{ label }}<span class="{% if ok %}ga-note{% endif %}">{% if ok %}✓ Ready{% else %}Missing{% endif %}</span></div>{% endfor %}
+{% if ready %}<button class="ga-btn" name="action" value="register">Register team</button>
+{% else %}<a href="{{ team.get_absolute_url }}#roster">Review roster →</a>{% endif %}
+{% endif %}
+</form>
+{% empty %}
+{% if user.is_authenticated %}<p>Only the captain can enter a {{ game }} team with {{ game.team_size }} player{{ game.team_size|pluralize }}.</p>
+<a class="ga-btn" href="{% url 'teams:create' %}?game={{ game.slug }}">Create a team</a>
+{% else %}<a class="ga-btn" href="{% url 'accounts:login' %}?next={{ request.path }}">Sign in to check eligibility</a>{% endif %}
+{% endfor %}
+{% else %}<h2>{{ event.phase }}</h2><p>Registration is unavailable.</p><a href="{% url 'tournaments:list' %}">Browse tournaments →</a>{% endif %}
+</section>
+</div>
+{% endblock %}

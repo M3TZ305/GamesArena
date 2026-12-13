@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% firstof title event.title team.name game.name request.resolver_match.namespace|title %} | GameArena{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/competition.css' %}">{% endblock %}
+{% block content %}
+<div class="ga arena-container">
+{% with section=request.resolver_match.namespace %}
+{% block arena %}{% endblock %}
+{% endwith %}
+</div>
+{% endblock %}
+{% block extra_js %}<script defer src="{% static 'js/competition.js' %}"></script>{% endblock %}

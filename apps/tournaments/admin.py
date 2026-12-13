@@ -1,3 +1,27 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import Tournament, TournamentRegistration
+
+
+@admin.register(Tournament)
+class TournamentAdmin(admin.ModelAdmin):
+    list_display = ("title", "game", "organizer", "status", "start_date")
+    search_fields = ("title", "organizer__username")
+    list_filter = ("status", "game")
+    readonly_fields = ("status", "winner", "game", "organizer", "max_teams")
+
+    def has_add_permission(self, request):
+        return False
+
+
+@admin.register(TournamentRegistration)
+class RegistrationAdmin(admin.ModelAdmin):
+    list_display = ("team", "tournament", "status", "registered_at")
+    list_filter = ("status", "tournament")
+    search_fields = ("team__name", "tournament__title")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

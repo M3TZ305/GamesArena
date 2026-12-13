@@ -223,3 +223,6 @@ __marimo__/
 .streamlit/secrets.toml
 
 .vscode/
+/media/
+/staticfiles/
+!/static/vendor/bootstrap/dist/

@@ -1,0 +1,12 @@
+from django.urls import path
+
+from . import views
+
+app_name = "games"
+urlpatterns = [
+    path("", views.catalog, name="list"),
+    path("create/", views.edit, name="create"),
+    path("<slug:slug>/edit/", views.edit, name="edit"),
+    path("<slug:slug>/delete/", views.delete, name="delete"),
+    path("<slug:slug>/", views.detail, name="detail"),
+]

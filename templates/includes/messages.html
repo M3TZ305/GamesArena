@@ -1,0 +1,7 @@
+{% if messages %}
+<div class="arena-container pt-3" aria-live="polite">
+  {% for message in messages %}
+    <div role="status" class="alert alert-{% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}danger{% else %}{{ message.tags|default:'info' }}{% endif %}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}

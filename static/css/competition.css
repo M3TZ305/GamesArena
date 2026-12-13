@@ -1,0 +1,132 @@
+/* Competition pages inherit the GameArena palette and global theme switch. */
+.ga {
+    --ink: var(--arena-text);
+    --tone: var(--arena-primary);
+    --dim: var(--arena-muted);
+    --surface: var(--arena-surface);
+    --rule: 1px solid var(--arena-border);
+    max-width: 1340px;
+    padding: clamp(28px,5vw,72px) clamp(18px,4vw,56px) 90px;
+    margin: auto;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+[data-bs-theme="light"] .ga { --tone:#006b70; }
+.ga :is(h1,h2,h3) {color:inherit; font-weight:800; letter-spacing:-.04em; line-height:1.12; margin:0}
+.ga h1 {font-size:clamp(2.4rem,5vw,4.4rem); margin:12px 0}
+.ga h2 {font-size:clamp(1.25rem,2vw,1.55rem); margin-bottom:12px}
+.ga h3 {font-size:1.1rem; margin:24px 0 8px}
+.ga em {color:var(--tone); font-style:normal}
+.ga p,.ga small {color:var(--dim); line-height:1.6; margin:6px 0 14px}
+.ga a {color:var(--tone); font-weight:600}
+.ga :focus-visible {outline:3px solid var(--tone); outline-offset:4px}
+.ga-head,.ga-row,.ga-meta,.ga-actions,.ga-tools,.ga-line {
+    display:flex; gap:14px; align-items:center; flex-wrap:wrap; justify-content:space-between
+}
+.ga-head {margin-bottom:28px}
+.ga-head p {margin:0}
+.ga-overline,.ga-note,.ga-line {
+    color:var(--tone); font-size:.72rem; letter-spacing:.12em; font-weight:800; text-transform:uppercase
+}
+.ga-overline span {
+    display:inline-block; width:6px; height:11px; transform:skew(-24deg); background:currentColor;
+    box-shadow:9px 0 currentColor; margin-right:15px; vertical-align:-1px
+}
+.ga-line {margin:25px 0 18px; color:var(--dim)}
+.ga-line span {height:1px; flex:1; background:var(--arena-border)}
+.ga-line h2 {text-transform:none; color:var(--ink); margin:0}
+.ga-actions {justify-content:flex-start; margin:12px 0}
+.ga button {background:none; color:var(--tone); border:none; font-weight:650; padding:6px 0; cursor:pointer}
+.ga .ga-btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    padding:11px 19px; min-height:44px; background:var(--tone); color:var(--arena-primary-contrast);
+    font-size:.92rem; font-weight:750; border-radius:9px; border:1px solid transparent;
+    transition:filter .18s, transform .18s
+}
+.ga .ga-btn.ghost {background:var(--surface); color:var(--ink); border:var(--rule)}
+.ga .ga-btn.danger {color:white; background:#b91c36}
+.ga .ga-btn:hover {filter:brightness(1.1); transform:translateY(-1px)}
+.ga-tools {gap:10px; padding:12px; background:var(--surface); border:var(--rule); border-radius:15px}
+.ga :is(input:not([type=checkbox]), select, textarea) {
+    background-color:var(--arena-bg); color:var(--ink); border:var(--rule);
+    border-radius:8px; padding:10px 12px; min-width:0; max-width:100%; font-size:.93rem; min-height:45px
+}
+.ga :is(input,select):disabled {opacity:.7}
+.ga input::placeholder {color:var(--dim)}
+.ga input[type=checkbox] {width:20px; height:20px; accent-color:var(--tone)}
+.ga-tools select {flex:1 1 145px}
+.ga-search {position:relative; flex:3 1 200px}
+.ga-search i {position:absolute; top:11px; left:14px; color:var(--dim)}
+.ga .ga-search input[type=search] {width:100%; padding-left:41px}
+.ga-grid, .ga-columns {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px}
+.ga-columns {grid-template-columns:1.12fr 1fr; align-items:start; margin-top:22px}
+.ga-columns>* {min-width:0}
+.ga .ga-card,.ga-box,.ga-empty {
+    background:var(--surface); border:var(--rule); border-radius:16px;
+    color:var(--ink); overflow:hidden; min-width:0
+}
+.ga .ga-card {transition:transform .22s, border-color .22s, box-shadow .22s}
+.ga-card:hover {transform:translateY(-4px); border-color:var(--tone); box-shadow:var(--arena-shadow)}
+.ga-cover,.ga-hero {
+    position:relative; overflow:hidden; isolation:isolate; background:radial-gradient(ellipse at top right,#237081,#0b202f 72%);
+}
+.ga-cover {aspect-ratio:1.92}
+.ga-cover>img,.ga-hero>img {
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; transition:transform .45s
+}
+.ga-card:hover .ga-cover>img {transform:scale(1.045)}
+.ga-cover:after,.ga-hero:after {content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(0deg,#04121f70,transparent 55%)}
+.ga-pill {
+    position:absolute; left:14px; bottom:14px; border:1px solid #ffffff47; background:#07141ee6;
+    color:#fff; font-size:.75rem; font-weight:700; padding:5px 11px; border-radius:7px;
+}
+.ga-body {padding:21px}
+.ga-body h2 {display:flex; gap:12px; justify-content:space-between; margin:9px 0 18px}
+.ga-body h2 span {color:var(--tone); font-weight:500}
+.ga-meta {padding-top:15px; border-top:var(--rule); color:var(--dim); font-weight:500; font-size:.84rem; gap:6px}
+.ga-meta i {margin-right:4px}
+.ga-empty {grid-column:1/-1; padding:56px 22px; text-align:center; background:linear-gradient(135deg,var(--arena-primary-soft),transparent)}
+.ga-empty i {font-size:42px; color:var(--tone); display:block; margin-bottom:16px}
+.ga-box {padding:clamp(18px,2.5vw,32px); margin-bottom:20px}
+.ga-row {border-top:var(--rule); padding:15px 0; font-size:.94rem}
+.ga-row .ga-actions,.ga-row small {margin:0}
+.ga-row + a:not(.ga-row) {display:inline-block; margin-top:18px}
+.ga-hero {margin:20px 0 24px; border-radius:20px; padding:clamp(24px,4vw,62px); color:white; --tone:#00e5e5; --arena-primary-contrast:#07141e}
+.ga-hero:after {background:linear-gradient(90deg,#061521 1%,#061521ed 28%,#061521b8 55%,#06152122)}
+.ga-hero>img {object-position:center 38%}
+.ga-hero>div {max-width:62%}
+.ga-hero p {color:#e0edf4}
+.ga-crest {display:grid; place-items:center; background:#06212df0; border:2px solid #00e5e5; color:white;
+    width:80px; height:80px; border-radius:22px; font-size:1.1rem; font-weight:800; overflow:hidden; margin-bottom:16px}
+.ga-crest img {width:100%; height:100%; object-fit:cover}
+.ga-cover .ga-crest {position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); box-shadow:0 8px 26px #0007}
+.ga progress {display:block; width:100%; height:6px; border-radius:4px; margin:14px 0 2px; accent-color:var(--tone); overflow:hidden}
+.ga progress::-webkit-progress-bar {background:var(--arena-border)}
+.ga progress::-webkit-progress-value {background:var(--tone)}
+.ga-editor {max-width:740px; margin:0 auto}
+.ga-editor h1 {font-size:clamp(2rem,4vw,3rem); margin:22px 0}
+.ga-fields,.ga-field {display:grid; gap:20px}
+.ga-field {gap:6px; min-width:0}
+.ga-field label {font-weight:650}
+.ga-field small {margin:0}
+.ga-check {display:flex; align-items:center; gap:10px}
+.ga .errorlist {color:#ff9eaa; margin:0}
+[data-bs-theme="light"] .ga .errorlist {color:#a61331}
+@media(max-width:990px){
+    .ga-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ga-columns {grid-template-columns:minmax(0,1fr); gap:0}
+    .ga-hero>div {max-width:85%}
+}
+@media(max-width:650px){
+    .ga-grid {grid-template-columns:minmax(0,1fr)}
+    .ga-tools .ga-search {flex-basis:100%}
+    .ga-tools select {flex-basis:42%; width:42%}
+    .ga-tools button {flex:auto}
+    .ga-hero {padding-top:115px}
+    .ga-hero:after {background:linear-gradient(0deg,#061521 15%,#061521eb 62%,#06152144)}
+    .ga-hero>div {max-width:100%}
+    .ga-hero>img {height:70%; object-position:center top}
+    .ga-row {gap:8px}
+    .ga-field>* {min-width:0}
+}
+@media(prefers-reduced-motion:reduce){.ga * {transition:none!important; animation:none!important}}

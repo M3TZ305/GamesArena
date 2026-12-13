@@ -21,6 +21,11 @@ from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("games/", include("apps.games.urls")),
+    path("teams/", include("apps.teams.urls")),
+    path("tournaments/", include("apps.tournaments.urls")),
+    # Replace this include with apps.accounts.urls when the account pages land.
+    path("accounts/", include("apps.arena_access")),
     path("", include("apps.main.urls")),
 ]
 
