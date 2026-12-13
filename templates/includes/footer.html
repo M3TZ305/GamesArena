@@ -1,0 +1,79 @@
+{% url 'main:home' as home_url %}
+{% url 'main:about' as about_url %}
+{% url 'main:contact' as contact_url %}
+{% url 'main:support' as support_url %}
+{% url 'main:terms' as terms_url %}
+{% url 'main:privacy' as privacy_url %}
+
+<footer class="arena-footer">
+
+    <div class="arena-container footer-content">
+
+        <!-- Logo -->
+        <a class="arena-brand"
+           href="{{ home_url|default:'/' }}">
+
+            <i class="bi bi-controller"></i>
+
+            <span class="brand-name">
+                Game<span class="brand-accent">Arena</span>
+            </span>
+
+        </a>
+
+        <div class="footer-divider"></div>
+
+        <!-- Description -->
+        <p class="footer-description">
+            The Ultimate Gaming Platform
+        </p>
+
+        <!-- Footer Links -->
+        <div class="footer-links">
+
+            <a href="{{ about_url|default:'/about/' }}">
+                About
+            </a>
+
+            <a href="{{ support_url|default:'/support/' }}">
+                Support
+            </a>
+
+            <a href="{{ terms_url|default:'/terms/' }}">
+                Terms of Service
+            </a>
+
+            <a href="{{ privacy_url|default:'/privacy/' }}">
+                Privacy Policy
+            </a>
+
+            <a href="{{ contact_url|default:'/contact/' }}">
+                Contact
+            </a>
+
+        </div>
+
+        <!-- Social Media -->
+        <div class="footer-socials">
+
+            <span title="Discord">
+                <i class="bi bi-discord"></i>
+            </span>
+
+            <span title="YouTube">
+                <i class="bi bi-youtube"></i>
+            </span>
+
+            <span title="X">
+                <i class="bi bi-twitter-x"></i>
+            </span>
+
+            <span title="Instagram">
+                <i class="bi bi-instagram"></i>
+            </span>
+
+        </div>
+
+    </div>
+
+</footer>
