@@ -1,0 +1,140 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    {% if is_edit %}Edit Application{% else %}Organizer Application{% endif %}
+    | GameArena
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/organizer.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="arena-section organizer-page">
+    <div class="organizer-container organizer-form-container">
+
+        <a href="{% url 'accounts:organizer_overview' %}"
+           class="organizer-back">
+            <i class="bi bi-arrow-left"></i>
+            Back to Organizer
+        </a>
+
+        <div class="organizer-heading">
+
+            <h1>
+                {% if is_edit %}
+                    Edit Application
+                {% else %}
+                    Organizer Application
+                {% endif %}
+            </h1>
+
+            <p>
+                Tell us about your motivation and previous
+                tournament organizing experience.
+            </p>
+
+        </div>
+
+        <div class="organizer-card">
+
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="organizer-form-field">
+
+                    <label for="{{ form.reason.id_for_label }}"
+                           class="form-label">
+                        Why do you want to become an organizer?
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    {{ form.reason }}
+
+                    <div class="field-information">
+                        <span>Required</span>
+                        <span data-character-count="id_reason">
+                            0 / 1000
+                        </span>
+                    </div>
+
+                    {% for error in form.reason.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+                <div class="organizer-form-field">
+
+                    <label for="{{ form.experience.id_for_label }}"
+                           class="form-label">
+                        Previous Experience
+                    </label>
+
+                    {{ form.experience }}
+
+                    <div class="field-information">
+                        <span>Optional</span>
+                        <span data-character-count="id_experience">
+                            0 / 1000
+                        </span>
+                    </div>
+
+                    {% for error in form.experience.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+                <div class="organizer-notice notice-info">
+                    <i class="bi bi-info-circle"></i>
+
+                    <span>
+                        Your application will be reviewed by an
+                        administrator. You can edit or cancel it
+                        while it is pending.
+                    </span>
+                </div>
+
+                <div class="organizer-form-actions">
+
+                    <a href="{% url 'accounts:organizer_applications' %}"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+
+                        {% if is_edit %}
+                            Save Changes
+                        {% else %}
+                            Submit Application
+                        {% endif %}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'accounts/js/organizer.js' %}"></script>
+{% endblock %}

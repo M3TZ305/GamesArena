@@ -24,11 +24,9 @@ urlpatterns = [
     path("games/", include("apps.games.urls")),
     path("teams/", include("apps.teams.urls")),
     path("tournaments/", include("apps.tournaments.urls")),
-    # Replace this include with apps.accounts.urls when the account pages land.
-    path("accounts/", include("apps.arena_access")),
+    path("accounts/", include("apps.accounts.urls")),
     path("", include("apps.main.urls")),
 ]
-
 
 if settings.DEBUG:
     urlpatterns += static(

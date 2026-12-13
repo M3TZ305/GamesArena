@@ -139,6 +139,9 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+ORGANIZER_APPLICATION_COOLDOWN_DAYS = 7
+ORGANIZER_MINIMUM_AGE = 18
+
 MEDIA_URL = "/media/"
 
 MEDIA_ROOT = BASE_DIR / "media"
