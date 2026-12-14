@@ -7,6 +7,7 @@ from apps.arena import check_image, unique_slug
 
 
 class Team(models.Model):
+    demo_index = models.PositiveSmallIntegerField(null=True, editable=False, unique=True)
     game_mode = models.ForeignKey("games.GameMode", on_delete=models.PROTECT, null=True, blank=True,
                                   related_name="teams")
     GOALS = [("casual", "Casual"), ("competitive", "Competitive"), ("events", "Tournament focused")]
@@ -135,3 +136,39 @@ class Attendance(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["round", "player"], name="unique_ready_answer")]
+
+
+class PlayerCard(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="player_card")
+    public = models.BooleanField(default=False)
+    demo_index = models.PositiveSmallIntegerField(null=True, editable=False, unique=True)
+
+    def get_absolute_url(self):
+        return reverse("teams:player", args=[self.user.username])
+
+    def __str__(self):
+        return self.user.username
+
+
+class CareerEvent(models.Model):
+    player = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="career")
+    team = models.ForeignKey(Team, on_delete=models.SET_NULL, null=True)
+    team_name = models.CharField(max_length=50)
+    action = models.CharField(max_length=12, choices=[("left", "Left"), ("captain", "Became captain of")])
+    joined = models.DateTimeField(null=True)
+    happened = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-happened", "-pk"]
+
+
+class TournamentRoster(models.Model):
+    entry = models.ForeignKey("tournaments.TournamentRegistration", on_delete=models.CASCADE,
+                              related_name="lineup")
+    player = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="appearances")
+    role = models.CharField(max_length=40, blank=True)
+    captain = models.BooleanField(default=False)
+    approved_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["entry", "player"], name="one_player_per_lineup")]

@@ -58,6 +58,6 @@ ROLES = {
     "league-of-legends": ["Top", "Jungle", "Mid", "ADC", "Support"],
     "rocket-league": ["Striker", "Defender", "Flex"],
     "ea-sports-fc": ["Attack", "Defense", "Flex"],
-    "counter-strike-2": ["IGL", "Support", "Flex"],
+    "counter-strike-2": ["IGL", "AWPer", "Entry", "Support", "Lurker", "Flex"],
     "tekken-8": ["Solo"],
 }

@@ -1,0 +1,141 @@
+from collections import Counter
+from datetime import timedelta
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db.models import Count, F, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from apps.games.hub import compatibility
+from apps.games.models import Game, PlayerGameProfile
+from .discovery import page, teams
+from .models import PlayerCard
+
+
+def cards():
+    played = Q(user__appearances__entry__status="accepted",
+               user__appearances__entry__tournament__status__in=["ongoing", "completed"])
+    won = Q(user__appearances__entry__tournament__status="completed",
+            user__appearances__entry__tournament__winner=F("user__appearances__entry__team"))
+    return PlayerCard.objects.filter(user__is_active=True).select_related("user__profile").annotate(
+        games_played=Count("user__appearances", filter=played, distinct=True),
+        wins=Count("user__appearances", filter=played & won, distinct=True)
+    ).prefetch_related("user__teammembership_set__team__game", "user__teammembership_set__role",
+                       "user__game_profiles__game", "user__game_profiles__roles",
+                       "user__game_profiles__preferred_mode").order_by("-wins", "user__username")
+
+
+def directory(request):
+    listing = cards().filter(public=True)
+    query = request.GET.get("q", "").strip()[:70]
+    slug = request.GET.get("game", "")
+    if query:
+        listing = listing.filter(Q(user__username__icontains=query) | Q(user__profile__gaming_name__icontains=query))
+    if slug:
+        listing = listing.filter(user__game_profiles__game__slug=slug)
+    return render(request, "teams/community.html", {
+        "page": page(request, listing, 12), "games": Game.objects.filter(is_active=True),
+        "title": "Players", "query": query, "selected": slug,
+    })
+
+
+@login_required
+@require_POST
+def visibility(request):
+    card, _ = PlayerCard.objects.get_or_create(user=request.user)
+    card.public = request.POST.get("publish") == "yes"
+    card.save(update_fields=["public"])
+    messages.success(request, "Player card published." if card.public else "Player card hidden.")
+    return redirect(card if card.public else "teams:community")
+
+
+def decorate(card, viewer):
+    player = card.user
+    card.roster = list(player.teammembership_set.all())
+    card.games = list(player.game_profiles.all())
+    card.leader = any(m.team.captain_id == player.pk for m in card.roster)
+    card.open_profiles = [p for p in card.games if p.looking] if viewer.is_authenticated else []
+    card.identity = player.profile.gaming_name if hasattr(player, "profile") else ""
+    return card
+
+
+def player(request, username):
+    card = decorate(get_object_or_404(cards(), public=True, user__username=username), request.user)
+    person = card.user
+    appearances = person.appearances.filter(entry__status="accepted",
+        entry__tournament__status__in=["completed", "ongoing"]).select_related(
+            "entry__tournament", "entry__team").order_by("-entry__tournament__start_date")
+    tabs = [("overview", "Overview"), ("games", "Games"), ("teams", "Teams"), ("events", "Tournaments"),
+            ("badges", "Achievements"), ("activity", "Career")]
+    tab = request.GET.get("tab", "overview")
+    if tab not in dict(tabs):
+        tab = "overview"
+    badges = [
+        ("trophy", "Champion", card.wins > 0),
+        ("star", "Team captain", card.leader or person.career.filter(action="captain").exists()),
+        ("controller", "Multi-game player", len(card.games) >= 3),
+        ("flag", "First competition", card.games_played > 0),
+        ("shield", "Loyal member", any(m.joined_at <= timezone.now()-timedelta(days=90) for m in card.roster)),
+        ("gem", "Veteran", appearances.filter(entry__tournament__status="completed").count() >= 5),
+        ("award", "Triple champion", card.wins >= 3),
+        ("people", "Team builder", person.led_teams.filter(activity__message="Full squad reached.").exists()),
+    ]
+    timeline = [(m.joined_at, "Joined", m.team.name) for m in card.roster]
+    for event in person.career.all():
+        timeline.append((event.happened, event.get_action_display(), event.team_name))
+        if event.action == "left" and event.joined:
+            timeline.append((event.joined, "Joined", event.team_name))
+    if tab == "activity":
+        for seat in appearances:
+            event = seat.entry.tournament
+            timeline.append((event.start_date, "Won" if event.winner_id == seat.entry.team_id else "Played", event.title))
+    return render(request, "teams/player.html", {
+        "title": card.identity or username, "card": card, "person": person, "tabs": tabs, "tab": tab,
+        "badges": badges, "timeline": sorted(timeline, reverse=True), "entries": appearances,
+        "favorites": person.saved_games.filter(is_active=True) if person == request.user or card.demo_index else [],
+        "cover": card.games[0].game if card.games else None,
+    })
+
+
+@login_required
+def compare(request):
+    pool = cards().filter(public=True)
+    choices = request.GET.getlist("player")
+    picks = [decorate(card, request.user) for card in pool.filter(user__username__in=choices[:2])]
+    led = teams().filter(captain=request.user, vacancies__gt=0, frozen=False, game__is_active=True)
+    team = led.filter(slug=request.GET.get("team")).first() if request.GET.get("team") else led.first()
+    if team:
+        excluded = {m.user_id for m in team.roster.all()}
+        for card in picks:
+            profile = next((p for p in card.open_profiles if p.game_id == team.game_id), None)
+            if profile and card.user_id not in excluded:
+                card.candidate = profile
+                card.score, card.reasons = compatibility(profile, team)
+                card.eligible = not profile.preferred_mode_id or profile.preferred_mode.team_size == team.capacity
+    return render(request, "teams/compare.html", {
+        "title": "Compare players", "picks": picks, "choices": choices[:2], "teams": led, "target": team,
+        "options": PlayerCard.objects.filter(public=True, user__is_active=True).select_related(
+            "user").order_by("user__username"),
+    })
+
+
+def chemistry(team):
+    """Only aggregate data explicitly shared by players. No performance prediction."""
+    roster = team.lineup
+    profiles = list(PlayerGameProfile.objects.filter(Q(looking=True) | Q(user__player_card__demo_index__isnull=False),
+        game=team.game, user_id__in=[m.user_id for m in roster]))
+    checks = [("Roster filled", round(100 * len(roster) / team.capacity))]
+    assigned = {m.role_id for m in roster if m.role_id}
+    needed = {r.pk for r in team.wanted_roles.all()}
+    if needed:
+        checks.append(("Requested roles covered", round(100 * len(needed & assigned) / len(needed))))
+    elif roster:
+        checks.append(("Roles assigned", round(100 * sum(bool(m.role_id) for m in roster) / len(roster))))
+    if len(profiles) == len(roster) and len(profiles) >= 2:
+        for key, label in [("language", "Shared language"), ("platform", "Same device"),
+                           ("availability", "Same practice window")]:
+            counts = Counter(getattr(p, key).strip().casefold() for p in profiles)
+            checks.append((label, round(100 * max(counts.values()) / len(profiles))))
+    return checks

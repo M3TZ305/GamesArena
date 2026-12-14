@@ -10,16 +10,7 @@
     <div class="arena-container footer-content">
 
         <!-- Logo -->
-        <a class="arena-brand"
-           href="{{ home_url|default:'/' }}">
-
-            <i class="bi bi-controller"></i>
-
-            <span class="brand-name">
-                Game<span class="brand-accent">Arena</span>
-            </span>
-
-        </a>
+        {% include "includes/brand.html" only %}
 
         <div class="footer-divider"></div>
 

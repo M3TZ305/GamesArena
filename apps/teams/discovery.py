@@ -49,7 +49,7 @@ def teams():
         frozen=Exists(active), playing=Exists(active.filter(status="accepted", tournament__status="ongoing")),
         vacancies=Coalesce("game_mode__team_size", "game__team_size") - F("size")
     ).order_by("-created_at", "-pk").prefetch_related("wanted_roles", "schedule", Prefetch("roster", queryset=TeamMembership.objects.select_related(
-        "user__profile", "role").order_by("joined_at", "pk")))
+        "user__profile", "user__player_card", "role").order_by("joined_at", "pk")))
 
 
 def decorate(team, user):
@@ -180,7 +180,7 @@ def upcoming(team):
 
 def agents(request, team=None):
     players = Profile.objects.filter(looking=True, user__is_active=True, game__is_active=True).exclude(
-        user=request.user).select_related("game", "preferred_mode", "user__profile").prefetch_related("roles")
+        user=request.user).select_related("game", "preferred_mode", "user__profile", "user__player_card").prefetch_related("roles")
     if team:
         players = players.filter(game=team.game).exclude(user__in=team.members.all()).filter(
             Q(preferred_mode=None) | Q(preferred_mode__team_size=team.capacity))

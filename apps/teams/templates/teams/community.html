@@ -1,0 +1,25 @@
+{% extends "teams/base.html" %}
+{% block hub %}
+<a href="{% url 'teams:list' %}">&larr; Teams</a>
+<header class="ga-head"><h1>Players<em>.</em></h1>
+{% if user.is_authenticated %}<div class="ga-actions"><a href="{% url 'teams:compare' %}">Compare players</a>
+{% if user.player_card.public %}<a class="ga-btn" href="{{ user.player_card.get_absolute_url }}">My card</a>{% else %}
+<details><summary>Publish my card</summary><form method="post" action="{% url 'teams:visibility' %}" class="ga-box">{% csrf_token %}
+<p>Share your username, gaming name, photos, bio, country, roles, skill, teams and competition history publicly. Signed-in users can see your recruiting preferences for games marked as looking for a team.</p>
+<button name="publish" value="yes" class="ga-btn">Publish</button></form></details>{% endif %}</div>{% endif %}</header>
+<form class="th-search"><label>Search<input name="q" placeholder="Player or username" value="{{ query }}"></label>
+<label>Game<select name="game"><option value="">All games</option>{% for game in games %}<option value="{{ game.slug }}" {% if selected == game.slug %}selected{% endif %}>{{ game }}</option>{% endfor %}</select></label>
+<button class="ga-btn">Search</button><a href="{% url 'teams:community' %}">Reset</a></form>
+<div class="ga-line"><h2>Player cards</h2><span></span>{{ page.paginator.count }} players</div>
+<div class="th-grid">{% for card in page %}{% with player=card.user seat=card.user.teammembership_set.first profile=card.user.game_profiles.first %}
+<article class="th-card th-{{ profile.game.slug }}">
+<div class="th-cover">{% include "arena/art.html" with game=profile.game %}{% if seat %}{% include "teams/badge.html" with team=seat.team %}{% endif %}</div>
+<div class="th-body">
+<div class="th-row">{% include "teams/avatar.html" %}<h2><a href="{{ card.get_absolute_url }}">{{ player.profile.gaming_name|default:player.username }}</a></h2>
+{% if seat.team.captain_id == player.pk %}<i class="bi bi-star-fill" title="Captain"></i>{% endif %}</div>
+<p>{{ player.profile.country }}{% if profile %} &middot; {{ profile.game }} &middot; {{ profile.skill }}{% endif %}</p>
+{% if seat %}<p><a href="{{ seat.team.get_absolute_url }}">{{ seat.team }}</a> &middot; {{ seat.role|default:"Flex" }}</p>{% else %}<p>Independent player</p>{% endif %}
+<footer><span>{{ card.games_played }} event{{ card.games_played|pluralize }} &middot; {{ card.wins }} title{{ card.wins|pluralize }}</span><a href="{{ card.get_absolute_url }}">Profile &rarr;</a></footer>
+</div></article>{% endwith %}{% empty %}<p>No public profiles found.</p>{% endfor %}</div>
+{% include "games/pages.html" %}
+{% endblock %}

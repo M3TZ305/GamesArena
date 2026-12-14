@@ -1,4 +1,5 @@
 # GamesArena
+
 GameArena lets players discover games, build teams and enter tournaments. Organizers review rosters and control registration.
 
 [Competition setup, permissions, user stories and data model](docs/competition.md)

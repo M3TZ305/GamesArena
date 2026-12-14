@@ -4,7 +4,7 @@ from django.db import connection, transaction
 from django.db.models import F
 from django.utils import timezone
 
-from .models import Team, TeamMembership
+from .models import CareerEvent, Team, TeamMembership
 from . import readiness
 
 
@@ -102,6 +102,7 @@ def act(team_id, actor, action, data):
         if action == "transfer":
             team.captain_id = member.user_id
             team.save(update_fields=["captain"])
+            CareerEvent.objects.create(player=member.user, team=team, team_name=team.name, action="captain")
             team.activity.create(message=f"{member.user} became captain.")
             return "Leadership transferred."
         team.activity.create(message=f"{member.user} left the roster.")

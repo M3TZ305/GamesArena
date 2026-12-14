@@ -18,17 +18,7 @@
 
     <div class="container-fluid arena-navbar-container">
 
-        <!-- Logo -->
-        <a class="navbar-brand arena-brand"
-           href="{{ home_url|default:'/' }}">
-
-            <i class="bi bi-controller"></i>
-
-            <span class="brand-name">
-                Game<span class="brand-accent">Arena</span>
-            </span>
-
-        </a>
+        {% include "includes/brand.html" with navbar=True only %}
 
         <!-- Mobile Toggle -->
         <button class="navbar-toggler"

@@ -1,6 +1,6 @@
 {% extends "teams/base.html" %}
 {% block hub %}
-<header class="ga-head"><h1>Teams<em>.</em></h1><a class="ga-btn" href="{% url 'teams:create' %}"><i class="bi bi-plus-lg"></i> Create team</a></header>
+<header class="ga-head"><h1>Teams<em>.</em></h1><div class="ga-actions"><a href="{% url 'teams:community' %}">Players &rarr;</a><a class="ga-btn" href="{% url 'teams:create' %}"><i class="bi bi-plus-lg"></i> Create team</a></div></header>
 {% if not scope and not request.GET %}
 {% if hero %}{% include "teams/hero.html" with team=hero game=hero.game directory=True %}
 {% else %}
@@ -42,6 +42,6 @@
 <div class="ga-line"><h2>{{ page.paginator.count }} team{{ page.paginator.count|pluralize }}</h2><span></span></div>
 <div class="th-grid">{% for team in page %}{% include "teams/card.html" with game=team.game %}
 {% empty %}<div class="ga-empty"><h2>{% if scope == "mine" %}Your roster starts here{% elif scope == "saved" %}No saved teams yet{% elif scope == "fit" %}No matching openings yet{% else %}No teams found{% endif %}</h2>
-<p>Try another game or start your own roster.</p><div class="ga-actions"><a href="{% url 'teams:list' %}">All teams</a><a class="ga-btn" href="{% url 'teams:create' %}">Create team</a></div></div>{% endfor %}</div>
+<p>Try another game or start your own roster.</p><div class="ga-actions"><a href="{% url 'teams:list' %}">All teams</a><div class="ga-actions"><a href="{% url 'teams:community' %}">Players &rarr;</a><a class="ga-btn" href="{% url 'teams:create' %}">Create team</a></div></div>{% endfor %}</div>
 {% include "games/pages.html" %}{% endif %}
 {% endblock %}

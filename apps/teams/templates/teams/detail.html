@@ -15,7 +15,9 @@
 <div class="ga-row">Region / language <b>{{ team.region|default:"Any" }} / {{ team.language|default:"Any" }}</b></div>
 <div class="ga-row">Practice &middot; Riyadh <b>{% for slot in team.schedule.all %}{{ slot.day|slice:":3" }} {% if forloop.last %} &middot; {{ slot.window }}{% endif %}{% empty %}Flexible{% endfor %}</b></div>
 <div class="ga-row">Tournaments played <b>{{ played }}</b></div></section>
-<div>{% include "teams/events.html" %}</div></div>
+<div><section class="ga-box"><div class="ga-overline">Team chemistry</div><h2>Lineup compatibility</h2>
+{% for label,value in chemistry %}<div class="ga-actions">{{ label }} <b>{{ value }}%</b></div><progress value="{{ value }}" max="100" aria-label="{{ label }}"></progress>{% endfor %}
+<p>Based on available roster data, not match results.</p></section>{% include "teams/events.html" %}</div></div>
 {% include "teams/roster.html" %}
 {% elif tab == "roster" %}{% include "teams/roster.html" %}
 {% elif tab == "events" %}{% include "teams/events.html" %}

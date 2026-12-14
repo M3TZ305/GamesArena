@@ -3,7 +3,7 @@
 <div class="th-roster">
 {% for m in team.lineup %}<article class="th-seat {% if m.user_id == team.captain_id %}th-captain{% endif %}">
 {% include "teams/avatar.html" with player=m.user %}
-<h3>{{ m.user }}</h3><em>{% if m.user_id == team.captain_id %}<i class="bi bi-star-fill"></i> Captain{% else %}Member{% endif %}</em>
+<h3>{% if m.user.player_card.public %}<a href="{{ m.user.player_card.get_absolute_url }}">{{ m.user.profile.gaming_name|default:m.user }}</a>{% else %}{{ m.user }}{% endif %}</h3><em>{% if m.user_id == team.captain_id %}<i class="bi bi-star-fill"></i> Captain{% else %}Member{% endif %}</em>
 <p>{{ m.role|default:"Flex" }}</p><small>Joined {{ m.joined_at|date:"j M Y" }}</small>
 {% if captain and not locked %}
 <form action="{% url 'teams:action' team.slug %}" method="post">{% csrf_token %}

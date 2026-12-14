@@ -1,6 +1,6 @@
 <section class="th-hero th-{{ game.slug }}">
 {% include "arena/art.html" %}
-<div class="ga-overline"><span></span>{% if directory %}{% if team.mine %}My team{% else %}Team spotlight{% endif %}{% else %}Team hub{% endif %} &nbsp; / &nbsp; {{ game }} &middot; {{ team.format_label }}</div>
+<div class="ga-overline"><span></span>{% if team.demo_index %}Demo / {% endif %}{% if directory %}{% if team.mine %}My team{% else %}Team spotlight{% endif %}{% else %}Team hub{% endif %} &nbsp; / &nbsp; {{ game }} &middot; {{ team.format_label }}</div>
 <div class="th-brand">{% include "teams/badge.html" %}<div><small>[{{ team.tag }}] &middot; {{ team.state }}</small><h2>{{ team }}</h2></div></div>
 <div class="ga-actions"><b><i class="bi bi-people"></i> {{ team.size }}/{{ team.capacity }} players</b>
 {% if team.vacancies %}{{ team.vacancies }} vacant{% endif %}<b><i class="bi bi-trophy"></i> {{ team.wins }} titles</b>

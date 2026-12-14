@@ -28,6 +28,16 @@
             if (event.key === "Escape") details.open = false;
         });
     }
+    const share = document.querySelector("[data-share]");
+    if (share) share.addEventListener("click", async () => {
+        const url = location.origin + location.pathname;
+        try {
+            await navigator.clipboard.writeText(url);
+            share.textContent = "Link copied";
+        } catch {
+            window.prompt("Copy this profile link", url);
+        }
+    });
     const selected = document.querySelector(".th-tabs [aria-current]");
     if (selected) selected.parentElement.scrollLeft = selected.offsetLeft - selected.parentElement.offsetLeft - 16;
     for (const node of document.querySelectorAll("[data-until]")) {

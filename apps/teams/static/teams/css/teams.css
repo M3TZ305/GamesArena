@@ -154,3 +154,15 @@ border:2px solid var(--surface);background:var(--arena-primary-soft);color:var(-
 .th-field-days label:has(:checked) {color:var(--tone);border-color:var(--tone)}
 .th input[type=checkbox] {accent-color:var(--tone)}
 @media(max-width:650px){.th-fields {grid-template-columns:minmax(0,1fr)}}
+
+.th .ga-crest svg {width:84%;height:84%}
+.th .th-stack .th-avatar + * {margin-left:-6px}
+.th .th-stack .th-avatar:hover {z-index:1;outline:2px solid var(--tone)}
+.th .pc-hero .th-avatar {width:clamp(66px,9vw,112px);height:auto;aspect-ratio:1;flex:none;border:3px solid #9ff}
+.th .pc-hero .th-avatar img {min-height:100%;object-fit:cover}
+.th .pc-hero p {max-width:540px}
+.th .pc-hero h1 {font-size:clamp(1.85rem,4vw,3.8rem);margin:0}
+.th .pc-hero .th-brand>div {min-width:0}
+.th .th-body .th-row h2 {font-size:1.25rem}
+.th .th-avatar svg {display:block}
+.th .th-search details form {max-width:410px}

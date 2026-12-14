@@ -10,7 +10,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from apps.games.models import Game
-from . import discovery, readiness, services
+from . import community, discovery, readiness, services
 from .forms import TeamForm
 from .models import Attendance, Team
 
@@ -43,6 +43,8 @@ def detail(request, slug):
                "member": team.mine, "locked": team.frozen, "next_entry": discovery.upcoming(team).first(),
                "personal": personal,
                "waiting": pending.filter(kind="join").count() if captain else 0}
+    if tab == "overview":
+        context["chemistry"] = community.chemistry(team)
     entries = team.registrations.exclude(tournament__status="draft").select_related(
         "tournament__game", "tournament__game_mode").order_by("-tournament__start_date")
     accepted = entries.filter(status="accepted")

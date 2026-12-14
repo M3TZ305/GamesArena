@@ -1,8 +1,9 @@
-from django.db.models.signals import post_save, pre_save
+from django.db.models.signals import post_save, pre_save, post_delete
 from django.dispatch import receiver
 
 from apps.tournaments.models import Tournament, TournamentRegistration
-from .models import TeamReadiness
+from django.utils import timezone
+from .models import CareerEvent, TeamMembership, TeamReadiness, TournamentRoster
 
 
 @receiver(pre_save, sender=TournamentRegistration)
@@ -21,6 +22,14 @@ def record_entry(sender, instance, raw, **kwargs):
     if getattr(instance, "previous", None) == "accepted":
         return
     players = instance.team.roster.select_related("user", "role").order_by("pk")
+    # A re-accepted entry may have a different lineup after withdrawal.
+    instance.lineup.all().delete()
+    approved = instance.reviewed_at or timezone.now()
+    TournamentRoster.objects.bulk_create([
+        TournamentRoster(entry=instance, player_id=m.user_id, role=m.role.name if m.role else "",
+                         captain=m.user_id == instance.team.captain_id, approved_at=approved)
+        for m in players
+    ])
     roster = ", ".join(f"{m.user.username} ({m.role or 'Flex'})" for m in players)
     instance.team.activity.create(message=f"Accepted into {instance.tournament}. Lineup: {roster}", private=True)
 
@@ -44,3 +53,10 @@ def retire_checks(sender, instance, raw, created, **kwargs):
     if instance.status in ("open", "closed"):
         checks = checks.exclude(starts=instance.start_date, ends=instance.end_date)
     checks.update(current=False)
+
+
+@receiver(post_delete, sender=TeamMembership)
+def remember_departure(sender, instance, origin, **kwargs):
+    if isinstance(origin, TeamMembership) or getattr(origin, "model", None) is TeamMembership:
+        CareerEvent.objects.create(player_id=instance.user_id, team=instance.team,
+                                   team_name=instance.team.name, action="left", joined=instance.joined_at)

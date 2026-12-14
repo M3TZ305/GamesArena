@@ -148,37 +148,31 @@ h6 {
 
 /* 5. BRAND */
 
+/* Frame the wordmark within the padded 2048 x 682 source. */
 .arena-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-
+    display: block;
+    position: relative;
+    width: min(232px, 58vw);
+    max-width: 100%;
+    aspect-ratio: 1760 / 256;
+    overflow: hidden;
     margin: 0;
     padding: 0;
-
-    color: var(--arena-text);
-    font-size: 26px;
-    font-weight: 800;
-    letter-spacing: -1px;
-    white-space: nowrap;
+    mix-blend-mode: lighten;
 }
 
-.arena-brand:hover {
-    color: var(--arena-text);
+.arena-brand img {
+    position: absolute;
+    width: 116.364%;
+    height: auto;
+    max-width: none;
+    left: -9.77%;
+    top: -87.5%;
 }
 
-.arena-brand i {
-    color: var(--arena-text);
-    font-size: 34px;
-    line-height: 1;
-}
-
-.brand-name {
-    color: var(--arena-text);
-}
-
-.brand-accent {
-    color: var(--arena-primary);
+[data-bs-theme="light"] .arena-brand {
+    filter: invert(1) hue-rotate(180deg) contrast(1.25);
+    mix-blend-mode: multiply;
 }
 
 
@@ -647,13 +641,16 @@ h6 {
     padding-bottom: 20px;
 }
 
+/* Only the GA symbol, before the separator in the source image. */
 .arena-footer .arena-brand {
-    font-size: 20px;
-    gap: 8px;
+    width: 60px;
+    flex-shrink: 0;
+    aspect-ratio: 480 / 256;
 }
 
-.arena-footer .arena-brand i {
-    font-size: 26px;
+.arena-footer .arena-brand img {
+    width: 426.667%;
+    left: -35.833%;
 }
 
 .footer-divider {

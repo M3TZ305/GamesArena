@@ -1,0 +1,18 @@
+{% extends "teams/base.html" %}{% block hub %}
+<a href="{% url 'teams:community' %}">&larr; Players</a><h1>Compare players<em>.</em></h1>
+<form class="th-search">
+{% for num in "12" %}<label>Player {{ num }}<select name="player"><option value="">Choose player</option>
+{% for choice in options %}<option value="{{ choice.user.username }}" {% if num == "1" and choice.user.username == choices.0 or num == "2" and choice.user.username == choices.1 %}selected{% endif %}>{{ choice.user.username }}</option>{% endfor %}</select></label>{% endfor %}
+{% if teams %}<label>My team<select name="team">{% for t in teams %}<option value="{{ t.slug }}" {% if t.pk == target.pk %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>{% endif %}
+<button class="ga-btn">Compare</button></form>
+<p>Choose two players. Fit scores use shared preferences for an open roster you lead.</p>
+<div class="th-split">{% for card in picks %}<section class="ga-box">
+{% include "teams/avatar.html" with player=card.user %}<h2><a href="{{ card.get_absolute_url }}">{{ card.identity|default:card.user }}</a></h2>
+<div class="ga-row">Tournaments <b>{{ card.games_played }}</b></div><div class="ga-row">Titles <b>{{ card.wins }}</b></div>
+{% for p in card.games %}<div class="ga-row">{{ p.game }} &middot; {{ p.skill }}<b>{{ p.roles.all|join:", " }}</b></div>{% endfor %}
+{% if card.candidate %}<p>{{ card.candidate.availability }} &middot; {{ card.candidate.platform }}</p>
+{% if card.score != None %}<h3>{{ card.score }}% match</h3><p>{{ card.reasons|join:", " }}</p>{% endif %}
+{% if card.eligible %}<form method="post" action="{% url 'games:invite' target.game.slug %}">{% csrf_token %}
+<input type="hidden" name="team" value="{{ target.pk }}"><input type="hidden" name="profile" value="{{ card.candidate.pk }}"><input type="hidden" name="origin" value="roster"><button class="ga-btn">Invite to {{ target }}</button></form>
+{% else %}Different game mode{% endif %}{% else %}<p>No matching open recruitment profile.</p>{% endif %}</section>{% endfor %}</div>
+{% endblock %}

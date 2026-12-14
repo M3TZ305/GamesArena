@@ -1,0 +1,7 @@
+<svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true">
+<rect width="48" height="48" fill="#{{ color }}"/><g transform="rotate({{ tilt }} 24 24)">
+<path fill="#101c2f" d="M3 50l6-10 9-3-7-7V16L17 9h14l6 7v14l-7 7 9 3 6 10z"/>
+{% if ears %}<path d="M11 21L8 5l13 8h7L40 5l-3 16z" fill="#101c2f"/>{% endif %}
+<rect x="13" y="18" width="22" height="{{ visor }}" rx="3" fill="#{{ color }}"/>
+<path stroke="#fff" stroke-width="2" d="M16 21h6m4 0h6"/>
+{% if band %}<path stroke="#{{ color }}" stroke-width="2" d="M20 32h8M15 40l9 5 9-5"/>{% endif %}</g></svg>
