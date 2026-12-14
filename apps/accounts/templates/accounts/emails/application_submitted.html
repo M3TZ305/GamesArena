@@ -1,0 +1,28 @@
+{% extends "accounts/emails/base_email.html" %}
+
+{% block title %}Application Submitted{% endblock %}
+
+{% block content %}
+
+<h2 style="text-align:center; font-size:25px;">
+    Application Submitted
+</h2>
+
+<p>Hello, <strong>{{ name }}</strong>!</p>
+
+<p>
+    Your application #{{ application.pk }} to become
+    a GameArena Organizer has been submitted.
+</p>
+
+<p style="padding:18px; background:#fffbeb; border:1px solid #fde68a; color:#a16207;">
+    <strong>Status: Pending Review</strong>
+</p>
+
+<p>
+    We will notify you after review.
+    You can edit or cancel your application
+    while it is pending.
+</p>
+
+{% endblock %}

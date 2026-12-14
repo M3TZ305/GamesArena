@@ -1,0 +1,37 @@
+{% extends "accounts/emails/base_email.html" %}
+
+{% block title %}Application Approved{% endblock %}
+
+{% block content %}
+
+<h2 style="text-align:center; font-size:25px; color:#15803d;">
+    Application Approved!
+</h2>
+
+<p>Hello, <strong>{{ name }}</strong>!</p>
+
+<p>
+    Congratulations! Your application
+    #{{ application.pk }} has been approved.
+</p>
+
+<p style="padding:18px; background:#f0fdf4; border:1px solid #bbf7d0; color:#15803d;">
+    <strong>Status: Approved</strong>
+</p>
+
+<p>
+    You can now create tournaments, manage participants
+    and organize competitive events.
+</p>
+
+{% if application.admin_note %}
+
+    <h3>Administrator Feedback</h3>
+
+    <p>{{ application.admin_note|linebreaksbr }}</p>
+
+{% endif %}
+
+<p>Welcome to the GameArena Organizer community!</p>
+
+{% endblock %}

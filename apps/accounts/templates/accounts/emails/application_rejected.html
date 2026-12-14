@@ -1,0 +1,42 @@
+{% extends "accounts/emails/base_email.html" %}
+
+{% block title %}Organizer Application Update{% endblock %}
+
+{% block content %}
+
+<h2 style="text-align:center; font-size:25px;">
+    Organizer Application Update
+</h2>
+
+<p>Hello, <strong>{{ name }}</strong>!</p>
+
+<p>
+    Your application #{{ application.pk }}
+    was not approved.
+</p>
+
+<p style="padding:18px; background:#fef2f2; border:1px solid #fecaca; color:#dc2626;">
+    <strong>Status: Rejected</strong>
+</p>
+
+<h3>Administrator Feedback</h3>
+
+<p>{{ application.admin_note|linebreaksbr }}</p>
+
+<div style="padding:22px; background:#e8f7f7; border:1px solid #b6dddd; text-align:center;">
+
+    <p>Eligible to apply again</p>
+
+    <strong style="color:#008b91;">
+        {{ available_date }}
+    </strong>
+
+    <p>
+        After the {{ cooldown_days }}-day cooldown.
+    </p>
+
+</div>
+
+<p>Your player account remains available.</p>
+
+{% endblock %}

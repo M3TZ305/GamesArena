@@ -1,0 +1,29 @@
+{% extends "accounts/emails/base_email.html" %}
+
+{% block title %}Organizer Role Update{% endblock %}
+
+{% block content %}
+
+<h2 style="text-align:center; font-size:25px;">
+    Organizer Role Update
+</h2>
+
+<p>Hello, <strong>{{ name }}</strong>!</p>
+
+<p>Your GameArena Organizer role has been revoked.</p>
+
+<p style="padding:18px; background:#fef2f2; border:1px solid #fecaca; color:#dc2626;">
+    <strong>Organizer Role: Revoked</strong>
+</p>
+
+<p>
+    Your player account and application history
+    have been preserved.
+</p>
+
+<p>
+    Contact a GameArena administrator if you
+    need more information.
+</p>
+
+{% endblock %}
