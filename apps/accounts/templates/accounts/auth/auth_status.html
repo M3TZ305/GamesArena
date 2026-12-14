@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | GameArena{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/auth.css' %}">
+<link rel="stylesheet" href="{% static 'accounts/css/login.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="auth-page">
+    <div class="auth-container login-container">
+
+        <div class="auth-heading">
+
+            <div class="auth-icon">
+                <i class="bi {{ icon }}"></i>
+            </div>
+
+            <span class="auth-eyebrow">
+                {{ eyebrow }}
+            </span>
+
+            <h1>{{ page_title }}</h1>
+
+        </div>
+
+        <div class="auth-card">
+
+            <div class="auth-status-message">
+
+                <p>{{ description }}</p>
+
+            </div>
+
+            <a href="{% url button_url_name %}"
+               class="btn btn-primary auth-submit">
+
+                {{ button_text }}
+
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+        </div>
+
+        <p class="auth-bottom-text">
+            PLAY. COMPETE. WIN.
+        </p>
+
+    </div>
+</section>
+
+{% endblock %}

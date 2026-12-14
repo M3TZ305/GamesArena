@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | GameArena{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/auth.css' %}">
+<link rel="stylesheet" href="{% static 'accounts/css/login.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="auth-page">
+    <div class="auth-container login-container">
+
+        <div class="auth-heading">
+
+            <div class="auth-icon">
+                <i class="bi {{ icon }}"></i>
+            </div>
+
+            <span class="auth-eyebrow">
+                {{ eyebrow }}
+            </span>
+
+            <h1>{{ page_title }}</h1>
+
+            <p>{{ description }}</p>
+
+        </div>
+
+        <div class="auth-card">
+
+            {% if mode == "reset_confirm" and not validlink %}
+
+                <div class="auth-status-message">
+
+                    <i class="bi bi-exclamation-circle status-error"></i>
+
+                    <h3>Invalid or Expired Link</h3>
+
+                    <p>
+                        This password reset link is invalid,
+                        expired or has already been used.
+                    </p>
+
+                </div>
+
+                <a href="{% url 'accounts:password_reset' %}"
+                   class="btn btn-primary auth-submit">
+
+                    Request New Link
+
+                </a>
+
+            {% else %}
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+
+                        <div class="alert alert-danger login-alert"
+                             role="alert">
+
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
+                    {% for field in form %}
+
+                        <div class="auth-field">
+
+                            <label class="form-label"
+                                   for="{{ field.id_for_label }}">
+
+                                {{ field.label }}
+
+                            </label>
+
+                            {% if field.field.widget.input_type == "password" %}
+
+                                <div class="auth-input-icon password-wrapper">
+
+                                    <i class="bi bi-lock"></i>
+
+                                    {{ field }}
+
+                                    <button type="button"
+                                            class="password-toggle"
+                                            data-password-target="{{ field.id_for_label }}"
+                                            aria-label="Show password"
+                                            aria-pressed="false">
+
+                                        <i class="bi bi-eye"></i>
+
+                                    </button>
+
+                                </div>
+
+                            {% else %}
+
+                                <div class="auth-input-icon">
+
+                                    {% if field.name == "email" %}
+                                        <i class="bi bi-envelope"></i>
+                                    {% else %}
+                                        <i class="bi bi-person"></i>
+                                    {% endif %}
+
+                                    {{ field }}
+
+                                </div>
+
+                            {% endif %}
+
+                            {% if field.name == "new_password1" %}
+
+                                <div class="password-strength">
+
+                                    <div class="strength-bars">
+                                        <span data-strength-bar></span>
+                                        <span data-strength-bar></span>
+                                        <span data-strength-bar></span>
+                                        <span data-strength-bar></span>
+                                    </div>
+
+                                    <div id="passwordStrengthText"
+                                         class="auth-feedback">
+
+                                        Enter a password
+
+                                    </div>
+
+                                </div>
+
+                            {% endif %}
+
+                            {% if field.name == "new_password2" %}
+
+                                <div id="passwordMatchFeedback"
+                                     class="auth-feedback">
+                                </div>
+
+                            {% endif %}
+
+                            {% if field.help_text %}
+
+                                <div class="password-requirements">
+                                    {{ field.help_text }}
+                                </div>
+
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                                <div class="auth-error">{{ error }}</div>
+                            {% endfor %}
+
+                        </div>
+
+                    {% endfor %}
+
+                    <button type="submit"
+                            class="btn btn-primary auth-submit">
+
+                        {{ button_text }}
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+            <div class="auth-footer">
+
+                {% if mode == "password_change" %}
+
+                    <a href="{% url 'main:home' %}">
+                        <i class="bi bi-arrow-left"></i>
+                        Back to Home
+                    </a>
+
+                {% else %}
+
+                    <a href="{% url 'accounts:login' %}">
+                        <i class="bi bi-arrow-left"></i>
+                        Back to Login
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <p class="auth-bottom-text">
+            PLAY. COMPETE. WIN.
+        </p>
+
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'accounts/js/auth.js' %}"></script>
+{% endblock %}

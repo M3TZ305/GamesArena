@@ -8,7 +8,13 @@ from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.http import (
+    require_GET,
+    require_http_methods,
+    require_POST,
+)
 
 from .emails import send_verification_otp
 from .forms import OTPVerificationForm, RegisterForm
@@ -49,7 +55,7 @@ def deliver_otp(request, user, code):
         if send_verification_otp(user, code) != 1:
             raise RuntimeError("Email not submitted.")
 
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.warning(
             "Verification email delivery failed for user %s",
             user.pk,
@@ -57,7 +63,8 @@ def deliver_otp(request, user, code):
 
         messages.error(
             request,
-            "Unable to send the code. Please request a new one when available.",
+            "Unable to send the code. "
+            "Please request a new one when available.",
         )
 
     else:
@@ -67,7 +74,9 @@ def deliver_otp(request, user, code):
         )
 
 
+@sensitive_post_parameters("password1", "password2")
 @never_cache
+@csrf_protect
 @require_http_methods(["GET", "POST"])
 def register(request):
     if request.user.is_authenticated:
@@ -113,7 +122,9 @@ def register(request):
     )
 
 
+@sensitive_post_parameters("code")
 @never_cache
+@csrf_protect
 @require_http_methods(["GET", "POST"])
 def verify_email(request):
     if request.user.is_authenticated:
@@ -122,17 +133,26 @@ def verify_email(request):
     user = get_pending_user(request)
 
     if user is None:
-        return redirect("accounts:register")
+        return redirect("accounts:resume_registration")
 
     form = OTPVerificationForm(
         request.POST if request.method == "POST" else None
     )
 
     if request.method == "POST" and form.is_valid():
-        verified_user, error = verify_otp(
-            user.pk,
-            form.cleaned_data["code"],
-        )
+        try:
+            verified_user, error = verify_otp(
+                user.pk,
+                form.cleaned_data["code"],
+            )
+
+        except (
+            User.DoesNotExist,
+            EmailVerification.DoesNotExist,
+        ):
+            request.session.pop(PENDING_USER_KEY, None)
+
+            return redirect("accounts:resume_registration")
 
         if error:
             form.add_error("code", error)
@@ -140,11 +160,9 @@ def verify_email(request):
         else:
             request.session.pop(PENDING_USER_KEY, None)
 
-            login(
-                request,
-                verified_user,
-                backend="django.contrib.auth.backends.ModelBackend",
-            )
+            login(request, verified_user)
+
+            request.session.set_expiry(0)
 
             messages.success(
                 request,
@@ -157,6 +175,7 @@ def verify_email(request):
 
     if verification is None:
         request.session.pop(PENDING_USER_KEY, None)
+
         return redirect("accounts:login")
 
     expires_at = verification.expires_at
@@ -176,6 +195,7 @@ def verify_email(request):
 
 
 @never_cache
+@csrf_protect
 @require_POST
 def resend_otp(request):
     if request.user.is_authenticated:
@@ -184,7 +204,7 @@ def resend_otp(request):
     user = get_pending_user(request)
 
     if user is None:
-        return redirect("accounts:register")
+        return redirect("accounts:resume_registration")
 
     try:
         user, code = issue_otp(user.pk)
@@ -194,6 +214,14 @@ def resend_otp(request):
             request,
             " ".join(error.messages),
         )
+
+    except (
+        User.DoesNotExist,
+        EmailVerification.DoesNotExist,
+    ):
+        request.session.pop(PENDING_USER_KEY, None)
+
+        return redirect("accounts:resume_registration")
 
     else:
         deliver_otp(request, user, code)

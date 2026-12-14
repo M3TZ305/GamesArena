@@ -1,0 +1,144 @@
+.login-container {
+    max-width: 460px;
+}
+
+.login-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 26px;
+}
+
+.login-remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 0;
+    margin-bottom: 0;
+}
+
+.login-remember .form-check-input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    background-color: var(--arena-bg);
+    border-color: var(--arena-border);
+    cursor: pointer;
+}
+
+.login-remember .form-check-input:checked {
+    background-color: var(--arena-primary);
+    border-color: var(--arena-primary);
+}
+
+.login-remember .form-check-input:focus {
+    box-shadow: 0 0 0 3px var(--arena-primary-soft);
+}
+
+.login-remember .form-check-label {
+    color: var(--arena-muted);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.forgot-password {
+    color: var(--arena-primary);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color var(--arena-transition);
+}
+
+.forgot-password:hover {
+    color: var(--arena-primary-hover);
+}
+
+.login-alert {
+    padding: 12px 14px;
+    margin-bottom: 22px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.login-container .password-wrapper .form-control {
+    padding-left: 40px;
+    padding-right: 46px;
+}
+
+.login-container .auth-submit {
+    margin-top: 4px;
+}
+
+.auth-recovery-link {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--arena-muted);
+}
+
+.auth-recovery-link a {
+    display: inline-block;
+    color: var(--arena-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-recovery-link a:hover {
+    color: var(--arena-primary-hover);
+    text-decoration: underline;
+}
+
+.auth-status-message {
+    margin-bottom: 26px;
+    text-align: center;
+}
+
+.auth-status-message > i {
+    display: block;
+    margin-bottom: 18px;
+    font-size: 42px;
+}
+
+.auth-status-message h3 {
+    margin-bottom: 12px;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.auth-status-message p {
+    margin-bottom: 0;
+    color: var(--arena-muted);
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.status-error {
+    color: var(--arena-danger);
+}
+
+.status-success {
+    color: var(--arena-success);
+}
+
+@media (max-width: 576px) {
+    .login-options {
+        gap: 10px;
+    }
+
+    .login-remember .form-check-label,
+    .forgot-password {
+        font-size: 12px;
+    }
+
+    .auth-recovery-link {
+        font-size: 11px;
+    }
+
+    .auth-status-message p {
+        font-size: 13px;
+    }
+}

@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Login | GameArena{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/auth.css' %}">
+<link rel="stylesheet" href="{% static 'accounts/css/login.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="auth-page">
+    <div class="auth-container login-container">
+
+        <div class="auth-heading">
+
+            <div class="auth-icon">
+                <i class="bi bi-controller"></i>
+            </div>
+
+            <span class="auth-eyebrow">
+                ENTER THE ARENA
+            </span>
+
+            <h1>Welcome Back</h1>
+
+            <p>Sign in to continue your gaming journey.</p>
+
+        </div>
+
+        <div class="auth-card">
+
+            <form method="post"
+                  action="{% url 'accounts:login' %}"
+                  id="loginForm">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="next"
+                       value="{{ next }}">
+
+                {% if form.non_field_errors %}
+
+                    <div class="alert alert-danger login-alert"
+                         role="alert">
+
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+                <div class="auth-field">
+
+                    <label class="form-label"
+                           for="{{ form.username.id_for_label }}">
+                        Username or Email
+                    </label>
+
+                    <div class="auth-input-icon">
+
+                        <i class="bi bi-person"></i>
+
+                        {{ form.username }}
+
+                    </div>
+
+                    {% for error in form.username.errors %}
+                        <div class="auth-error">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+                <div class="auth-field">
+
+                    <label class="form-label"
+                           for="{{ form.password.id_for_label }}">
+                        Password
+                    </label>
+
+                    <div class="auth-input-icon password-wrapper">
+
+                        <i class="bi bi-lock"></i>
+
+                        {{ form.password }}
+
+                        <button type="button"
+                                class="password-toggle"
+                                data-password-target="{{ form.password.id_for_label }}"
+                                aria-label="Show password"
+                                aria-pressed="false">
+
+                            <i class="bi bi-eye"></i>
+
+                        </button>
+
+                    </div>
+
+                    {% for error in form.password.errors %}
+                        <div class="auth-error">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+                <div class="login-options">
+
+                    <div class="form-check login-remember">
+
+                        {{ form.remember_me }}
+
+                        <label class="form-check-label"
+                               for="{{ form.remember_me.id_for_label }}">
+                            Remember me
+                        </label>
+
+                    </div>
+
+                    <a href="{% url 'accounts:password_reset' %}"
+                       class="forgot-password">
+                        Forgot password?
+                    </a>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary auth-submit">
+
+                    Sign In
+                    <i class="bi bi-arrow-right"></i>
+
+                </button>
+
+            </form>
+
+            <div class="auth-recovery-link">
+
+                Haven't verified your email?
+
+                <a href="{% url 'accounts:resume_registration' %}">
+                    Resume Registration
+                </a>
+
+            </div>
+
+            <div class="auth-footer">
+
+                New to GameArena?
+
+                <a href="{% url 'accounts:register' %}">
+                    Create Account
+                </a>
+
+            </div>
+
+        </div>
+
+        <p class="auth-bottom-text">
+            PLAY. COMPETE. WIN.
+        </p>
+
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'accounts/js/auth.js' %}"></script>
+{% endblock %}
