@@ -1,0 +1,21 @@
+<div class="gx-hero gx-{{ game.slug }}" {% if directory %}data-slide {% if not forloop.first %}hidden{% endif %}{% endif %}>
+  {% include "games/art.html" with hero_art=True %}
+  {% include "games/save.html" %}
+  <div class="gx-copy">
+    <div class="gx-tag"><span></span> {% if directory %}Featured game{% else %}Game hub{% endif %} / {{ game.get_category_display }}</div>
+    <h1>{{ game }}</h1>
+    <p>{{ game.description }}</p>
+    <div class="gx-data">
+      <div><strong>{{ game.open_count }}</strong> Open events</div><div><strong>{{ game.squads }}</strong> Teams</div><div><strong>{{ game.player_count }}</strong> Players</div>
+      {% if not directory %}<div><strong>{{ pool|floatformat:"-2g" }}</strong> Prize pools · SAR</div>{% endif %}
+    </div>
+    <div class="ga-actions">
+      {% if directory %}<a class="ga-btn" href="{{ game.get_absolute_url }}">Explore game <i class="bi bi-arrow-up-right"></i></a>
+      <a href="{% url 'tournaments:list' %}?game={{ game.slug }}">Tournaments →</a>
+      {% elif game.is_active %}<a class="ga-btn" href="{% url 'teams:create' %}?game={{ game.slug }}">+ Create team</a>
+      <a href="{% url 'games:profile' game.slug %}">{% if profile %}Edit game profile{% else %}Set up game profile{% endif %}</a>
+      {% if perms.tournaments.add_tournament %}<a href="{% url 'tournaments:create' %}?game={{ game.slug }}">Host tournament</a>{% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>

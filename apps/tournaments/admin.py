@@ -5,10 +5,13 @@ from .models import Tournament, TournamentRegistration
 
 @admin.register(Tournament)
 class TournamentAdmin(admin.ModelAdmin):
-    list_display = ("title", "game", "organizer", "status", "start_date")
+    exclude = ("recruiting",)
+    list_display = ("featured", "title", "game", "organizer", "status", "start_date")
+    list_editable = ("featured",)
+    list_display_links = ("title",)
     search_fields = ("title", "organizer__username")
     list_filter = ("status", "game")
-    readonly_fields = ("status", "winner", "game", "organizer", "max_teams")
+    readonly_fields = ("status", "winner", "game", "game_mode", "organizer", "max_teams")
 
     def has_add_permission(self, request):
         return False

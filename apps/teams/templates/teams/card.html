@@ -1,0 +1,14 @@
+<article class="th-card th-{{ game.slug }}">
+<div class="th-cover">{% include "arena/art.html" %}{% include "teams/save.html" %}{% include "teams/badge.html" %}</div>
+<div class="th-body">
+<div class="th-row"><span class="th-state {% if team.open %}open{% elif team.playing %}live{% elif team.frozen %}locked{% elif not team.vacancies %}full{% endif %}"><i class="bi bi-{% if team.frozen %}lock{% elif team.open %}person-plus{% else %}shield{% endif %}"></i> {{ team.state }}</span>
+{% if team.score != None %}<span class="th-fit" style="--fit:{{ team.score }}%" title="Matched: {{ team.reasons|join:', ' }}">{{ team.score }}%</span>{% else %}<small><i class="bi bi-trophy"></i> {{ team.wins }}</small>{% endif %}</div>
+<h2><a href="{{ team.get_absolute_url }}">{{ team }}</a> <small>{{ team.tag }}</small></h2>
+<b>{{ game }} &middot; {{ team.format_label }}</b>
+<p>{{ team.platform|default:game.get_platform_display }} &middot; {{ team.skill|default:"Any level" }}{% if team.region %} &middot; {{ team.region }}{% endif %}</p>
+<div class="th-row"><div class="th-stack">{% for m in team.lineup|slice:":6" %}{% include "teams/avatar.html" with player=m.user %}{% endfor %}{% if team.vacancies %}<span>+{{ team.vacancies }}</span>{% endif %}</div><b>{{ team.size }}/{{ team.capacity }}</b></div>
+<progress value="{{ team.size }}" max="{{ team.capacity }}" aria-label="Roster size"></progress>
+{% if team.open %}<p>Looking for {% for r in team.wanted_roles.all %}<em>{{ r }}</em> {% empty %}any role{% endfor %}</p>{% endif %}
+{% if team.score != None %}<small>Matched on {{ team.reasons|join:", "|default:"no shared criteria" }}</small>{% endif %}
+<footer><a href="{{ team.get_absolute_url }}">View team &rarr;</a>{% if team.mine %}<b>{% if user.pk == team.captain_id %}Captain{% else %}Member{% endif %}</b>{% elif team.applied %}<a href="?scope=requests">Pending</a>{% elif team.open %}{% include "teams/join.html" %}{% endif %}</footer>
+</div></article>

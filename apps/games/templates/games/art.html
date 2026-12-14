@@ -1,0 +1,10 @@
+{% load static %}
+{% if game.slug == "overwatch" and not game.cover and not banner %}
+<svg class="gx-overwatch-art" viewBox="0 0 616 353" aria-hidden="true" focusable="false" preserveAspectRatio="{% if hero_art %}xMaxYMid meet{% else %}xMidYMid slice{% endif %}">
+  <image href="{% static game.art %}" width="616" height="353"/>
+  <image class="gx-lineup" href="{% static 'games/art/overwatch-team.png' %}" x="39.5" y="-1.5" width="584.5" height="329.25"/>
+  <image href="{% static 'games/art/overwatch-logo.png' %}" x="57" y="-92.5" width="494" height="278"/>
+</svg>
+{% else %}
+  {% include "arena/art.html" %}
+{% endif %}

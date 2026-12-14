@@ -1,0 +1,29 @@
+<section class="ga-box">
+  <h2>{% if box == "history" %}Decision history{% else %}Pending requests{% endif %} &middot; {% if page.paginator %}{{ page.paginator.count }}{% else %}{{ page|length }}{% endif %}</h2>
+  {% for entry in page %}
+    <div class="ga-row">
+      <div>
+        <a href="{{ entry.team.get_absolute_url }}">{{ entry.team }}</a>
+        <small> / {{ entry.team.game }}</small>
+        <p>{% if entry.kind == "invite" %}
+          {% if entry.user_id == user.pk %}You were invited{% else %}Invitation sent to {{ entry.user }}{% endif %}
+        {% elif entry.user_id == user.pk %}You requested to join{% else %}{{ entry.user }} requested to join{% endif %}
+        &middot; {{ entry.created_at|date:"j M" }}</p>
+      </div>
+      {% if entry.status == "pending" %}<form class="ga-actions" method="post" action="{% url 'teams:action' entry.team.slug %}">
+        {% csrf_token %}
+        <input type="hidden" name="source" value="inbox"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <input type="hidden" name="id" value="{{ entry.pk }}">
+        {% if entry.kind == "invite" and entry.user_id == user.pk or entry.kind == "join" and entry.team.captain_id == user.pk %}
+          <button class="ga-btn" name="action" value="accept">Accept</button>
+          <button name="action" value="decline" data-confirm="Decline this request?">Decline</button>
+        {% else %}
+          <button name="action" value="cancel" data-confirm="Cancel this request?">Cancel</button>
+        {% endif %}
+      </form>{% else %}<span>{{ entry.get_status_display }} &middot; {{ entry.responded_at|date:"j M, H:i" }}</span>{% endif %}
+    </div>
+  {% empty %}
+    <p>You're up to date. Invitations and join requests will appear here.</p>
+    <a href="?scope=open">Explore recruiting teams &rarr;</a>
+  {% endfor %}
+</section>

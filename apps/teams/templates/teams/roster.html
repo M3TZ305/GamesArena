@@ -1,0 +1,21 @@
+<div class="ga-line" id="roster"><h2>Roster</h2><span></span>{{ team.size }} / {{ team.capacity }}</div>
+{% if locked %}<p><i class="bi bi-lock"></i> Roster locked during an active entry. <a href="?tab=events">Review entries</a></p>{% endif %}
+<div class="th-roster">
+{% for m in team.lineup %}<article class="th-seat {% if m.user_id == team.captain_id %}th-captain{% endif %}">
+{% include "teams/avatar.html" with player=m.user %}
+<h3>{{ m.user }}</h3><em>{% if m.user_id == team.captain_id %}<i class="bi bi-star-fill"></i> Captain{% else %}Member{% endif %}</em>
+<p>{{ m.role|default:"Flex" }}</p><small>Joined {{ m.joined_at|date:"j M Y" }}</small>
+{% if captain and not locked %}
+<form action="{% url 'teams:action' team.slug %}" method="post">{% csrf_token %}
+<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="id" value="{{ m.pk }}">
+<select aria-label="Role for {{ m.user }}" name="role"><option value="">Unassigned</option>
+{% for r in roles %}<option value="{{ r.pk }}" {% if m.role_id == r.pk %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+<button name="action" value="role">Save role</button></form>
+{% if m.user_id != team.captain_id %}<details><summary>Manage member</summary>
+<form method="post" action="{% url 'teams:action' team.slug %}">{% csrf_token %}<input type="hidden" name="id" value="{{ m.user_id }}">
+<button name="action" value="transfer" data-confirm="Transfer leadership to {{ m.user }}? You will lose captain access.">Transfer captaincy</button>
+<button name="action" value="remove" data-confirm="Remove {{ m.user }} from this team?">Remove player</button></form></details>{% endif %}{% endif %}
+</article>{% endfor %}
+{% for slot in team.seats %}<div class="th-seat th-vacant"><i class="bi bi-plus-circle"></i><h3>Open slot</h3>
+{% if captain and not locked %}{% for r in team.wanted_roles.all %}<a href="?tab=recruit&amp;role={{ r.pk }}">Find {{ r }} &rarr;</a>{% empty %}<a href="?tab=recruit">Find a player &rarr;</a>{% endfor %}{% elif team.open %}<a href="?tab=recruit">See requirements</a>{% endif %}</div>{% endfor %}
+</div>

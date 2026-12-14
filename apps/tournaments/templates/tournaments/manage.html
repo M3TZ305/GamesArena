@@ -1,0 +1,16 @@
+<div class="ga-box">
+<div class="cup-top"><h2>Organizer controls</h2><a href="{% url 'tournaments:export' event.slug %}"><i class="bi bi-download"></i> Export CSV</a></div>
+<form method="post" action="{% url 'tournaments:action' event.slug %}" class="ga-actions">{% csrf_token %}<input type="hidden" name="panel" value="manage">
+{% if event.status == "draft" or event.status == "closed" %}<button class="ga-btn" name="action" value="open">{% if event.status == "draft" %}Publish{% else %}Reopen registration{% endif %}</button>{% endif %}
+{% if event.status == "open" %}<button class="ga-btn" name="action" value="closed">Close registration</button>{% endif %}
+{% if event.status == "closed" %}<button class="ga-btn" name="action" value="ongoing" data-confirm="Start and lock all entries?">Start tournament</button>{% endif %}
+{% if event.status == "draft" or event.status == "open" or event.status == "closed" %}<a href="{% url 'tournaments:edit' event.slug %}">Edit details</a>{% endif %}
+<a href="#announcements">Post update</a>
+{% if event.status == "draft" %}<a href="{% url 'tournaments:delete' event.slug %}">Delete draft</a>{% elif event.status != "cancelled" and event.status != "completed" %}<button name="action" value="cancelled" data-confirm="Cancel this tournament permanently?">Cancel tournament</button>{% endif %}</form>
+</div>
+<div class="ga-columns"><div class="ga-box"><h2>Pending entries</h2>
+{% for item in pending %}<a href="{{ item.team.get_absolute_url }}">{{ item.team }}</a>
+<form class="ga-actions" action="{% url 'tournaments:action' event.slug %}" method="post">{% csrf_token %}<input type="hidden" name="panel" value="manage"><input type="hidden" name="entry" value="{{ item.pk }}"><button class="ga-btn" name="action" value="accept">Approve</button><input name="reason" maxlength="200" placeholder="Reason if declined" aria-label="Reason"><button name="action" value="reject" data-confirm="Decline this entry?">Decline</button></form>{% empty %}<p>No pending entries.</p>{% endfor %}
+<h3>Attendance &middot; {{ queue_size }} waiting</h3>
+{% for row in confirmed %}<div class="ga-row">{{ row.team }}{% if row.checked_in_at %}Checked in{% elif can_release %}<form method="post" action="{% url 'tournaments:action' event.slug %}">{% csrf_token %}<input type="hidden" name="panel" value="manage"><input type="hidden" name="entry" value="{{ row.pk }}"><button name="action" value="release" data-confirm="Release this seat?">Release no-show</button></form>{% elif event.check_in_start %}Not checked in{% else %}Confirmed{% endif %}</div>{% endfor %}</div>
+<div class="ga-box"><h2>Launch checklist</h2>{% for name,ready in checklist %}<div class="ga-row">{{ name }}{% if ready %}<span class="ga-note">&#10003; Ready</span>{% else %}Pending{% endif %}</div>{% endfor %}</div></div>

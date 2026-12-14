@@ -1,0 +1,114 @@
+/* Games library */
+.gx { --glow:#00e5e5; }
+.gx-valorant {--glow:#ff5565}
+.gx-rocket-league {--glow:#38b5ff}
+.gx-league-of-legends {--glow:#dca84c}
+.gx-ea-sports-fc {--glow:#72ee66}
+.gx-counter-strike-2 {--glow:#e58333}
+.gx-tekken-8 {--glow:#ff334f}
+.gx-overwatch {--glow:#ffa829}
+.gx-fortnite {--glow:#9681ff}
+.gx [hidden] {display:none!important}
+.gx-heading,.gx-links,.gx-data,.gx-switch,.gx-formats,.gx-strip,.gx-strip a {display:flex;align-items:center;gap:12px}
+.gx-heading,.gx-links {justify-content:space-between}
+.gx-heading h1 {font-size:clamp(2.3rem,4vw,3.2rem)}
+.gx-reel,.gx-hero,.gx-card,.gx-cover {position:relative;isolation:isolate;overflow:hidden}
+.gx-reel,.gx>.gx-hero {margin:18px 0 30px;border-radius:18px;border:var(--rule)}
+.gx-hero {background:#06141f;color:white;--tone:#00e5e5;--arena-primary-contrast:#06141f}
+.gx-hero>:is(img,.gx-overwatch-art) {position:absolute;inset:0 0 0 auto;width:57%;height:100%;object-fit:contain;object-position:right center;z-index:-2}
+.gx-hero:after {content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 0% 130%,color-mix(in srgb,var(--glow) 35%,transparent),transparent 55%),linear-gradient(90deg,#06141f 43%,#06141fd9 46%,transparent 62%),linear-gradient(0deg,#06141fa6,transparent 46%)}
+.gx-copy {padding:clamp(26px,3.5vw,54px);max-width:64%}
+.gx-tag,.gx-body small {font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.gx-tag span {display:inline-block;background:var(--glow);transform:skew(-18deg);width:6px;height:12px;margin-right:18px;box-shadow:9px 0 var(--glow)}
+.gx-copy h1 {font-size:clamp(2.5rem,5vw,4.8rem);letter-spacing:-.055em;text-shadow:0 2px 18px #06141f99}
+.gx-copy p {color:#d6e2ec;max-width:410px}
+.gx-copy .ga-actions {margin:26px 0 0;gap:20px}
+.gx-copy a:not(.ga-btn) {color:white}
+.gx-data {gap:clamp(16px,2.6vw,40px);margin-top:20px;flex-wrap:wrap}
+.gx-data div {display:grid;font-size:.8rem;color:#d6e2ec}
+.gx-data strong {font-size:1.35rem;color:white}
+.gx-switch {position:absolute;right:22px;bottom:22px;gap:8px}
+.gx .gx-switch button,.gx .gx-save button {border-radius:10px;background:#06141fc9;color:white;border:1px solid #fff6;overflow:hidden;padding:0;height:43px;width:43px}
+.gx .gx-switch button[data-pick] {width:76px}
+.gx-switch img {width:100%;height:100%;object-fit:cover}
+.gx .gx-switch button[aria-pressed=true] {border:2px solid #00e5e5;transform:translateY(-4px)}
+.gx-save {position:absolute;top:14px;right:14px;z-index:1}
+.gx .gx-save button[aria-pressed=true] {color:#00e5e5}
+.gx .gx-save button:hover {border-color:#00e5e5}
+.gx .ga-tabs {margin:24px 0 18px;scroll-margin-top:86px}
+.gx-strip {overflow-x:auto;padding:2px 2px 10px}
+.gx-strip a {background:var(--surface);color:var(--ink);padding:9px 22px 9px 9px;border:var(--rule);border-radius:12px;flex:none}
+.gx-strip img {width:80px;height:45px;object-fit:cover;border-radius:7px}
+.gx-strip small {display:block;margin:0}
+.gx-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.gx-card {display:flex;flex-direction:column;background:var(--surface);border-radius:16px;border:var(--rule);transition:.25s ease}
+.gx-card:hover,.gx-card:focus-within {border-color:var(--glow);box-shadow:0 8px 28px color-mix(in srgb,var(--glow) 17%,transparent);transform:translateY(-4px)}
+.gx-cover {display:block;aspect-ratio:16/9;background:linear-gradient(130deg,#07141e,var(--glow))}
+
+.gx-cover :is(img,.gx-overwatch-art) {display:block;width:100%;height:100%;object-fit:cover}
+/* Preserve the original capsule edges beyond the high-resolution scene. */
+.gx-overwatch-art {overflow:hidden}
+@media(min-width:651px){
+    .gx-hero:has(>.gx-overwatch-art):after {
+        background:linear-gradient(90deg,#06141f 43%,transparent 49%),linear-gradient(0deg,#06141f80,transparent 25%);
+    }
+}
+.gx-lineup {
+    filter:brightness(.94);
+    mask-image:linear-gradient(to right,transparent,#000 2.5%),linear-gradient(to top,transparent,#000 7%);
+    mask-composite:intersect;
+    mask-origin:fill-box;
+    mask-clip:fill-box;
+}
+.gx-meta {display:flex;align-items:center;justify-content:space-between;gap:3px;margin:7px 0}
+.gx-meta .gx-save {position:static;margin:0}
+.gx .gx-meta .gx-save button {height:34px;width:34px;background:var(--arena-surface-hover);color:var(--ink);border:var(--rule)}
+.gx-state {background:#06141fed;color:white;font-size:.72rem;font-weight:650;border:1px solid #fff4;padding:5px 10px;border-radius:18px;z-index:1}
+.gx-state:before {content:"";display:inline-block;background:var(--glow);width:7px;height:7px;border-radius:50%;margin-right:6px}
+.gx-state.live:before {background:#ff445f}
+.gx-body {padding:4px 18px 16px;display:flex;flex-direction:column;flex:1}
+.gx-body small {color:var(--tone);margin:0}
+.gx-body h2 {margin:6px 0;font-size:clamp(1.2rem,1.6vw,1.6rem)}
+.gx-body h2 a {color:var(--ink)}
+.gx-labels {color:var(--dim);font-size:.87rem;margin-top:auto}
+.gx-formats {margin:13px 0 16px;gap:6px;flex-wrap:wrap}
+.gx-formats span {padding:3px 9px;border-radius:6px;background:var(--arena-surface-hover);color:var(--ink);font-size:.8rem;font-weight:600}
+.gx-links {margin-top:auto;padding-top:14px;border-top:var(--rule);font-size:.82rem;flex-wrap:wrap}
+.gx-links a:hover {text-decoration:underline}
+.gx .ga-columns {grid-template-columns:repeat(2,minmax(0,1fr))}
+.gx .ga-columns .ga-box {margin-bottom:0}
+.gx-check small {grid-column:1/-1}
+.gx-check {grid-template-columns:1fr auto}
+.gx #id_roles {display:flex;flex-wrap:wrap;gap:15px}
+.gx #id_roles label {display:flex;gap:7px;align-items:center}
+@media(min-width:901px) and (max-width:1150px){.gx-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){
+    .gx-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .gx-switch {right:12px;bottom:14px}
+    .gx .gx-switch button[data-pick] {width:46px;height:26px}
+    .gx-copy {max-width:75%}
+    .gx-copy .ga-actions {margin-bottom:46px}
+}
+@media(max-width:650px){
+    .gx .ga-columns {grid-template-columns:minmax(0,1fr);gap:16px}
+    .gx-copy {max-width:none;padding:20px 20px 22px}
+    .gx-copy .ga-actions {gap:12px;margin-bottom:0}
+    .gx-reel .gx-copy {padding-bottom:80px}
+    .gx-hero>:is(img,.gx-overwatch-art) {position:static;display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+    .gx-hero:after {background:none}
+    .gx-copy h1 {font-size:2rem}
+    .gx-switch {left:19px;right:auto}
+    .gx-tag {font-size:.63rem}
+    .gx-data div {font-size:.7rem}
+    .gx-body {padding:0 10px 12px}
+    .gx-grid {gap:10px}
+
+    .gx-body h2 {font-size:1.03rem}
+    .gx-body small {font-size:.62rem;letter-spacing:.06em}
+    .gx-formats span {padding:3px 5px;font-size:.68rem}
+    .gx .gx-save {top:7px;right:7px}
+    .gx-links {font-size:.75rem;gap:7px}
+    .gx-labels {font-size:.78rem}
+    .gx-state {padding:4px 6px;font-size:.63rem}
+}
+@media(prefers-reduced-motion:no-preference){.gx-hero[data-slide]{animation:gx-in .45s ease-out}@keyframes gx-in{from{opacity:.5}}}

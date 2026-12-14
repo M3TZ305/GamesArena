@@ -1,42 +1,89 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
-from django.core.exceptions import PermissionDenied
-from django.db.models import Count, Q
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import IntegrityError
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views.decorators.http import require_POST
 
-from apps.arena import directory, editor
-from .forms import GameForm
-from .models import Game
+from apps.arena import editor
+from apps.teams import services as team_services
+from . import hub
+from .forms import GameForm, PlayerForm
+from .models import Game, PlayerGameProfile
 
 
 def catalog(request):
-    games = Game.objects.annotate(
-        squads=Count("teams", distinct=True),
-        events=Count("tournaments", filter=~Q(tournaments__status="draft"), distinct=True),
-    )
-    if not request.user.has_perm("games.change_game"):
-        games = games.filter(is_active=True)
-    genre = request.GET.get("category")
-    platform = request.GET.get("platform")
-    if genre:
-        games = games.filter(category=genre)
-    if platform:
-        games = games.filter(platform=platform)
-    return directory(request, games.filter(name__icontains=request.GET.get("q", "").strip()).order_by("id"),
-                     genres=Game.Genre.choices, platforms=Game.Platform.choices)
+    return render(request, "games/list.html", hub.discover(request))
 
 
 def detail(request, slug):
-    games = Game.objects.all()
-    if not request.user.has_perm("games.change_game"):
-        games = games.filter(is_active=True)
-    game = get_object_or_404(games, slug=slug)
-    return render(request, "games/detail.html", {
-        "game": game, "teams": game.teams.annotate(size=Count("members")).order_by("-created_at")[:6],
-        "events": game.tournaments.exclude(status="draft").order_by("start_date")[:6],
-    })
+    game = next((g for g in hub.collection(request.user) if g.slug == slug), None)
+    if not game:
+        from django.http import Http404
+        raise Http404
+    return render(request, "games/detail.html", hub.hub(request, game))
+
+
+@login_required
+def profile(request, slug):
+    game = get_object_or_404(Game, slug=slug, is_active=True)
+    record = game.players.filter(user=request.user).first()
+    if request.method == "POST" and request.POST.get("action") == "delete":
+        if record:
+            record.delete()
+            messages.success(request, "Your game profile was removed.")
+        return redirect(game)
+    form = PlayerForm(request.POST if request.method == "POST" else None, game=game,
+                      instance=record or PlayerGameProfile(game=game, user=request.user),
+                      initial={} if record else {"alias": request.user.username})
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Your game profile was saved.")
+        return redirect(game.get_absolute_url() + "?tab=teams&open=1")
+    return render(request, "games/profile.html", {"game": game, "form": form, "profile": record})
+
+
+@login_required
+@require_POST
+def invite(request, slug):
+    game = get_object_or_404(Game, slug=slug, is_active=True)
+    team = None
+    try:
+        team = get_object_or_404(game.teams, captain=request.user, pk=request.POST.get("team"))
+        player = get_object_or_404(game.players, pk=request.POST.get("profile"), looking=True, user__is_active=True)
+        if player.preferred_mode_id and player.preferred_mode.team_size != team.capacity:
+            raise ValidationError("Choose a team with the player's preferred mode.")
+        result = team_services.act(team.pk, request.user, "invite", {"username": player.user.username})
+        messages.success(request, result)
+    except ValidationError as error:
+        messages.error(request, error.messages[0])
+    except (ValueError, IntegrityError, OverflowError):
+        messages.error(request, "This invitation is no longer available.")
+    if request.POST.get("origin") == "agents":
+        return redirect(reverse("teams:list", query={"scope": "players", "game": game.slug}))
+    if request.POST.get("origin") == "roster" and team:
+        return redirect(team.get_absolute_url() + "?tab=recruit")
+    return redirect(game.get_absolute_url() + "?tab=players")
+
+
+@login_required
+@require_POST
+def save_game(request, slug):
+    game = get_object_or_404(Game, slug=slug, is_active=True)
+    action = request.POST.get("action")
+    if action == "save":
+        game.saved_by.add(request.user)
+        messages.success(request, f"{game} added to your favorites.")
+    elif action == "remove":
+        game.saved_by.remove(request.user)
+        messages.success(request, f"{game} removed from your favorites.")
+    else:
+        messages.error(request, "Select a valid action.")
+    if request.POST.get("directory"):
+        return redirect(reverse("games:list", query=request.GET))
+    return redirect(game)
 
 
 @login_required
@@ -44,7 +91,7 @@ def edit(request, slug=None):
     if not request.user.has_perm("games.change_game" if slug else "games.add_game"):
         raise PermissionDenied
     game = get_object_or_404(Game, slug=slug) if slug else None
-    form = GameForm(request.POST if request.method == "POST" else None, request.FILES, instance=game)
+    form = GameForm(request.POST if request.method == "POST" else None, request.FILES or None, instance=game)
     if request.method == "POST" and form.is_valid():
         game = form.save()
         messages.success(request, "Game saved.")

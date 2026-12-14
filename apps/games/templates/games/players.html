@@ -1,0 +1,15 @@
+{% if user.is_authenticated %}
+<div class="ga-actions"><a class="ga-btn" href="{% url 'games:profile' game.slug %}">{% if profile.looking %}Manage my listing{% else %}List me as available{% endif %}</a></div>
+<form class="ga-tools" action="#game-hub"><input type="hidden" name="tab" value="players">
+<select name="role" aria-label="Role"><option value="">Any role</option>{% for role in game.roles.all %}<option {% if role.name == request.GET.role %}selected{% endif %}>{{ role.name }}</option>{% endfor %}</select>
+{% for key,choices,current in options %}<select name="{{ key }}" aria-label="{{ key }}"><option value="">{{ key|title }}</option>{% for value,label in choices %}<option {% if value == current %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% endfor %}
+<button class="ga-btn">Filter</button><a href="?tab=players#game-hub">Clear</a></form>
+<div class="ga-columns">{% for player in page %}<article class="ga-box">
+<small>Available · {{ player.preferred_mode.name|default:"Any mode" }}</small><h2>{{ player.alias }}</h2>
+<b>{{ player.roles.all|join:" · "|default:"Flexible" }}</b>
+<p>{{ player.skill }} · {{ player.platform }} · {{ player.region }}<br>{{ player.language }} · {{ player.availability }}</p>
+{% if led %}<form class="ga-actions" method="post" action="{% url 'games:invite' game.slug %}">{% csrf_token %}<input type="hidden" name="profile" value="{{ player.pk }}">
+<select required name="team" aria-label="Invite to team"><option value="">Choose roster</option>{% for team in led %}{% if not player.preferred_mode or player.preferred_mode.team_size == team.capacity %}<option value="{{ team.pk }}">{{ team }} · {{ team.format_label }}</option>{% endif %}{% endfor %}</select>
+<button class="ga-btn">Invite</button></form>{% endif %}</article>
+{% empty %}<div class="ga-empty"><h2>No players listed</h2><p>Players who opt in appear here.</p></div>{% endfor %}</div>
+{% else %}<a class="ga-btn" href="{% url 'accounts:login' %}?next={{ request.path }}%3Ftab%3Dplayers">Sign in to find players</a>{% endif %}

@@ -1,0 +1,42 @@
+(() => {
+    const devices = document.getElementById("team-devices");
+    if (devices) {
+        const supported = JSON.parse(devices.textContent);
+        const game = document.getElementById("id_game");
+        const platform = document.getElementById("id_platform");
+        const update = () => {
+            for (const option of platform.options) {
+                const hide = !!option.value && !supported[game.value]?.includes(option.value);
+                option.disabled = option.hidden = hide;
+                if (hide && option.selected) platform.value = "";
+            }
+        };
+        game.addEventListener("change", update);
+        update();
+    }
+    const form = document.querySelector("[data-filters]");
+    if (form) {
+        const details = form.querySelector("details");
+        const mobile = matchMedia("(max-width:760px)");
+        if (mobile.matches && !form.querySelector(".errorlist")) details.open = false;
+        form.elements.game.addEventListener("change", () => {
+            form.elements.mode.value = form.elements.role.value = "";
+            form.requestSubmit();
+        });
+        form.elements.sort.addEventListener("change", () => form.requestSubmit());
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") details.open = false;
+        });
+    }
+    const selected = document.querySelector(".th-tabs [aria-current]");
+    if (selected) selected.parentElement.scrollLeft = selected.offsetLeft - selected.parentElement.offsetLeft - 16;
+    for (const node of document.querySelectorAll("[data-until]")) {
+        const update = () => {
+            const mins = Math.ceil((Date.parse(node.dataset.until) - Date.now()) / 60000);
+            node.textContent = mins > 0 ? "in " + Math.floor(mins / 1440) + "d " +
+                Math.floor(mins % 1440 / 60) + "h " + mins % 60 + "m" : "Starting now";
+        };
+        update();
+        setInterval(update, 30000);
+    }
+})();

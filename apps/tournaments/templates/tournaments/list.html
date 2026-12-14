@@ -1,0 +1,52 @@
+{% extends "tournaments/base.html" %}
+{% block arena %}
+<div class="cups">
+<header class="cup-top"><h1>{% if stats %}Organizer dashboard{% else %}Tournaments{% endif %}<em>.</em></h1>
+{% if perms.tournaments.add_tournament %}<a class="ga-btn" href="{% url 'tournaments:create' %}">+ Create tournament</a>
+{% elif user.is_authenticated %}<a class="ga-btn ghost" href="{% url 'accounts:organizer_overview' %}">Become an organizer &nearr;</a>{% endif %}</header>
+{% if slides %}
+<section class="cup-reel" aria-label="Featured events">
+{% for event in slides %}
+<article class="cup-banner" data-slide {% if not forloop.first %}hidden{% endif %}>
+{% include "arena/art.html" with game=event.game banner=event.banner %}
+<div class="cup-kicker"><i class="bi bi-trophy-fill"></i> {% if event.entered %}Your competition{% else %}Featured{% endif %} &nbsp; / &nbsp; {{ event.game }} &nbsp; / &nbsp; {{ event.phase }}</div>
+<h2>{{ event }}</h2>
+<div>{{ event.format_label }} &middot; {{ event.device }} &middot; Single elimination &middot; By {{ event.organizer }}</div>
+<div class="cup-facts"><div><small>Prize pool</small><b>{{ event.prize_pool|floatformat:"-2g" }} SAR</b></div><div><small>Teams</small><b>{{ event.filled }} / {{ event.max_teams }}</b></div>
+<div>{% if event.accepting %}<small>Registration closes in</small><b data-clock="{{ event.registration_end|date:'c' }}">{{ event.registration_end|date:"j M H:i" }}</b>{% elif event.phase == "Scheduled" %}<small>Opens in</small><b data-clock="{{ event.registration_start|date:'c' }}"></b>{% else %}<small>Start &middot; Riyadh</small><b>{{ event.start_date|date:"j M H:i" }}</b>{% endif %}</div></div>
+<div class="ga-actions">{% include "tournaments/cta.html" %}{% if event.cta != "View details" %}<a href="{{ event.get_absolute_url }}">View details &nearr;</a>{% endif %}</div>
+</article>{% endfor %}
+{% if slides|length > 1 %}<div class="cup-pager"><button type="button" data-step="-1" aria-label="Previous tournament">&larr;</button><button data-pause aria-label="Pause rotation"><i class="bi bi-pause-fill"></i></button><button type="button" data-step="1" aria-label="Next tournament">&rarr;</button></div>{% endif %}
+</section>{% endif %}
+{% if stats %}<div class="cup-stats">{% for label,count in stats %}<div><small>{{ label }}</small><strong>{{ count }}</strong></div>{% endfor %}</div>{% endif %}
+<nav class="ga-tabs" aria-label="Tournament views">{% for key,label,count in tabs %}<a href="{% if key %}?scope={{ key }}{% else %}{% url 'tournaments:list' %}{% endif %}" {% if key == scope %}aria-current="page"{% endif %}>{{ label }} <b>{{ count }}</b></a>{% endfor %}</nav>
+<form class="cup-search">
+{% if scope %}<input type="hidden" name="scope" value="{{ scope }}">{% endif %}
+<label class="ga-search"><i class="bi bi-search"></i><input type="search" aria-label="Search tournaments" name="q" placeholder="Tournament, game or organizer" value="{{ request.GET.q }}"></label>
+{% for key,label,choices,current in filters %}{% if forloop.first or forloop.last %}
+{% include "tournaments/select.html" %}{% endif %}{% endfor %}
+<button type="button" class="ga-btn ghost" data-filter aria-expanded="false"><i class="bi bi-sliders"></i> Filters</button>
+<button class="ga-btn">Search</button>
+<div class="cup-more">{% for key,label,choices,current in filters %}{% if not forloop.first and not forloop.last %}{% include "tournaments/select.html" %}{% endif %}{% endfor %}
+<label><input type="checkbox" name="available" value="1" {% if request.GET.available %}checked{% endif %}> Open slots</label>
+{% if user.is_authenticated %}<label><input type="checkbox" name="eligible" value="1" {% if request.GET.eligible %}checked{% endif %}> Eligible for me</label>{% endif %}
+<a href="?scope={{ scope }}">Reset filters</a></div></form>
+<div class="ga-line">{{ page.paginator.count }} tournaments<span></span>Riyadh time</div>
+<div class="ga-grid">{% for event in page %}
+<article class="ga-card">
+<div class="ga-cover">{% include "arena/art.html" with game=event.game banner=event.banner %}{% include "tournaments/save.html" with directory=True %}
+<span class="ga-pill state-{{ event.status }}">{% if event.accepting and event.filled >= event.max_teams %}Full{% else %}{{ event.phase }}{% endif %}</span></div>
+<div class="ga-body">
+<div class="cup-top"><small>{{ event.game }} &middot; {{ event.format_label }}</small><b>{{ event.prize_pool|floatformat:"-2g" }} SAR</b></div>
+<h2><a href="{{ event.get_absolute_url }}">{{ event }}</a></h2>
+<p>{% if event.organizer.profile.avatar %}<img class="cup-avatar" src="{{ event.organizer.profile.avatar.url }}" alt="">{% else %}<i class="bi bi-person-circle"></i>{% endif %} {{ event.organizer }} &middot; {{ event.device }} &middot; {{ event.get_region_display }}</p>
+<p><i class="bi bi-calendar3"></i> {{ event.start_date|date:"j M Y, H:i" }} &middot; {{ event.get_mode_display }}</p>
+{% if event.accepting %}<p>Closes in <b data-clock="{{ event.registration_end|date:'c' }}"></b></p>{% endif %}
+<div class="ga-meta"><span>Confirmed teams</span><b>{{ event.filled }} / {{ event.max_teams }}</b></div>
+<progress value="{{ event.filled }}" max="{{ event.max_teams }}" aria-label="Teams"></progress>
+{% if event.mine and event.waiting and event.status != "cancelled" %}<div class="ga-review">{{ event.waiting }} awaiting review</div>{% endif %}
+{% include "tournaments/cta.html" %}
+</div></article>
+{% empty %}<section class="ga-empty"><i class="bi bi-trophy"></i><h2>{% if scope == "mine" %}No current entries found{% else %}No tournaments here yet{% endif %}</h2><a href="{% url 'tournaments:list' %}">Browse all tournaments</a> &middot; <a href="{% url 'teams:list' %}">Find a team</a></section>{% endfor %}</div>
+<nav class="ga-actions">{% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">&larr; Previous</a>{% endif %}{% if page.has_other_pages %}{{ page.number }} / {{ page.paginator.num_pages }}{% endif %}{% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Next &rarr;</a>{% endif %}</nav>
+</div>{% endblock %}

@@ -1,0 +1,19 @@
+<div class="ga-line"><h2>Competitions</h2><span></span><a href="{% url 'tournaments:list' %}?game={{ game.slug }}&amp;scope=open">Find tournaments</a></div>
+{% for entry in entries %}<section class="ga-box">
+<div class="th-row"><a href="{{ entry.tournament.get_absolute_url }}">{{ entry.tournament }}</a><b>{{ entry.get_status_display }}</b></div>
+<p>{{ entry.tournament.start_date|date:"j M Y, H:i" }} &middot; {{ entry.tournament.phase }}</p>
+{% if member %}{% include "teams/check.html" %}{% endif %}
+{% if captain %}<a href="{{ entry.tournament.get_absolute_url }}#entry">Manage entry &rarr;</a>{% endif %}</section>
+{% empty %}<p>No {% if tab != "events" %}upcoming {% endif %}entries yet.</p>{% endfor %}
+{% if captain %}{% for event in page %}
+<section class="ga-box"><div class="ga-overline">Tournament readiness</div><h2>{{ event }}</h2>
+<div class="th-row"><b>{{ event.format_label }} &middot; {{ event.start_date|date:"j M, H:i" }}</b><em>{{ event.percent }}% ready</em></div>
+<progress value="{{ event.percent }}" max="100" aria-label="Requirements met"></progress>
+{% for label,ok in event.checks %}<div class="th-check"><i class="bi {% if ok %}bi-check-circle-fill{% else %}bi-exclamation-circle{% endif %}"></i> {{ label }}{% if not ok %} &middot; Missing{% endif %}</div>{% endfor %}
+<div class="ga-actions">{% if event.percent == 100 or event.wait %}
+<form action="{% url 'tournaments:action' event.slug %}" method="post">{% csrf_token %}<input type="hidden" name="team" value="{{ team.pk }}">
+{% if event.wait %}<button class="ga-btn" name="action" value="waitlist">Join waitlist</button>{% else %}<button class="ga-btn" name="action" value="register">Register team</button>{% endif %}</form>
+{% elif team.vacancies and not locked %}<a class="ga-btn" href="?tab=recruit">Find missing players</a>{% endif %}
+<a href="{{ event.get_absolute_url }}#entry">View event &rarr;</a></div></section>{% endfor %}
+{% if tab == "events" %}{% include "games/pages.html" %}{% endif %}{% endif %}
+{% if tab != "events" %}<a href="?tab=events">All competitions &rarr;</a>{% endif %}

@@ -1,0 +1,1 @@
+<span class="th-avatar" title="{{ player.username }}">{% if player.profile.avatar %}<img src="{{ player.profile.avatar.url }}" alt="{{ player.username }}" loading="lazy">{% else %}{{ player.username|slice:":2"|upper }}{% endif %}</span>

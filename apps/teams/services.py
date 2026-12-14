@@ -1,9 +1,11 @@
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import transaction
+from django.db import connection, transaction
+from django.db.models import F
 from django.utils import timezone
 
 from .models import Team, TeamMembership
+from . import readiness
 
 
 def locked(team):
@@ -12,20 +14,50 @@ def locked(team):
 
 
 def check_space(team, player):
+    if not team.game.is_active:
+        raise ValidationError("This game is archived.")
     if locked(team):
         raise ValidationError("Withdraw from active events before changing the roster.")
     if team.members.filter(pk=player.pk).exists():
         raise ValidationError("This player is already on the roster.")
-    if team.members.count() >= team.game.team_size:
+    if team.members.count() >= team.capacity:
         raise ValidationError("The roster is full.")
 
 
 @transaction.atomic
 def act(team_id, actor, action, data):
-    team = Team.objects.select_for_update().select_related("game").get(pk=team_id)
+    # Acquire the SQLite write lock before reading the last available seat.
+    if connection.vendor == "sqlite" and action == "accept":
+        Team.objects.filter(pk=team_id).update(is_recruiting=F("is_recruiting"))
+    if action in {"start_check", "answer"}:
+        return readiness.respond(team_id, actor, data)
+    team = Team.objects.select_for_update().get(pk=team_id)
     captain = actor.pk == team.captain_id
-    if action in {"invite", "remove", "transfer"} and not captain:
+    if action in {"invite", "remove", "transfer", "role", "recruit"} and not captain:
         raise PermissionDenied
+    if action in {"save", "unsave"}:
+        if action == "save":
+            team.saved_by.add(actor)
+            return "Team saved to favorites."
+        team.saved_by.remove(actor)
+        return "Removed from favorites."
+    if action == "role":
+        if locked(team):
+            raise ValidationError("Roles are locked for this competition.")
+        member = team.roster.filter(pk=data.get("id")).first()
+        role = team.game.roles.filter(pk=data.get("role")).first() if data.get("role") else None
+        if not member or (data.get("role") and not role):
+            raise ValidationError("Choose a member and a valid role for this game.")
+        member.role = role
+        member.save(update_fields=["role"])
+        team.activity.create(message=f"{member.user} now plays {role or 'Flex'}.")
+        return "Role updated."
+    if action == "recruit":
+        team.is_recruiting = not team.is_recruiting
+        team.save(update_fields=["is_recruiting"])
+        message = "Recruitment enabled." if team.is_recruiting else "Recruitment paused."
+        team.activity.create(message=message)
+        return message
     if action in {"join", "invite"}:
         player = actor
         if action == "invite":
@@ -48,7 +80,14 @@ def act(team_id, actor, action, data):
             raise PermissionDenied
         if action == "accept":
             check_space(team, entry.user)
+            if not entry.user.is_active:
+                raise ValidationError("Player unavailable.")
             TeamMembership.objects.create(team=team, user=entry.user)
+            team.activity.create(message=f"{entry.user} joined the roster.")
+            if team.members.count() >= team.capacity:
+                team.requests.filter(status="pending").exclude(pk=entry.pk).update(
+                    status="cancelled", responded_at=timezone.now())
+                team.activity.create(message="Full squad reached.")
         entry.status = {"accept": "accepted", "decline": "rejected", "cancel": "cancelled"}[action]
         entry.responded_at = timezone.now()
         entry.save()
@@ -63,7 +102,9 @@ def act(team_id, actor, action, data):
         if action == "transfer":
             team.captain_id = member.user_id
             team.save(update_fields=["captain"])
+            team.activity.create(message=f"{member.user} became captain.")
             return "Leadership transferred."
+        team.activity.create(message=f"{member.user} left the roster.")
         member.delete()
         return "Roster updated."
     raise ValidationError("Unknown team action.")

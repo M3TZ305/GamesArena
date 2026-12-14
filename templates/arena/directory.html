@@ -11,17 +11,40 @@
   {% elif section == "tournaments" and perms.tournaments.add_tournament %}<a class="ga-btn" href="{% url 'tournaments:create' %}">+ Create tournament</a>
   {% elif section == "tournaments" %}<a class="ga-btn ghost" href="{% url 'teams:list' %}">Find a team →</a>{% endif %}
 </header>
-{% for invite in invitations %}<a class="ga-row" href="{{ invite.team.get_absolute_url }}"><b>{{ invite.team }} invited you to join</b> Review invitation →</a>{% endfor %}
+{% if user.is_authenticated %}
+<nav class="ga-tabs" aria-label="{{ section|title }} views">
+  <a href="{{ request.path }}" {% if not request.GET.scope %}aria-current="page"{% endif %}>All {{ section }}</a>
+  {% if section == "games" %}
+    <a href="?scope=saved" {% if request.GET.scope == "saved" %}aria-current="page"{% endif %}><i class="bi bi-star"></i> Favorites</a>
+  {% elif section == "teams" %}
+    <a href="?scope=open" {% if request.GET.scope == "open" %}aria-current="page"{% endif %}>Recruiting</a>
+    <a href="?scope=mine" {% if request.GET.scope == "mine" %}aria-current="page"{% endif %}>My teams</a>
+    <a href="?scope=requests" {% if inbox_mode %}aria-current="page"{% endif %}>Requests {% if request_count %}<b>{{ request_count }}</b>{% endif %}</a>
+  {% else %}
+    <a href="?scope=mine" {% if request.GET.scope == "mine" %}aria-current="page"{% endif %}>My entries</a>
+    {% if perms.tournaments.add_tournament %}
+      <a href="?scope=hosting" {% if request.GET.scope == "hosting" %}aria-current="page"{% endif %}>Hosting</a>
+    {% else %}
+      <a href="{% url 'accounts:organizer_overview' %}">Become an organizer &nearr;</a>
+    {% endif %}
+  {% endif %}
+</nav>
+{% endif %}
+{% if inbox_mode %}
+  {% include "teams/inbox.html" %}
+{% else %}
 <form class="ga-tools" method="get">
   <label class="ga-search"><i class="bi bi-search"></i><input type="search" aria-label="Search {{ section }}" name="q" value="{{ request.GET.q }}" placeholder="Search {{ section }}…"></label>
   {% if section == "games" %}
+    {% if request.GET.scope == 'saved' %}<input type="hidden" name="scope" value="saved">{% endif %}
     <select name="category" aria-label="Genre"><option value="">All genres</option>{% for v,label in genres %}<option value="{{ v }}" {% if request.GET.category == v %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
     <select name="platform" aria-label="Platform"><option value="">All platforms</option>{% for v,label in platforms %}<option value="{{ v }}" {% if request.GET.platform == v %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
   {% else %}
     <select name="game" aria-label="Game"><option value="">All games</option>{% for g in games %}<option value="{{ g.slug }}" {% if request.GET.game == g.slug %}selected{% endif %}>{{ g }}</option>{% endfor %}</select>
     <select name="scope" aria-label="Show"><option value="">All {{ section }}</option>
       <option value="open" {% if request.GET.scope == 'open' %}selected{% endif %}>{% if section == 'teams' %}Recruiting{% else %}Registration open{% endif %}</option>
-      {% if user.is_authenticated %}<option value="mine" {% if request.GET.scope == 'mine' %}selected{% endif %}>My {{ section }}</option>{% endif %}
+      {% if user.is_authenticated %}<option value="mine" {% if request.GET.scope == 'mine' %}selected{% endif %}>My {% if section == "teams" %}teams{% else %}entries{% endif %}</option>{% endif %}
+      {% if section == "tournaments" and perms.tournaments.add_tournament %}<option value="hosting" {% if request.GET.scope == "hosting" %}selected{% endif %}>Hosting</option>{% endif %}
       {% if section == "tournaments" %}<option value="ongoing" {% if request.GET.scope == 'ongoing' %}selected{% endif %}>In progress</option><option value="completed" {% if request.GET.scope == 'completed' %}selected{% endif %}>Completed</option>{% endif %}
     </select>
   {% endif %}
@@ -37,7 +60,7 @@
       {% else %}{% include "arena/art.html" with game=item.game banner=item.banner %}{% endif %}
       {% if section == "teams" %}{% include "teams/badge.html" with team=item %}{% endif %}
       <span class="ga-pill">{% if section == 'games' %}{{ item.team_size }}v{{ item.team_size }}{% if not item.is_active %} · Archived{% endif %}
-      {% elif section == 'teams' %}{% if item.size >= item.game.team_size %}Full{% elif item.is_recruiting %}Recruiting{% else %}Invite only{% endif %}
+      {% elif section == 'teams' %}{% if item.size >= item.capacity %}Full{% elif item.is_recruiting %}Recruiting{% else %}Invite only{% endif %}
       {% else %}{% if item.filled >= item.max_teams and item.accepting %}Full{% else %}{{ item.phase }}{% endif %}{% endif %}</span>
     </div>
     <div class="ga-body">
@@ -46,11 +69,14 @@
       {% if section == "games" %}
       <div class="ga-meta"><span><i class="bi bi-people"></i> {{ item.squads }} team{{ item.squads|pluralize }}</span><span><i class="bi bi-trophy"></i> {{ item.events }} tournament{{ item.events|pluralize }}</span></div>
       {% elif section == "teams" %}
-      <div class="ga-meta"><span>{{ item.tag }}</span><span>{{ item.size }} / {{ item.game.team_size }} players</span></div>
-      <progress value="{{ item.size }}" max="{{ item.game.team_size }}" aria-label="Roster"></progress>
+      <div class="ga-meta"><span>{{ item.tag }} &middot; {{ item.format_label }}</span><span>{{ item.size }} / {{ item.capacity }} players</span></div>
+      <progress value="{{ item.size }}" max="{{ item.capacity }}" aria-label="Roster"></progress>
       {% else %}
       <p>{{ item.start_date|date:"d M Y · H:i" }} · {{ item.prize_pool|floatformat:"-2" }} SAR</p>
       <div class="ga-meta"><span>Single elimination</span><span>{{ item.filled }} / {{ item.max_teams }} teams</span></div>
+      {% if item.waiting and item.status == "open" or item.waiting and item.status == "closed" %}
+        <div class="ga-review"><i class="bi bi-inbox"></i> {{ item.waiting }} awaiting review</div>
+      {% endif %}
       <progress value="{{ item.filled }}" max="{{ item.max_teams }}" aria-label="Confirmed teams"></progress>
       {% endif %}
     </div>
@@ -58,7 +84,9 @@
 {% empty %}
   <div class="ga-empty">
     <i class="bi {% if section == 'teams' %}bi-people{% elif section == 'games' %}bi-controller{% else %}bi-trophy{% endif %}"></i>
-    <h2>No {{ section }} found</h2>
+    {% if request.GET.scope == 'saved' %}<h2>No favorites found</h2><p>Open a game and select Add to favorites to save it here.</p>
+    {% elif section == "tournaments" and request.GET.scope == "mine" %}<h2>No current entries found</h2><p>Active competitions your team has entered appear here.</p>
+    {% else %}<h2>No {{ section }} found</h2>{% endif %}
     {% if request.GET %}<a href="{{ request.path }}">Clear filters →</a>
     {% elif section == "teams" %}<a href="{% url 'teams:create' %}">Build the first roster →</a>
     {% elif section == "tournaments" and not perms.tournaments.add_tournament %}<p>Organizers publish events here. Get your roster ready while you wait.</p><a href="{% url 'teams:list' %}">Explore teams →</a>
@@ -66,6 +94,7 @@
   </div>
 {% endfor %}
 </div>
+{% endif %}
 {% if page.has_other_pages %}<nav class="ga-actions" aria-label="Pages">
 {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">← Previous</a>{% endif %}
 {{ page.number }} / {{ page.paginator.num_pages }}

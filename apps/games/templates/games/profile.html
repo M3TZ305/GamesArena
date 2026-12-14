@@ -1,0 +1,8 @@
+{% extends "games/base.html" %}
+{% block arena %}<div class="gx ga-editor"><a href="{{ game.get_absolute_url }}">← {{ game }}</a>
+<h1>Game profile<em>.</em></h1>
+<form method="post" class="ga-box ga-fields">{% csrf_token %}{{ form.non_field_errors }}
+{% for field in form %}<div class="ga-field {% if field.name == 'looking' %}gx-check{% endif %}">{{ field.label_tag }}{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>{% endfor %}
+<button class="ga-btn">Save profile</button></form>
+{% if profile %}<form method="post">{% csrf_token %}<button name="action" value="delete" data-confirm="Delete this game profile and remove your listing?">Delete game profile</button></form>{% endif %}
+</div>{% endblock %}

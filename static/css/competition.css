@@ -130,3 +130,29 @@
     .ga-field>* {min-width:0}
 }
 @media(prefers-reduced-motion:reduce){.ga * {transition:none!important; animation:none!important}}
+
+.ga-tabs {
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px 20px;
+    margin:0 0 22px;
+    border-bottom:var(--rule);
+}
+.ga-tabs a {
+    padding:12px 2px;
+    color:var(--dim);
+    font-size:.92rem;
+    border-bottom:3px solid transparent;
+}
+.ga-tabs a:hover, .ga-tabs a[aria-current] {
+    color:var(--tone);
+    border-color:currentColor;
+}
+.ga-tabs b, .ga-review {
+    color:var(--tone);
+    background:var(--arena-primary-soft);
+    padding:4px 9px;
+    border-radius:8px;
+    font-size:.82rem;
+}
+.ga-review {margin-top:12px}
