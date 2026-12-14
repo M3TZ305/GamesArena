@@ -1,13 +1,34 @@
 from django.urls import path
 
-from apps.arena_access import urlpatterns as temporary_auth_urls
+from apps.arena_access import access, sign_out
 
-from . import views
-
+from . import registration_views, views
 
 app_name = "accounts"
 
 urlpatterns = [
+    path(
+        "register/",
+        registration_views.register,
+        name="register",
+    ),
+    path(
+        "verify-email/",
+        registration_views.verify_email,
+        name="verify_email",
+    ),
+    path(
+        "resend-otp/",
+        registration_views.resend_otp,
+        name="resend_otp",
+    ),
+    path("login/", access, name="login"),
+    path("logout/", sign_out, name="logout"),
+    path(
+        "check-username/",
+        registration_views.check_username,
+        name="check_username",
+    ),
     path(
         "organizer/",
         views.organizer_overview,
@@ -34,5 +55,3 @@ urlpatterns = [
         name="organizer_application_cancel",
     ),
 ]
-
-urlpatterns += temporary_auth_urls

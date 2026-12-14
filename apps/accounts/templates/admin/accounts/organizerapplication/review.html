@@ -1,0 +1,187 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo;
+    <a href="{{ list_url }}">Organizer applications</a>
+    &rsaquo; {{ title }}
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div id="content-main">
+
+    <fieldset class="module aligned">
+        <h2>Applicant Information</h2>
+
+        <div class="form-row">
+            <strong>Username:</strong>
+            {{ application.user.username }}
+        </div>
+
+        <div class="form-row">
+            <strong>Email:</strong>
+            {{ application.user.email }}
+        </div>
+
+        <div class="form-row">
+            <strong>Gaming Name:</strong>
+            {{ profile.gaming_name|default:"Not provided" }}
+        </div>
+
+        <div class="form-row">
+            <strong>Age:</strong>
+            {{ age|default_if_none:"Not provided" }}
+        </div>
+
+        <div class="form-row">
+            <strong>Country:</strong>
+            {{ profile.country|default:"Not provided" }}
+        </div>
+
+        <div class="form-row">
+            <strong>Discord:</strong>
+            {{ profile.discord_username|default:"Not provided" }}
+        </div>
+
+        <div class="form-row">
+            <strong>Bio:</strong>
+            {{ profile.bio|default:"Not provided"|linebreaksbr }}
+        </div>
+
+    </fieldset>
+
+    <fieldset class="module aligned">
+        <h2>Application #{{ application.pk }}</h2>
+
+        <div class="form-row">
+            <strong>Status:</strong>
+            {{ application.get_status_display }}
+        </div>
+
+        <div class="form-row">
+            <strong>Submitted:</strong>
+            {{ application.created_at }}
+        </div>
+
+        <div class="form-row">
+            <strong>Reason for Applying:</strong>
+            <p>{{ application.reason|linebreaksbr }}</p>
+        </div>
+
+        <div class="form-row">
+            <strong>Previous Experience:</strong>
+            <p>
+                {{ application.experience|default:"Not provided"|linebreaksbr }}
+            </p>
+        </div>
+
+    </fieldset>
+
+    {% if revoke %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <p>
+                Remove this user's current organizer group membership?
+                Their player account and application history
+                will be preserved.
+            </p>
+
+            <div class="submit-row">
+
+                <input type="submit"
+                       value="Confirm Revocation">
+
+                <a href="{{ list_url }}" class="closelink">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    {% else %}
+
+        <fieldset class="module aligned">
+            <h2>Eligibility Requirements</h2>
+
+            {% for requirement in requirements %}
+
+                <div class="form-row">
+
+                    {% if requirement.completed %}
+                        &#10003;
+                    {% else %}
+                        &#10007;
+                    {% endif %}
+
+                    {{ requirement.label }}
+
+                    {% if not requirement.completed %}
+                        <p>{{ requirement.error }}</p>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </fieldset>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+            {{ form.decision.errors }}
+
+            <fieldset class="module aligned">
+                <h2>Review Decision</h2>
+
+                <div class="form-row">
+
+                    {{ form.admin_note.errors }}
+                    {{ form.admin_note.label_tag }}
+                    {{ form.admin_note }}
+
+                    <p class="help">
+                        Feedback is required when rejecting
+                        an application.
+                    </p>
+
+                </div>
+
+            </fieldset>
+
+            <div class="submit-row">
+
+                <button type="submit"
+                        name="decision"
+                        value="approved"
+                        class="button default">
+                    Approve
+                </button>
+
+                <button type="submit"
+                        name="decision"
+                        value="rejected"
+                        class="button">
+                    Reject
+                </button>
+
+                <a href="{{ list_url }}" class="closelink">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

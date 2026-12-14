@@ -7,6 +7,13 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 
+from .emails import (
+    notify_after_commit,
+    send_application_approved,
+    send_application_rejected,
+    send_application_submitted,
+    send_organizer_revoked,
+)
 from .models import OrganizerApplication, Profile
 
 User = get_user_model()
@@ -55,31 +62,36 @@ def get_cooldown_end(user):
     if not last_rejection:
         return None
 
-    # Calculate eligibility from the most recent rejection date.
-    return last_rejection.reviewed_at + timedelta( # type: ignore
+    return last_rejection.reviewed_at + timedelta(
         days=settings.ORGANIZER_APPLICATION_COOLDOWN_DAYS
     )
 
 
 def get_organizer_requirements(user):
     profile = Profile.objects.filter(user=user).first()
+
     minimum_age = settings.ORGANIZER_MINIMUM_AGE
+
     is_player = user.groups.filter(name="Player").exists()
+
     is_admin = (
         user.is_superuser
         or user.groups.filter(name="Administrator").exists()
     )
+
     valid_age = bool(
         profile
         and profile.date_of_birth
         and calculate_age(profile.date_of_birth) >= minimum_age
     )
+
     completed_profile = bool(
         profile
         and profile.gaming_name.strip()
         and profile.country.strip()
         and profile.bio.strip()
     )
+
     has_discord = bool(
         profile and profile.discord_username.strip()
     )
@@ -160,6 +172,11 @@ def submit_organizer_application(user, reason, experience=""):
     application.full_clean()
     application.save()
 
+    notify_after_commit(
+        send_application_submitted,
+        application,
+    )
+
     return application
 
 
@@ -204,7 +221,7 @@ def cancel_organizer_application(user, application_id):
             "Only pending applications can be cancelled."
         )
 
-    # Preserve cancelled applications for historical records.
+    # Preserve cancelled applications in the user's history.
     application.status = OrganizerApplication.Status.CANCELLED
     application.save(update_fields=["status"])
 
@@ -213,7 +230,10 @@ def cancel_organizer_application(user, application_id):
 
 @transaction.atomic
 def review_organizer_application(
-    application_id, administrator, decision, admin_note=""
+    application_id,
+    administrator,
+    decision,
+    admin_note="",
 ):
     require_administrator(administrator)
 
@@ -228,10 +248,11 @@ def review_organizer_application(
         )
 
     applicant_id = OrganizerApplication.objects.values_list(
-        "user_id", flat=True
+        "user_id",
+        flat=True,
     ).get(pk=application_id)
 
-    # Maintain consistent lock ordering across application operations.
+    # Keep lock ordering consistent across application operations.
     applicant = User.objects.select_for_update().get(
         pk=applicant_id
     )
@@ -260,14 +281,12 @@ def review_organizer_application(
             "A rejection reason is required."
         )
 
-    # Revalidate eligibility before granting organizer privileges.
     if decision == OrganizerApplication.Status.APPROVED:
         validate_organizer_eligibility(applicant)
 
         organizer_group = Group.objects.get(name="Organizers")
         applicant.groups.add(organizer_group)
 
-    # Record the review outcome and audit information.
     application.status = decision
     application.admin_note = admin_note
     application.reviewed_by = administrator
@@ -275,6 +294,14 @@ def review_organizer_application(
 
     application.full_clean()
     application.save()
+
+    sender = (
+        send_application_approved
+        if decision == OrganizerApplication.Status.APPROVED
+        else send_application_rejected
+    )
+
+    notify_after_commit(sender, application)
 
     return application
 
@@ -287,7 +314,12 @@ def revoke_organizer_role(user, administrator):
 
     organizer_group = Group.objects.get(name="Organizers")
 
-    # Preserve all other group memberships and application history.
-    user.groups.remove(organizer_group)
+    if user.groups.filter(pk=organizer_group.pk).exists():
+        user.groups.remove(organizer_group)
+
+        notify_after_commit(
+            send_organizer_revoked,
+            user,
+        )
 
     return user
