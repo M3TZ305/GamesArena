@@ -40,7 +40,7 @@ class Profile(models.Model):
     )
 
     country = models.CharField(
-        max_length=50,
+        max_length=100,
         blank=True,
     )
 
@@ -50,14 +50,88 @@ class Profile(models.Model):
     )
 
     discord_username = models.CharField(
-        max_length=50,
+        max_length=100,
         blank=True,
     )
 
     steam_profile = models.URLField(
-    max_length=255,
-    blank=True,
+        max_length=255,
+        blank=True,
     )
 
     def __str__(self):
         return self.gaming_name or self.user.username
+
+
+class OrganizerApplication(models.Model):
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+        CANCELLED = "cancelled", "Cancelled"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="organizer_applications",
+    )
+
+    reason = models.TextField(
+        max_length=1000,
+    )
+
+    experience = models.TextField(
+        max_length=1000,
+        blank=True,
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+
+    admin_note = models.TextField(
+        max_length=1000,
+        blank=True,
+    )
+
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name="reviewed_organizer_applications",
+        null=True,
+        blank=True,
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    reviewed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    class Meta:
+
+        ordering = ["-created_at"]  # noqa: RUF012
+
+        permissions = [  # noqa: RUF012
+            (
+                "review_organizer_application",
+                "Can review organizer applications",
+            ),
+        ]
+
+        constraints = [  # noqa: RUF012
+            models.UniqueConstraint(
+                fields=["user"],
+                condition=models.Q(status="pending"),
+                name="unique_pending_organizer_application",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.get_status_display()}" # type: ignore

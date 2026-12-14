@@ -1,3 +1,8 @@
+{% load account_tags %}
+
+{% account_role user as current_role %}
+{% url 'tournaments:dashboard' as organizer_dashboard_url %}
+
 {% url 'main:home' as home_url %}
 {% url 'tournaments:list' as tournaments_url %}
 {% url 'games:list' as games_url %}
@@ -160,6 +165,42 @@
 
                                 </a>
                             </li>
+
+                            {% if current_role == "player" %}
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="{% url 'accounts:organizer_overview' %}">
+                                        <i class="bi bi-trophy me-2"></i>
+                                        Become an Organizer
+                                    </a>
+                                </li>
+
+                            {% elif current_role == "organizer" %}
+
+                                {% if organizer_dashboard_url %}
+                                    <li>
+                                        <a class="dropdown-item"
+                                           href="{{ organizer_dashboard_url }}">
+                                            <i class="bi bi-speedometer2 me-2"></i>
+                                            Organizer Dashboard
+                                        </a>
+                                    </li>
+                                {% endif %}
+
+                            {% endif %}
+
+                            {% if current_role == "player" or current_role == "organizer" %}
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="{% url 'accounts:organizer_applications' %}">
+                                        <i class="bi bi-clipboard-check me-2"></i>
+                                        My Applications
+                                    </a>
+                                </li>
+
+                            {% endif %}
 
                             <li>
                                 <hr class="dropdown-divider">

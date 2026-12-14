@@ -1,0 +1,213 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Applications | GameArena{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/organizer.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="arena-section organizer-page">
+    <div class="organizer-container">
+
+        <a href="{% url 'accounts:organizer_overview' %}"
+           class="organizer-back">
+            <i class="bi bi-arrow-left"></i>
+            Back to Organizer
+        </a>
+
+        <div class="organizer-heading applications-heading">
+
+            <div>
+                <h1>My Applications</h1>
+                <p>Track and manage your organizer applications.</p>
+            </div>
+
+            {% if can_apply %}
+                <a href="{% url 'accounts:organizer_apply' %}"
+                   class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-2"></i>
+                    New Application
+                </a>
+            {% endif %}
+
+        </div>
+
+        {% if cooldown_active %}
+
+            <div class="organizer-card cooldown-card">
+
+                <div>
+                    <h3>
+                        <i class="bi bi-hourglass-split text-danger me-2"></i>
+                        Application Cooldown
+                    </h3>
+
+                    <p>
+                        You can apply again on
+                        {{ cooldown_end|date:"F j, Y, H:i" }}.
+                    </p>
+                </div>
+
+                <strong class="cooldown-timer"
+                        data-cooldown-end="{{ cooldown_end|date:'c' }}">
+                    {{ cooldown_end|timeuntil }}
+                </strong>
+
+            </div>
+
+        {% endif %}
+
+        <div class="application-list">
+
+            {% for application in applications %}
+
+                <article class="organizer-card application-card">
+
+                    <div class="organizer-card-header">
+
+                        <div>
+                            <h2>Application #{{ application.pk }}</h2>
+
+                            <p>
+                                Submitted
+                                {{ application.created_at|date:"F j, Y" }}
+                            </p>
+                        </div>
+
+                        <span class="application-status application-status-{{ application.status }}">
+                            {{ application.get_status_display }}
+                        </span>
+
+                    </div>
+
+                    <div class="application-content">
+
+                        <h4>Reason for Applying</h4>
+                        <p>{{ application.reason|linebreaksbr }}</p>
+
+                        {% if application.experience %}
+                            <h4>Previous Experience</h4>
+                            <p>{{ application.experience|linebreaksbr }}</p>
+                        {% endif %}
+
+                    </div>
+
+                    {% if application.admin_note %}
+
+                        <div class="application-feedback">
+                            <h4>
+                                <i class="bi bi-chat-left-text me-2"></i>
+                                Administrator Feedback
+                            </h4>
+
+                            <p>{{ application.admin_note|linebreaksbr }}</p>
+                        </div>
+
+                    {% endif %}
+
+                    {% if application.reviewed_at %}
+                        <div class="application-reviewed">
+                            Reviewed on
+                            {{ application.reviewed_at|date:"F j, Y, H:i" }}
+                        </div>
+                    {% endif %}
+
+                    {% if application.status == "pending" %}
+
+                        <div class="application-actions">
+
+                            <a href="{% url 'accounts:organizer_application_edit' application.pk %}"
+                               class="btn btn-outline-primary">
+                                <i class="bi bi-pencil me-2"></i>
+                                Edit
+                            </a>
+
+                            <form method="post"
+                                  action="{% url 'accounts:organizer_application_cancel' application.pk %}"
+                                  data-confirm-cancel>
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="btn btn-outline-danger">
+                                    <i class="bi bi-x-lg me-2"></i>
+                                    Cancel Application
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    {% endif %}
+
+                </article>
+
+            {% empty %}
+
+                <div class="organizer-card organizer-empty">
+
+                    <i class="bi bi-clipboard"></i>
+
+                    <h2>No Applications Yet</h2>
+
+                    <p>
+                        Your organizer applications will appear here.
+                    </p>
+
+                    <a href="{% url 'accounts:organizer_overview' %}"
+                       class="btn btn-primary">
+                        Become an Organizer
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% if page_obj.has_other_pages %}
+
+            <nav class="mt-4" aria-label="Application pages">
+                <ul class="pagination justify-content-center">
+
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ page_obj.previous_page_number }}">
+                                Previous
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ page_obj.next_page_number }}">
+                                Next
+                            </a>
+                        </li>
+                    {% endif %}
+
+                </ul>
+            </nav>
+
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'accounts/js/organizer.js' %}"></script>
+{% endblock %}

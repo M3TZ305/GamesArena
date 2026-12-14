@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Become an Organizer | GameArena{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/organizer.css' %}">
+{% endblock %}
+
+{% block content %}
+
+{% url 'accounts:edit_profile' as edit_profile_url %}
+{% url 'tournaments:dashboard' as organizer_dashboard_url %}
+
+<section class="arena-section organizer-page">
+    <div class="organizer-container">
+
+        <div class="organizer-hero">
+            <span class="organizer-icon">
+                <i class="bi bi-trophy"></i>
+            </span>
+
+            <span class="organizer-eyebrow">GAMEARENA ORGANIZERS</span>
+
+            <h1>Become an <span class="text-arena">Organizer</span></h1>
+
+            <p>
+                Build communities, create tournaments and lead
+                the next generation of competitive gaming.
+            </p>
+        </div>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-4">
+                <div class="organizer-feature">
+                    <i class="bi bi-trophy"></i>
+                    <h3>Create Tournaments</h3>
+                    <p>Organize exciting gaming competitions.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="organizer-feature">
+                    <i class="bi bi-people"></i>
+                    <h3>Manage Participants</h3>
+                    <p>Bring players and teams together.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="organizer-feature">
+                    <i class="bi bi-controller"></i>
+                    <h3>Run Competitions</h3>
+                    <p>Manage matches, results and brackets.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="organizer-card">
+
+            {% if is_organizer %}
+
+                <div class="organizer-result">
+                    <i class="bi bi-patch-check-fill text-success"></i>
+
+                    <h2>You are an Organizer</h2>
+
+                    <p>
+                        Your organizer privileges are active.
+                        You can create and manage tournaments.
+                    </p>
+
+                    {% if organizer_dashboard_url %}
+                        <a href="{{ organizer_dashboard_url }}"
+                           class="btn btn-primary">
+                            Organizer Dashboard
+                        </a>
+                    {% endif %}
+                </div>
+
+            {% else %}
+
+                <div class="organizer-card-header">
+                    <div>
+                        <h2>Your Eligibility</h2>
+                        <p>Complete the requirements before applying.</p>
+                    </div>
+
+                    <span class="eligibility-count">
+                        {{ completed_requirements }}/{{ requirements|length }}
+                    </span>
+                </div>
+
+                <div class="progress eligibility-progress"
+                     role="progressbar"
+                     aria-label="Eligibility progress"
+                     aria-valuenow="{{ completed_requirements }}"
+                     aria-valuemin="0"
+                     aria-valuemax="{{ requirements|length }}">
+
+                    <div class="progress-bar"
+                         style="width: {% widthratio completed_requirements requirements|length 100 %}%">
+                    </div>
+                </div>
+
+                <div class="eligibility-list">
+
+                    {% for requirement in requirements %}
+
+                        <div class="eligibility-item">
+
+                            {% if requirement.completed %}
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                            {% else %}
+                                <i class="bi bi-x-circle text-danger"></i>
+                            {% endif %}
+
+                            <span>{{ requirement.label }}</span>
+
+                            {% if requirement.completed %}
+                                <span class="eligibility-label text-success">
+                                    Completed
+                                </span>
+                            {% else %}
+                                <span class="eligibility-label text-danger">
+                                    Required
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% if pending_application %}
+
+                    <div class="organizer-notice notice-warning">
+                        <i class="bi bi-clock"></i>
+                        <span>
+                            Your application is waiting for review.
+                        </span>
+                    </div>
+
+                    <a href="{% url 'accounts:organizer_applications' %}"
+                       class="btn btn-primary w-100">
+                        View Pending Application
+                    </a>
+
+                {% elif cooldown_active %}
+
+                    <div class="organizer-notice notice-danger">
+                        <i class="bi bi-hourglass-split"></i>
+
+                        <div>
+                            <strong>Application cooldown</strong>
+
+                            <p class="mb-0">
+                                You can apply again on
+                                {{ cooldown_end|date:"F j, Y, H:i" }}.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="cooldown-panel">
+
+                        <span>Time remaining</span>
+
+                        <strong class="cooldown-timer"
+                                data-cooldown-end="{{ cooldown_end|date:'c' }}">
+                            {{ cooldown_end|timeuntil }}
+                        </strong>
+
+                    </div>
+
+                    <button class="btn btn-primary w-100" disabled>
+                        Apply Now
+                    </button>
+
+                {% elif can_apply %}
+
+                    <a href="{% url 'accounts:organizer_apply' %}"
+                       class="btn btn-primary w-100">
+                        Apply Now
+                        <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+
+                {% else %}
+
+                    {% if edit_profile_url %}
+                        <a href="{{ edit_profile_url }}"
+                           class="btn btn-outline-primary w-100 mb-2">
+                            Review Your Profile
+                        </a>
+                    {% endif %}
+
+                    <button class="btn btn-primary w-100" disabled>
+                        Requirements Not Met
+                    </button>
+
+                {% endif %}
+
+            {% endif %}
+
+            <div class="text-center mt-3">
+                <a href="{% url 'accounts:organizer_applications' %}"
+                   class="organizer-link">
+                    View My Applications
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'accounts/js/organizer.js' %}"></script>
+{% endblock %}
