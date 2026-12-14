@@ -154,6 +154,13 @@ LOGIN_REDIRECT_URL = "main:home"
 
 LOGOUT_REDIRECT_URL = "main:home"
 
+# Authentication settings
+
+PASSWORD_RESET_TIMEOUT = 900
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+REMEMBER_ME_SECONDS = 60 * 60 * 24 * 30
+
 # Email configuration
 
 EMAIL_BACKEND = os.getenv(
@@ -188,3 +195,7 @@ OTP_EXPIRY_SECONDS = 300
 OTP_RESEND_SECONDS = 60
 OTP_MAX_ATTEMPTS = 5
 OTP_MAX_SENDS_PER_HOUR = 5
+
+AUTHENTICATION_BACKENDS = [
+    "apps.accounts.backends.UsernameOrEmailBackend",
+]
