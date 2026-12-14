@@ -131,3 +131,124 @@ class TournamentTests(TestCase):
         self.assertContains(self.client.get(self.url), "Review team name")
         self.client.logout()
         self.assertNotContains(self.client.get(self.url), "Review team name")
+
+    def test_entries_are_separate_from_hosting(self):
+        self.act(self.host, "open")
+        captain = self.player("captain")
+        team = self.team("TEAM", captain)
+        self.act(captain, "register", team=team.pk)
+        mine = "/tournaments/?scope=mine"
+        hosting = "/tournaments/?scope=hosting"
+        self.assertContains(self.client.get(mine), self.event.title)
+        self.assertNotContains(self.client.get(hosting), self.event.title)
+        self.client.force_login(self.host)
+        self.assertNotContains(self.client.get(mine), self.event.title)
+        self.assertContains(self.client.get(hosting), "1 awaiting review")
+        self.act(captain, "withdraw", team=team.pk)
+        self.assertNotContains(self.client.get(mine), self.event.title)
+
+    def test_revoked_organizer_cannot_change_existing_event(self):
+        self.host.user_permissions.clear()
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+        self.assertEqual(self.client.post(self.url + "delete/").status_code, 404)
+        self.event.status = "open"
+        self.event.save()
+        self.assertNotContains(self.client.get(self.url), "Organizer controls")
+        self.assertEqual(self.act(self.host, "closed").status_code, 403)
+        self.event.refresh_from_db()
+        self.assertEqual(self.event.status, "open")
+
+    def test_organizer_menu_destination(self):
+        self.assertRedirects(self.client.get("/tournaments/organizer/dashboard/"), "/tournaments/?scope=hosting")
+        self.client.force_login(self.player("regular"))
+        self.assertEqual(self.client.get("/tournaments/organizer/dashboard/").status_code, 403)
+
+    def test_prizes_and_direct_publish(self):
+        url = "/tournaments/create/"
+        invalid = self.client.post(url, {**self.data, "first": 60, "second": 50})
+        self.assertContains(invalid, "add up")
+        self.client.post(url, {**self.data, "title": "League", "first": 60,
+                               "second": 30, "third": 10, "publish": 1})
+        event = Tournament.objects.get(title="League")
+        self.assertEqual(event.status, "open")
+        self.assertEqual(list(event.prizes.values_list("amount", flat=True)), [60, 30, 10])
+
+    def test_schedule_overlap(self):
+        self.act(self.host, "open")
+        self.client.post("/tournaments/create/", {**self.data, "title": "Conflict", "publish": 1})
+        captain = self.player("lead")
+        team = self.team("AA", captain)
+        self.act(captain, "register", team=team.pk)
+        other = Tournament.objects.get(title="Conflict")
+        self.client.post(other.get_absolute_url() + "action/", {"action": "register", "team": team.pk})
+        self.assertFalse(other.registrations.exists())
+        self.assertContains(self.client.get(other.get_absolute_url()), "Schedule conflict")
+        self.assertNotContains(self.client.get("/tournaments/?eligible=1"), "Conflict")
+
+    def test_expired_offer_passes_to_next_captain(self):
+        self.act(self.host, "open")
+        teams = [self.team(f"T{i}", self.player(f"lead{i}")) for i in range(6)]
+        for team in teams[:4]:
+            self.event.registrations.create(team=team, status="accepted")
+        for team in teams[4:]:
+            self.act(team.captain, "waitlist", team=team.pk)
+        self.act(teams[0].captain, "withdraw", team=teams[0].pk)
+        first = self.event.registrations.get(team=teams[4])
+        self.assertIsNotNone(first.offer_until)
+        self.act(teams[5].captain, "claim", team=teams[5].pk)
+        self.assertEqual(participants(self.event).count(), 3)
+        first.offer_until = timezone.now() - timedelta(seconds=2)
+        first.save()
+        self.act(teams[5].captain, "claim", team=teams[5].pk)
+        self.assertEqual(participants(self.event).count(), 4)
+        first.refresh_from_db()
+        self.assertEqual(first.status, "withdrawn")
+
+    def test_checkin_and_launch(self):
+        now = timezone.now()
+        self.event.registration_end = now - timedelta(hours=2)
+        self.event.check_in_start = now - timedelta(hours=1)
+        self.event.check_in_end = now + timedelta(hours=1)
+        self.event.status = "closed"
+        self.event.save()
+        teams = [self.team(f"S{i}", self.player(f"lead{i}")) for i in range(4)]
+        for team in teams:
+            self.event.registrations.create(team=team, status="accepted")
+        self.act(self.host, "ongoing")
+        self.event.refresh_from_db()
+        self.assertEqual(self.event.status, "closed")
+        for team in teams:
+            self.act(team.captain, "checkin", team=team.pk)
+        self.act(self.host, "ongoing")
+        self.event.refresh_from_db()
+        self.assertEqual(self.event.status, "ongoing")
+
+    def test_bookmarks_export_and_updates(self):
+        self.act(self.host, "open")
+        player = self.player("visitor")
+        self.act(player, "save")
+        self.assertContains(self.client.get("/tournaments/?scope=saved"), self.event.title)
+        self.assertEqual(self.client.get(self.url + "participants.csv").status_code, 403)
+        self.assertEqual(self.act(player, "announce", body="Hi").status_code, 403)
+        self.act(self.host, "announce", body="Doors open", pinned="on")
+        self.assertContains(self.client.get(self.url), "Doors open")
+        self.assertNotContains(self.client.get("/tournaments/?scope=saved"), self.event.title)
+        self.assertContains(self.client.get(self.url + "participants.csv"), "Captain")
+
+    def test_recruit_and_filter(self):
+        self.game.team_size = 3
+        self.game.save()
+        self.act(self.host, "open")
+        captain = self.player("recruiter")
+        team = self.team("Z9", captain)
+        self.act(captain, "recruit", team=team.pk)
+        self.client.force_login(self.player("viewer"))
+        self.assertContains(self.client.get(self.url), "Request to join")
+        self.assertNotContains(self.client.get("/tournaments/?mode=lan"), self.event.title)
+        self.assertContains(self.client.get("/tournaments/?region=sa&size=3"), self.event.title)
+
+    def test_editor_opens_unbound(self):
+        response = self.client.get("/tournaments/create/")
+        self.assertFalse(response.context["form"].is_bound)
+        self.assertContains(response, 'name="prize_pool" value="0"')
+        self.assertContains(self.client.get(self.url + "edit/"), 'value="Open Cup"')

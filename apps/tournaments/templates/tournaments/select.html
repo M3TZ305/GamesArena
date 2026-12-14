@@ -1,0 +1,1 @@
+<select name="{{ key }}" aria-label="{{ label }}"><option value="">{{ label }}</option>{% for value,name in choices %}<option value="{{ value }}" {% if value == current %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>

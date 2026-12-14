@@ -6,12 +6,20 @@ Use the team's Python environment and install `requirements.txt`. Create a local
 
 ```sh
 python manage.py migrate
+python manage.py setup_groups
 python manage.py seed_arena
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
 The repeatable seed command adds six games and an **Organizers** group. It does not create accounts or grant privileges to existing players. Register players at /accounts/register/. A superuser can assign an account to Organizers in Admin → Users → Groups. This grants tournaments.add_tournament. Only the owner manages an event. Admin users with games.add_game, games.change_game or games.delete_game can use the corresponding game catalog controls.
+
+## Personal views
+
+- Use Add to favorites on a game, then open /games/?scope=saved to filter saved titles.
+- Open /teams/?scope=requests to respond to invites and applications or cancel an outgoing request. Search team names or tags in the directory.
+- My entries lists pending and accepted registrations for current teams in active competitions. Hosting lists events managed by the current organizer and highlights entries waiting for review.
+- The organizer application flow grants membership in Organizers. Run both setup commands on a fresh installation to configure its tournament permission.
 
 ## Walkthrough
 

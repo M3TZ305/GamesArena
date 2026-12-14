@@ -1,0 +1,19 @@
+{% extends "teams/base.html" %}
+{% block hub %}
+<a href="{% if team %}{{ team.get_absolute_url }}{% else %}{% url 'teams:list' %}{% endif %}">&larr; Back</a>
+<h1>{{ title }}<em>.</em></h1>
+<form class="th-editor" method="post" enctype="multipart/form-data">
+{% csrf_token %}{{ form.non_field_errors }}
+{% for heading,fields in form.sections %}
+<section class="ga-box"><div class="ga-overline">Section 0{{ forloop.counter }}</div><h2>{{ heading }}</h2>
+{% if forloop.counter == 2 %}<p>Game and mode are fixed after creation. Pick the roles you need.</p>
+{% elif forloop.last %}<p>Optional. Fill in the details that matter to your team to improve matches.</p>{% endif %}
+<div class="th-fields">{% for field in fields %}
+<div class="ga-field th-field-{{ field.name }}">{{ field.label_tag }} {{ field }}
+{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>
+{% endfor %}</div></section>{% endfor %}
+<button class="ga-btn">Save team <i class="bi bi-check2"></i></button>
+</form>
+{{ devices|json_script:"team-devices" }}
+{{ form.media.js }}
+{% endblock %}

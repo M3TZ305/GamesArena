@@ -1,0 +1,23 @@
+{% if not user.is_authenticated %}<div class="ga-box"><a class="ga-btn" href="{% url 'accounts:login' %}?next={{ request.path }}%23entry">Sign in to check eligibility</a></div>
+{% else %}
+{% for item in personal %}<div class="ga-row"><a href="{{ item.team.get_absolute_url }}">{{ item.team }}</a>{{ item.get_status_display }}</div>{% endfor %}
+{% for opt in options %}
+<div class="ga-box"><h2>{{ opt.team }} &middot; {% if opt.entry %}{{ opt.entry.get_status_display }}{% else %}{{ opt.score }}% ready{% endif %}</h2>
+<form action="{% url 'tournaments:action' event.slug %}" method="post">{% csrf_token %}<input type="hidden" name="team" value="{{ opt.team.pk }}">
+{% if opt.entry %}
+<p>{{ opt.entry.rejection_reason }}</p>
+{% if opt.entry.status == "waitlist" %}
+{% if opt.offer %}<p>Reserved seat expires in <b data-clock="{{ opt.offer|date:'c' }}"></b></p><button class="ga-btn" name="action" value="claim">Claim seat &amp; confirm attendance</button>
+{% elif opt.position %}<p>Waitlist position #{{ opt.position }}. Check back for your 15-minute offer.</p>{% else %}<p>Offer expired.</p>{% endif %}
+{% elif opt.entry.status == "accepted" and event.check_in_start %}
+{% if opt.entry.checked_in_at %}<p>Attendance confirmed.</p>{% elif event.checking_in %}<button class="ga-btn" name="action" value="checkin">Check in</button>{% else %}<p>Check-in window: {{ event.check_in_start|date:"d M H:i" }} to {{ event.check_in_end|date:"d M H:i" }}</p>{% endif %}{% endif %}
+{% if opt.entry.status != "rejected" %}<button name="action" value="withdraw" data-confirm="Withdraw from this event?">Withdraw entry</button>{% endif %}
+{% else %}
+<progress value="{{ opt.score }}" max="100" aria-label="Readiness"></progress>
+{% for label,ok in opt.checks %}<div class="ga-row">{{ label }}<span class="{% if ok %}ga-note{% endif %}">{% if ok %}&#10003; Ready{% else %}Missing{% endif %}</span></div>{% endfor %}
+{% for other in opt.conflicts %}<p>Schedule conflict with <a href="{{ other.get_absolute_url }}">{{ other }}</a> on {{ other.start_date|date:"d M H:i" }}. This event starts {{ event.start_date|date:"d M H:i" }}.</p>{% endfor %}
+{% if opt.ready %}<button class="ga-btn" name="action" value="register">Register team</button>
+{% elif opt.can_wait %}<button class="ga-btn" name="action" value="waitlist">Join waitlist ({{ queue_size }})</button>
+{% elif opt.short %}<a href="{{ opt.team.get_absolute_url }}#roster">Invite players &rarr;</a> &middot; <a href="#players">Recruit here</a>{% endif %}
+{% endif %}</form></div>
+{% empty %}{% if not personal %}<div class="ga-box">{% if event.accepting %}<p>Captains can enter a roster of {{ event.capacity }} for {{ game }}.</p><a href="#players">Find or create a team &rarr;</a>{% else %}Registration unavailable.{% endif %}</div>{% endif %}{% endfor %}{% endif %}

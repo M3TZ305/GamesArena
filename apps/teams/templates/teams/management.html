@@ -1,0 +1,9 @@
+<div class="th-split"><div><section class="ga-box"><h2>Captain controls</h2>
+<div class="ga-row"><a href="{% url 'teams:edit' team.slug %}">Edit team</a><a href="?tab=recruit">Review requests ({{ waiting }})</a></div>
+<div class="ga-row">Recruitment <form method="post" action="{% url 'teams:action' team.slug %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button name="action" value="recruit">{% if team.is_recruiting %}Pause recruiting{% else %}Enable recruiting{% endif %}</button></form></div>
+<p>Only active teams with vacant, unlocked seats appear in recruiting.</p>
+<a href="#roster">Manage roles &amp; members &darr;</a></section>
+<section class="ga-box"><h2>Danger zone</h2><p>Transfer leadership from the roster before leaving. Competition history prevents deletion.</p>
+<a class="ga-btn danger" href="{% url 'teams:delete' team.slug %}">Delete team</a></section></div>
+<div>{% include "teams/events.html" %}</div></div>
+{% include "teams/roster.html" %}

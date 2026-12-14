@@ -1,0 +1,28 @@
+{% extends "tournaments/base.html" %}
+{% block arena %}
+<div class="cups cup-editor">
+<a href="{% if event %}{{ event.get_absolute_url }}{% else %}{% url 'tournaments:list' %}{% endif %}">&larr; Back</a>
+<h1>{{ title }}<em>.</em></h1>
+<form method="post" enctype="multipart/form-data" class="ga-box" data-wizard>
+{% csrf_token %}{{ form.non_field_errors }}
+<div class="ga-tabs">{% for name,fields in steps %}<span>{{ forloop.counter }}. {{ name }}</span>{% endfor %}<span>4. Review</span></div>
+{% for name,fields in steps %}
+<fieldset class="ga-fields">
+<legend>{{ name }}</legend>
+{% if forloop.counter == 2 %}<p>Single elimination. Team size follows the selected game.</p>{% endif %}
+{% if forloop.last %}<p>Riyadh time (UTC+3). End time defaults to a two-hour window for conflict checks. Leave both check-in times empty to skip attendance. Allow time before kickoff for replacements.</p>{% endif %}
+{% for field in fields %}
+<div class="ga-field">{{ field.label_tag }}{{ field }}{{ field.errors }}
+{% if field.name == "prize_pool" %}<small>Leave all places blank for winner takes all. Third place requires a playoff.</small>{% endif %}
+{% if field.name == "platform" %}<small>Defaults to the game platform.</small>{% endif %}
+</div>{% endfor %}
+</fieldset>{% endfor %}
+<fieldset><legend>Review your event</legend>
+<div class="cup-banner"><img alt="" hidden><div class="cup-kicker" data-summary></div><h2></h2><p></p></div>
+<div data-review></div></fieldset>
+<div class="ga-actions"><button type="button" data-back hidden>Back</button><button type="button" class="ga-btn" data-next hidden>Continue &rarr;</button>
+<button type="submit" class="ga-btn ghost">{% if not event or event.status == "draft" %}Save draft{% else %}Save changes{% endif %}</button>
+{% if not event or event.status == "draft" %}<button class="ga-btn" type="submit" name="publish" value="1">Publish</button>{% endif %}</div>
+</form></div>
+{{ form.media.js }}
+{% endblock %}

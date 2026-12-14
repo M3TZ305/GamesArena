@@ -1,70 +1,29 @@
-{% extends "arena/base.html" %}
-{% block arena %}
-<a href="{% url 'teams:list' %}">← Teams</a>
-<header class="ga-hero">
-  {% include "arena/art.html" %}
-  <div>
-    {% include "teams/badge.html" %}
-    <div class="ga-note">{{ game }} · {{ game.team_size }}v{{ game.team_size }}</div>
-    <h1>{{ team }}</h1><p>{{ team.description }}</p>
-    <div class="ga-actions">
-    {% if captain %}
-      <a class="ga-btn" href="{% url 'tournaments:list' %}?game={{ game.slug }}&scope=open">Find tournaments</a>
-      <a href="{% url 'teams:edit' team.slug %}">Edit team</a>
-      <a href="{% url 'teams:delete' team.slug %}">Delete</a>
-    {% elif member %}
-      {% if not locked %}<form action="{% url 'teams:action' team.slug %}" method="post">{% csrf_token %}
-      <button class="ga-btn ghost" name="action" value="leave" data-confirm="Leave this team?">Leave team</button></form>{% endif %}
-    {% elif not requests and team.is_recruiting and members|length < game.team_size and not locked %}
-      {% if user.is_authenticated %}<form action="{% url 'teams:action' team.slug %}" method="post">{% csrf_token %}<button class="ga-btn" name="action" value="join">Request to join</button></form>
-      {% else %}<a class="ga-btn" href="{% url 'accounts:login' %}?next={{ request.path }}">Sign in to join</a>{% endif %}
-    {% else %}<span>{% if members|length >= game.team_size %}Roster full{% elif not team.is_recruiting %}Invite only{% endif %}</span>{% endif %}
-    </div>
-  </div>
-</header>
-<div class="ga-columns">
-<section class="ga-box" id="roster">
-  <div class="ga-line"><h2>Roster</h2><span></span>{{ members|length }} / {{ game.team_size }}</div>
-  <progress value="{{ members|length }}" max="{{ game.team_size }}" aria-label="Roster"></progress>
-  {% if locked %}<p>Roster locked while entered in a competition.</p>{% endif %}
-  {% for player in members %}
-  <div class="ga-row"><strong>{{ player.username }}</strong>
-  {% if player == team.captain %}<span class="ga-note">Captain</span>
-  {% elif captain and not locked %}
-    <form action="{% url 'teams:action' team.slug %}" method="post" class="ga-actions">{% csrf_token %}
-      <input type="hidden" name="id" value="{{ player.pk }}">
-      <button name="action" value="transfer" data-confirm="Hand leadership to this player?">Make captain</button>
-      <button name="action" value="remove" data-confirm="Remove this member?">Remove</button>
-    </form>
-  {% else %}<small>Player</small>{% endif %}</div>
-  {% endfor %}
-  {% if captain and members|length < game.team_size and not locked %}
-  <form action="{% url 'teams:action' team.slug %}" method="post" class="ga-actions">{% csrf_token %}
-    <input name="username" required maxlength="150" placeholder="Player username" aria-label="Player username">
-    <button name="action" value="invite" class="ga-btn">Invite player</button>
-  </form>
-  {% endif %}
-</section>
-<div>
-{% if requests %}
-<section class="ga-box"><h2>Pending requests</h2>
-{% for entry in requests %}
-<div class="ga-row"><div>{{ entry.user.username }}<br><small>{{ entry.get_kind_display }}</small></div>
-<form class="ga-actions" action="{% url 'teams:action' team.slug %}" method="post">{% csrf_token %}
-<input type="hidden" name="id" value="{{ entry.pk }}">
-{% if captain and entry.kind == 'join' or not captain and entry.kind == 'invite' %}
-<button class="ga-btn" name="action" value="accept">Accept</button>
-<button name="action" value="decline" data-confirm="Decline this request?">Decline</button>
-{% else %}<button name="action" value="cancel" data-confirm="Cancel this request?">Cancel</button>{% endif %}
-</form></div>
-{% endfor %}
-</section>
-{% endif %}
-<section class="ga-box"><h2>Competitions</h2>
-{% for entry in entries %}<a class="ga-row" href="{{ entry.tournament.get_absolute_url }}">{{ entry.tournament }} <small>{{ entry.get_status_display }}</small></a>
-{% empty %}<p>No active entries yet.</p>{% endfor %}
-<a href="{% url 'tournaments:list' %}?game={{ game.slug }}">Browse {{ game }} tournaments →</a>
-</section>
-</div>
-</div>
-{% endblock %}
+{% extends "teams/base.html" %}
+{% block hub %}
+<a class="th-back" href="{% url 'teams:list' %}">&larr; Teams</a>
+{% include "teams/hero.html" %}
+{% if personal %}{% include "teams/inbox.html" with page=personal_list %}{% endif %}
+<nav class="th-tabs" aria-label="Team sections">{% for key,label in tabs %}<a href="?tab={{ key }}" {% if tab == key %}aria-current="page"{% endif %}>{{ label }}{% if key == "recruit" and waiting %} <b>{{ waiting }}</b>{% endif %}</a>{% endfor %}</nav>
+{% if tab == "overview" %}
+<div class="th-split"><section class="ga-box"><div class="ga-overline">Team profile</div>
+<h2>{{ team.get_goal_display|default:"Open play" }}</h2><p>{{ team.description|default:"No bio yet." }}</p>
+<div class="ga-row">Captain <b>{{ team.captain }}</b></div>
+<div class="ga-row">Founded <b>{{ team.created_at|date:"j M Y" }}</b></div>
+<div class="ga-row">Game <a href="{{ game.get_absolute_url }}">{{ game }} &middot; {{ team.format_label }}</a></div>
+<div class="ga-row">Platform <b>{{ team.platform|default:game.get_platform_display }}</b></div>
+<div class="ga-row">Level <b>{{ team.skill|default:"Any level" }}</b></div>
+<div class="ga-row">Region / language <b>{{ team.region|default:"Any" }} / {{ team.language|default:"Any" }}</b></div>
+<div class="ga-row">Practice &middot; Riyadh <b>{% for slot in team.schedule.all %}{{ slot.day|slice:":3" }} {% if forloop.last %} &middot; {{ slot.window }}{% endif %}{% empty %}Flexible{% endfor %}</b></div>
+<div class="ga-row">Tournaments played <b>{{ played }}</b></div></section>
+<div>{% include "teams/events.html" %}</div></div>
+{% include "teams/roster.html" %}
+{% elif tab == "roster" %}{% include "teams/roster.html" %}
+{% elif tab == "events" %}{% include "teams/events.html" %}
+{% elif tab == "trophies" %}{% include "teams/achievements.html" %}
+{% elif tab == "recruit" %}{% include "teams/recruitment.html" %}
+{% elif tab == "manage" %}{% include "teams/management.html" %}
+{% elif tab == "activity" %}
+<section class="ga-box"><h2>Team activity</h2>
+{% for log in page %}<div class="ga-row"><div>{% if log.private %}<i class="bi bi-lock" title="Members only"></i> {% endif %}{{ log.message }}</div><small>{{ log.created_at|date:"j M Y, H:i" }}</small></div>
+{% empty %}<p>Team founded on {{ team.created_at|date:"j M Y" }}.</p>{% endfor %}</section>{% include "games/pages.html" %}
+{% endif %}{% endblock %}

@@ -1,0 +1,218 @@
+"""Read models for game discovery, activity and team matching."""
+from collections import Counter
+from datetime import timedelta
+
+from django.core.paginator import Paginator
+from django.db.models import Count, F, Q, Sum
+from django.db.models.functions import Coalesce
+from django.utils import timezone
+
+from apps.teams.models import Team, TeamMembership
+from apps.tournaments.models import Tournament, TournamentRegistration
+
+from .models import Game, PlayerGameProfile
+
+
+def page(request, rows, size=8):
+    return Paginator(rows, size).get_page(request.GET.get("page"))
+
+
+def recruiting():
+    return Team.objects.filter(is_recruiting=True).annotate(size=Count("members")).filter(
+        size__lt=Coalesce("game_mode__team_size", "game__team_size")
+    )
+
+
+def totals(rows, field="game_id", unique=None):
+    return dict(rows.order_by().values(field).annotate(
+        total=Count(unique or "pk", distinct=True)
+    ).values_list(field, "total"))
+
+
+def collection(user):
+    now = timezone.now()
+    since = now - timedelta(days=7)
+    games = Game.objects.prefetch_related("modes")
+    if not user.has_perm("games.change_game"):
+        games = games.filter(is_active=True)
+    public = Tournament.objects.exclude(status__in=["draft", "cancelled"])
+    available = public.filter(status="open", game__is_active=True, registration_start__lte=now,
+                              registration_end__gt=now).annotate(
+        filled=Count("registrations", filter=Q(registrations__status="accepted"))
+    ).filter(filled__lt=F("max_teams"))
+    opened = Counter(available.values_list("game_id", flat=True))
+    live = totals(public.filter(status="ongoing"))
+    new = totals(public.filter(created_at__gte=since))
+    entries = totals(TournamentRegistration.objects.filter(
+        registered_at__gte=since, status__in=["accepted", "pending"], tournament__in=public,
+    ), "tournament__game_id")
+    count = totals(Team.objects.all())
+    fresh = totals(Team.objects.filter(created_at__gte=since))
+    spots = Counter(recruiting().values_list("game_id", flat=True))
+    players = totals(TeamMembership.objects.all(), "team__game_id", "user_id")
+    followers = totals(Game.saved_by.through.objects.all())
+    saved, joined, led, played = set(), set(), set(), set()
+    if user.is_authenticated:
+        saved = set(user.saved_games.values_list("pk", flat=True))
+        joined = set(user.teams.values_list("game_id", flat=True))
+        led = set(user.led_teams.values_list("game_id", flat=True))
+        played = set(public.filter(registrations__team__members=user, registrations__status="accepted")
+                     .values_list("game_id", flat=True))
+    games = list(games)
+    interests = [g for g in games if g.pk in saved | joined | played]
+    genres = Counter(g.category for g in interests)
+    sizes = {m.team_size for g in interests for m in g.modes.all() if m.is_active}
+    for game in games:
+        key = game.pk
+        game.open_count = opened[key]
+        game.live = live.get(key, 0)
+        game.squads = count.get(key, 0)
+        game.recruiting_count = spots[key]
+        game.player_count = players.get(key, 0)
+        game.fans = followers.get(key, 0)
+        game.activity = entries.get(key, 0) + fresh.get(key, 0) + new.get(key, 0)
+        game.saved = key in saved
+        game.member_label = "Captain" if key in led else "Member" if key in joined else "Explore teams"
+        game.formats = [mode for mode in game.modes.all() if mode.is_active]
+        game.relevance = genres[game.category] * 4 + (2 if key in played | joined else 0)
+        if any(mode.team_size in sizes for mode in game.formats):
+            game.relevance += 1
+        game.state = ("Archived" if not game.is_active else "Live now" if game.live else
+                      "Trending" if game.activity >= 3 else "Active" if opened[key] else
+                      "Recruiting" if spots[key] else "No events")
+    return games
+
+
+def discover(request):
+    user, query = request.user, request.GET
+    games = collection(user)
+    active = [g for g in games if g.is_active]
+    favorites = [g for g in active if g.saved]
+    ranked = sorted(active, key=lambda g: (g.live, g.activity, g.open_count, g.fans, g.pk), reverse=True)
+    suggested = sorted((g for g in ranked if not g.saved and g.relevance), key=lambda g: -g.relevance)[:3]
+    groups = {
+        "": ("All games", games),
+        "trending": ("Trending", [g for g in ranked if g.activity >= 3]),
+        "open": ("Open tournaments", [g for g in active if g.open_count]),
+        "recruiting": ("Recruiting", [g for g in active if g.recruiting_count]),
+        "live": ("Live", [g for g in active if g.live]),
+    }
+    if user.is_authenticated:
+        groups["saved"] = ("Favorites", favorites)
+    scope = query.get("scope", "")
+    rows = groups.get(scope, ("", []))[1]
+    term = query.get("q", "").casefold().strip()
+    if term:
+        rows = [g for g in rows if term in g.name.casefold()]
+    if genre := query.get("category"):
+        rows = [g for g in rows if g.category == genre]
+    if platform := query.get("platform"):
+        rows = [g for g in rows if g.platform == platform or platform in g.devices]
+    if size := query.get("size"):
+        rows = [g for g in rows if str(g.team_size) == size or any(str(m.team_size) == size for m in g.formats)]
+    sorts = {"activity": lambda g: -g.activity, "popular": lambda g: -g.fans, "az": lambda g: g.name.casefold()}
+    if query.get("sort") in sorts:
+        rows = sorted(rows, key=sorts[query["sort"]])
+    sizes = sorted({g.team_size for g in active} | {m.team_size for g in active for m in g.formats})
+    filters = [
+        ("category", "All genres", Game.Genre.choices),
+        ("platform", "Platform", [(d, d) for d in sorted({d for g in active for d in g.devices})] + [("cross", "Cross-platform"), ("console", "Console")]),
+        ("size", "Roster size", [(str(n), f"{n} player{'s' if n > 1 else ''}") for n in sizes]),
+        ("sort", "Sort by", [("activity", "Most active"), ("popular", "Most followed"), ("az", "A to Z")]),
+    ]
+    filtered = any(query.values())
+    updates = []
+    if favorites and not filtered:
+        ids = [g.pk for g in favorites]
+        now = timezone.now()
+        for event in Tournament.objects.filter(game_id__in=ids, status__in=["open", "closed"],
+                                                start_date__gt=now).select_related("game")[:6]:
+            updates.append((event, event.game, event.phase, event.start_date))
+        for team in recruiting().filter(game_id__in=ids).select_related("game").order_by("-created_at")[:4]:
+            updates.append((team, team.game, "Recruiting", team.created_at))
+    return {
+        "slides": ranked[:4] if not filtered else [], "favorites": favorites if not filtered else [],
+        "updates": updates, "suggested": suggested if not filtered else [], "scope": scope,
+        "page": page(request, rows), "tabs": [(k, label, len(items)) for k, (label, items) in groups.items()],
+        "filters": [(key, label, options, query.get(key)) for key, label, options in filters],
+    }
+
+
+def compatibility(profile, team):
+    """Score only comparable player and team preferences."""
+    import re
+
+    rules = []
+    if profile.preferred_mode_id:
+        rules.append(("Mode", 20, profile.preferred_mode.team_size == team.capacity))
+    wanted = {role.pk for role in team.wanted_roles.all()}
+    roles = {role.pk for role in profile.roles.all()}
+    if wanted and roles:
+        rules.append(("Role", 25, bool(wanted & roles)))
+    for field, weight in (("platform", 15), ("region", 10), ("skill", 15), ("language", 5)):
+        value = getattr(team, field)
+        if value and getattr(profile, field):
+            rules.append((field.title(), weight, getattr(profile, field).casefold() == value.casefold()))
+    slots = list(team.schedule.all())
+    if slots:
+        words = set(re.findall("[a-z]+", profile.availability.lower()))
+        windows = {w.lower() for _, w in slots[0].WINDOWS if w.lower() in words or w.lower()[:-1] in words}
+        days = {d.lower() for _, d in slots[0].DAYS if d.lower() in words or d.lower()+"s" in words}
+        if days or windows:
+            rules.append(("Play time", 10, any((not days or s.day.lower() in days) and
+                          (not windows or s.window.lower() in windows) for s in slots)))
+    if not rules:
+        return None, []
+    matched = sum(weight for _, weight, ok in rules if ok)
+    return round(100 * matched / sum(w for _, w, _ in rules)), [label for label, _, ok in rules if ok]
+
+
+def hub(request, game):
+    user = request.user
+    tab = request.GET.get("tab", "overview")
+    if tab not in ("overview", "teams", "players", "tournaments", "champions", "leaders", "info"):
+        tab = "overview"
+    events = game.tournaments.exclude(status__in=["draft", "cancelled"]).select_related("game_mode", "game")
+    teams = game.teams.select_related("game_mode", "game").prefetch_related("wanted_roles", "schedule").annotate(
+        size=Count("members")).order_by("-created_at")
+    positions = recruiting().filter(game=game).select_related("game", "game_mode").prefetch_related("wanted_roles", "schedule")
+    profile = game.players.filter(user_id=user.pk).select_related("preferred_mode").prefetch_related("roles").first()
+    context = {"game": game, "tab": tab, "profile": profile,
+               "sections": [("overview", "Overview"), ("tournaments", "Tournaments"), ("teams", "Teams"),
+                            ("players", "Find players"), ("leaders", "Leaderboard"),
+                            ("champions", "Champions"), ("info", "Game info")],
+               "pool": events.aggregate(total=Sum("prize_pool"))["total"] or 0,
+               "events": events.filter(status__in=["open", "ongoing", "closed"])[:4],
+               "teams": positions.order_by("-created_at")[:4]}
+    if tab == "teams":
+        if request.GET.get("open"):
+            teams = positions.order_by("-created_at")
+        if profile:
+            teams = list(teams)
+            for team in teams:
+                if team.is_recruiting and team.size < team.capacity and team.captain_id != user.pk:
+                    team.score, team.reasons = compatibility(profile, team)
+            teams.sort(key=lambda t: -(getattr(t, "score", None) or 0))
+        context["page"] = page(request, teams)
+    if tab == "players" and user.is_authenticated:
+        players = game.players.filter(looking=True, user__is_active=True).exclude(user=user).prefetch_related(
+            "roles").select_related("preferred_mode", "user").order_by("-updated_at")
+        for key in ("platform", "skill", "region"):
+            if value := request.GET.get(key):
+                players = players.filter(**{key: value})
+        if role := request.GET.get("role"):
+            players = players.filter(roles__name=role)
+        context.update(page=page(request, players), led=positions.filter(captain=user),
+                       options=[(key, choices, request.GET.get(key)) for key, choices in (
+                           ("platform", PlayerGameProfile.PLATFORMS), ("skill", PlayerGameProfile.SKILLS),
+                           ("region", PlayerGameProfile.REGIONS))])
+    if tab == "tournaments":
+        context["page"] = page(request, events)
+    if tab == "champions":
+        context["page"] = page(request, events.filter(status="completed", winner__isnull=False)
+                               .select_related("winner").order_by("-start_date"))
+    if tab == "leaders":
+        context["page"] = page(request, game.teams.annotate(
+            wins=Count("titles", filter=Q(titles__status="completed", titles__game=game))
+        ).filter(wins__gt=0).order_by("-wins", "name"))
+    return context

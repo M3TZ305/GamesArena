@@ -20,4 +20,5 @@
 {% if title == "Sign in" %}<a href="{% url 'accounts:register' %}?next={{ request.GET.next|urlencode }}">Create an account →</a>{% else %}<a href="{% url 'accounts:login' %}?next={{ request.GET.next|urlencode }}">Sign in →</a>{% endif %}
 {% endif %}
 </div>
+{{ form.media.js }}
 {% endblock %}

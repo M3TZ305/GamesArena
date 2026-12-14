@@ -2,10 +2,34 @@ from django.conf import settings
 from django.db import models
 from django.urls import reverse
 
+from apps.games.models import PlayerGameProfile
 from apps.arena import check_image, unique_slug
 
 
 class Team(models.Model):
+    game_mode = models.ForeignKey("games.GameMode", on_delete=models.PROTECT, null=True, blank=True,
+                                  related_name="teams")
+    GOALS = [("casual", "Casual"), ("competitive", "Competitive"), ("events", "Tournament focused")]
+    goal = models.CharField(max_length=16, choices=GOALS, blank=True)
+    platform = models.CharField(max_length=16, choices=PlayerGameProfile.PLATFORMS, blank=True)
+    skill = models.CharField(max_length=20, choices=PlayerGameProfile.SKILLS, blank=True)
+    region = models.CharField(max_length=16, choices=PlayerGameProfile.REGIONS, blank=True)
+    language = models.CharField(max_length=32, blank=True)
+    saved_by = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="saved_teams", blank=True)
+    wanted_roles = models.ManyToManyField("games.GameRole", blank=True, related_name="recruiters")
+
+    @property
+    def capacity(self):
+        return self.game_mode.team_size if self.game_mode_id else self.game.team_size
+
+    @property
+    def format_label(self):
+        if self.game_mode_id:
+            return self.game_mode.name
+        if self.game.slug == "fortnite":
+            return "Squad" if self.capacity == 4 else "Duo"
+        return f"{self.capacity}v{self.capacity}"
+
     name = models.CharField(max_length=50, unique=True)
     tag = models.CharField(max_length=5, unique=True)
     slug = models.SlugField(max_length=90, unique=True, editable=False)
@@ -37,6 +61,7 @@ class Team(models.Model):
 class TeamMembership(models.Model):
     team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="roster")
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    role = models.ForeignKey("games.GameRole", on_delete=models.SET_NULL, null=True, blank=True)
     joined_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -64,3 +89,49 @@ class TeamRequest(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=["team", "user"], condition=models.Q(status="pending"),
                                                 name="one_pending_team_request")]
+
+
+class TeamAvailability(models.Model):
+    WINDOWS = [(s, s) for s in ("Mornings", "Afternoons", "Evenings", "Nights")]
+    DAYS = [(s, s) for s in ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")]
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="schedule")
+    day = models.CharField(max_length=10, choices=DAYS)
+    window = models.CharField(max_length=12, choices=WINDOWS)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["team", "day", "window"], name="unique_play_time")]
+
+
+class TeamActivity(models.Model):
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="activity")
+    message = models.TextField()
+    private = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+
+class TeamReadiness(models.Model):
+    entry = models.ForeignKey("tournaments.TournamentRegistration", on_delete=models.CASCADE,
+                              related_name="ready_checks")
+    starts = models.DateTimeField()
+    ends = models.DateTimeField(null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    current = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["-pk"]
+        constraints = [models.UniqueConstraint(fields=["entry"], condition=models.Q(current=True),
+                                               name="unique_active_ready_check")]
+
+
+class Attendance(models.Model):
+    round = models.ForeignKey(TeamReadiness, on_delete=models.CASCADE, related_name="answers")
+    player = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    answer = models.CharField(max_length=12, choices=[("pending", "Pending"), ("ready", "Ready"),
+                                                     ("unavailable", "Unavailable")], default="pending")
+    answered_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["round", "player"], name="unique_ready_answer")]

@@ -17,6 +17,33 @@ class Tournament(models.Model):
         COMPLETED = "completed", "Completed"
         CANCELLED = "cancelled", "Cancelled"
 
+    REGIONS = [("sa", "Saudi Arabia"), ("gcc", "GCC"), ("mena", "MENA"), ("global", "Global")]
+    PLATFORMS = [("pc", "PC"), ("ps", "PlayStation"), ("xbox", "Xbox"), ("cross", "Crossplay"), ("console", "Console")]
+    region = models.CharField(max_length=10, choices=REGIONS, default="sa")
+    platform = models.CharField(max_length=10, choices=PLATFORMS, blank=True)
+    mode = models.CharField(max_length=8, choices=[("online", "Online"), ("lan", "LAN")], default="online")
+    venue = models.CharField(max_length=120, blank=True)
+    end_date = models.DateTimeField(null=True, blank=True)
+    check_in_start = models.DateTimeField(null=True, blank=True)
+    check_in_end = models.DateTimeField(null=True, blank=True)
+    featured = models.BooleanField(default=False)
+    recruiting = models.ManyToManyField("teams.Team", blank=True, related_name="recruiting_for")
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    game_mode = models.ForeignKey("games.GameMode", on_delete=models.PROTECT, null=True, blank=True,
+                                  related_name="events")
+
+    @property
+    def capacity(self):
+        return self.game_mode.team_size if self.game_mode_id else self.game.team_size
+
+    @property
+    def format_label(self):
+        if self.game_mode_id:
+            return self.game_mode.name
+        if self.game.slug == "fortnite":
+            return "Squad" if self.capacity == 4 else "Duo"
+        return f"{self.capacity}v{self.capacity}"
+
     title = models.CharField(max_length=80)
     slug = models.SlugField(max_length=90, unique=True, editable=False)
     game = models.ForeignKey("games.Game", on_delete=models.PROTECT, related_name="tournaments")
@@ -24,7 +51,7 @@ class Tournament(models.Model):
     banner = models.ImageField(upload_to="tournaments/", blank=True, validators=[check_image])
     description = models.TextField(max_length=800)
     rules = models.TextField(max_length=3000)
-    max_teams = models.PositiveSmallIntegerField(choices=[(n, f"{n} teams") for n in (4, 8, 16)], default=8)
+    max_teams = models.PositiveSmallIntegerField(choices=[(n, f"{n} teams") for n in (4, 8, 16, 32)], default=8)
     prize_pool = models.DecimalField(max_digits=10, decimal_places=2, default=0, validators=[MinValueValidator(0)])
     registration_start = models.DateTimeField()
     registration_end = models.DateTimeField()
@@ -46,6 +73,23 @@ class Tournament(models.Model):
             raise ValidationError({"registration_end": "Choose a time after registration opens."})
         if self.start_date and self.registration_end and self.start_date < self.registration_end:
             raise ValidationError({"start_date": "The tournament cannot start before registration closes."})
+
+        if self.end_date and self.start_date and self.end_date <= self.start_date:
+            raise ValidationError({"end_date": "End time must be after the start."})
+        if self.check_in_start or self.check_in_end:
+            if not (self.check_in_start and self.check_in_end and self.registration_end and self.start_date
+                    and self.registration_end <= self.check_in_start < self.check_in_end <= self.start_date):
+                raise ValidationError({"check_in_end": "Set both times between registration close and the start."})
+        if self.mode == "lan" and not self.venue.strip():
+            raise ValidationError({"venue": "Enter the LAN venue."})
+
+    @property
+    def device(self):
+        return self.get_platform_display() or self.game.get_platform_display()
+
+    @property
+    def checking_in(self):
+        return bool(self.check_in_start and self.check_in_start <= timezone.now() < self.check_in_end)
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -78,14 +122,45 @@ class TournamentRegistration(models.Model):
         PENDING = "pending", "Pending"
         ACCEPTED = "accepted", "Accepted"
         REJECTED = "rejected", "Declined"
+        WAITLIST = "waitlist", "Waitlisted"
         WITHDRAWN = "withdrawn", "Withdrawn"
 
     tournament = models.ForeignKey(Tournament, on_delete=models.CASCADE, related_name="registrations")
     team = models.ForeignKey("teams.Team", on_delete=models.PROTECT, related_name="registrations")
     status = models.CharField(max_length=10, choices=Status, default=Status.PENDING)
+    checked_in_at = models.DateTimeField(null=True, blank=True)
+    offer_until = models.DateTimeField(null=True, blank=True)
     registered_at = models.DateTimeField(auto_now_add=True)
     reviewed_at = models.DateTimeField(null=True)
     rejection_reason = models.CharField(max_length=200, blank=True)
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["tournament", "team"], name="one_team_per_event")]
+
+
+class TournamentAnnouncement(models.Model):
+    tournament = models.ForeignKey(Tournament, on_delete=models.CASCADE, related_name="announcements")
+    body = models.TextField(max_length=1500)
+    pinned = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-pinned", "-created_at"]
+
+
+class TournamentPrize(models.Model):
+    tournament = models.ForeignKey(Tournament, on_delete=models.CASCADE, related_name="prizes")
+    place = models.PositiveSmallIntegerField()
+    amount = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
+
+    class Meta:
+        ordering = ["place"]
+        constraints = [models.UniqueConstraint(fields=["tournament", "place"], name="unique_prize_place")]
+
+
+class TournamentBookmark(models.Model):
+    tournament = models.ForeignKey(Tournament, on_delete=models.CASCADE, related_name="bookmarks")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_events")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["tournament", "user"], name="unique_event_bookmark")]

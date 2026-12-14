@@ -1,0 +1,1 @@
+<a class="ga-btn" href="{% if not user.is_authenticated and event.accepting %}{% url 'accounts:login' %}?next={{ event.get_absolute_url|urlencode }}{% else %}{{ event.get_absolute_url }}{{ event.anchor }}{% endif %}">{{ event.cta }} &rarr;</a>

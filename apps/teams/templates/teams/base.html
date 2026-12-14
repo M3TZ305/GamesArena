@@ -1,0 +1,5 @@
+{% extends "arena/base.html" %}
+{% load static %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'teams/css/teams.css' %}">{% endblock %}
+{% block extra_js %}{{ block.super }}<script defer src="{% static 'teams/js/teams.js' %}"></script>{% endblock %}
+{% block arena %}<div class="th">{% block hub %}{% endblock %}</div>{% endblock %}

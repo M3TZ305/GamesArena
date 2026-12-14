@@ -7,8 +7,8 @@ from .models import Team, TeamRequest
 class TeamAdmin(admin.ModelAdmin):
     list_display = ("name", "tag", "game", "captain", "is_recruiting")
     search_fields = ("name", "tag", "captain__username")
-    list_filter = ("game", "is_recruiting")
-    readonly_fields = ("game", "captain")
+    list_filter = ("game", "game_mode", "is_recruiting", "region", "skill")
+    readonly_fields = ("game", "game_mode", "wanted_roles", "captain", "saved_by")
 
     def has_add_permission(self, request):
         return False

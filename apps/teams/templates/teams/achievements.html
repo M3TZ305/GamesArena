@@ -1,0 +1,5 @@
+<div class="ga-line"><h2>Trophy cabinet</h2><span></span>{{ team.wins }} titles</div>
+{% for event in titles %}<a class="th-alert" href="{{ event.get_absolute_url }}"><i class="bi bi-trophy-fill"></i> {{ event }} &middot; {{ event.start_date|date:"Y" }}</a>{% endfor %}
+<div class="th-roster">{% for icon,name,earned,rule in badges %}
+<div class="th-seat {% if earned %}th-earned{% endif %}"><i class="bi bi-{{ icon }}"></i><h3>{{ name }}</h3><p>{{ rule }}</p><b>{% if earned %}Earned{% else %}Locked{% endif %}</b></div>
+{% endfor %}</div>

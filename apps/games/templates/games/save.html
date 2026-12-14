@@ -1,0 +1,5 @@
+{% if user.is_authenticated and game.is_active %}
+<form class="gx-save" method="post" action="{% url 'games:save' game.slug %}?{{ request.GET.urlencode }}">
+  {% csrf_token %}{% if directory %}<input type="hidden" name="directory" value="1">{% endif %}
+  <button name="action" value="{% if game.saved %}remove{% else %}save{% endif %}" aria-pressed="{{ game.saved|yesno:'true,false' }}" aria-label="{% if game.saved %}Remove from favorites{% else %}Add to favorites{% endif %} · {{ game }}"><i class="bi bi-heart{% if game.saved %}-fill{% endif %}"></i></button>
+</form>{% endif %}

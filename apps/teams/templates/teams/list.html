@@ -1,0 +1,47 @@
+{% extends "teams/base.html" %}
+{% block hub %}
+<header class="ga-head"><h1>Teams<em>.</em></h1><a class="ga-btn" href="{% url 'teams:create' %}"><i class="bi bi-plus-lg"></i> Create team</a></header>
+{% if not scope and not request.GET %}
+{% if hero %}{% include "teams/hero.html" with team=hero game=hero.game directory=True %}
+{% else %}
+<section class="th-hero th-empty">
+<div class="th-mark" aria-hidden="true"><i class="bi bi-people-fill"></i></div>
+<div class="ga-overline"><span></span> Team finder</div><h2>Find your <em>squad.</em></h2>
+<p>Choose your game, fill a role and enter your first tournament.</p>
+<div class="ga-actions"><a class="ga-btn" href="?scope=open">Find a team <i class="bi bi-arrow-up-right"></i></a>
+{% for g in favorites %}<a href="?scope=open&amp;game={{ g.slug }}">{{ g }}</a>{% empty %}<a href="{% url 'games:list' %}">Explore games &rarr;</a>{% endfor %}</div>
+</section>
+{% if picks %}<div class="th-pills">From your favorite games {% for pick in picks %}<a href="{{ pick.get_absolute_url }}">{{ pick }} &middot; {{ pick.game }}</a>{% endfor %}</div>{% endif %}
+{% endif %}
+{% endif %}
+{% for item in checks %}<a class="th-alert" href="{{ item.round.entry.team.get_absolute_url }}?tab=events"><i class="bi bi-bell"></i> {{ item.round.entry.team }} &middot; Confirm attendance for {{ item.round.entry.tournament }} &rarr;</a>{% endfor %}
+{% if scope != "requests" and scope != "players" %}
+<div class="th-stats">
+<div><i class="bi bi-shield"></i><b>{{ total }}</b> Total teams</div>
+<div><i class="bi bi-person-plus"></i><b>{{ recruiting }}</b> Recruiting teams</div>
+<div title="Joined a team or signed in within 30 days"><i class="bi bi-activity"></i><b>{{ active }}</b> Active players &middot; 30d</div>
+<div><i class="bi bi-crosshair"></i><b>{{ spots }}</b> Open positions</div>
+</div>{% endif %}
+<nav class="th-tabs" aria-label="Team directory">{% for key,label in tabs %}
+<a href="{% url 'teams:list' %}{% if key %}?scope={{ key }}{% endif %}" {% if scope == key %}aria-current="page"{% endif %}>{{ label }}{% if key == 'requests' and pending %} <b>{{ pending }}</b>{% endif %}</a>{% endfor %}</nav>
+{% if scope == "requests" %}
+<div class="th-pills">{% for key,label in boxes %}<a href="?scope=requests&amp;box={{ key }}" {% if box == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</div>
+{% include "teams/inbox.html" %}{% include "games/pages.html" %}
+{% elif scope == "players" %}{% include "teams/players.html" %}
+{% else %}
+<form class="th-search" data-filters>
+<input type="hidden" name="scope" value="{{ scope }}">
+{% for field in filters %}{% if field.name == "game" or field.name == "q" or field.name == "sort" %}<label>{{ field.label }}{{ field }}{{ field.errors }}</label>{% endif %}{% endfor %}
+<details {% if filters.errors or request.GET.mode or request.GET.role or request.GET.region or request.GET.platform or request.GET.skill or request.GET.language or request.GET.spots or request.GET.recruiting %}open{% endif %}>
+<summary><i class="bi bi-sliders"></i> Filters</summary>
+<div class="th-options">{% for field in filters %}{% if field.name != "game" and field.name != "q" and field.name != "sort" %}<label>{{ field.label }} {{ field }}{{ field.errors }}</label>{% endif %}{% endfor %}
+<small>Choose a game to filter modes and roles.</small><button class="ga-btn">Apply filters</button></div></details>
+<button class="ga-btn">Search</button>
+<a href="?scope={{ scope }}">Reset</a></form>
+{% if scope == "fit" %}<p>Matches use only comparable preferences. Update your <a href="{% url 'games:list' %}">game profiles</a> to improve suggestions.</p>{% endif %}
+<div class="ga-line"><h2>{{ page.paginator.count }} team{{ page.paginator.count|pluralize }}</h2><span></span></div>
+<div class="th-grid">{% for team in page %}{% include "teams/card.html" with game=team.game %}
+{% empty %}<div class="ga-empty"><h2>{% if scope == "mine" %}Your roster starts here{% elif scope == "saved" %}No saved teams yet{% elif scope == "fit" %}No matching openings yet{% else %}No teams found{% endif %}</h2>
+<p>Try another game or start your own roster.</p><div class="ga-actions"><a href="{% url 'teams:list' %}">All teams</a><a class="ga-btn" href="{% url 'teams:create' %}">Create team</a></div></div>{% endfor %}</div>
+{% include "games/pages.html" %}{% endif %}
+{% endblock %}

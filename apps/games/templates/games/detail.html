@@ -1,23 +1,45 @@
-{% extends "arena/base.html" %}
+{% extends "games/base.html" %}
 {% block arena %}
-<a href="{% url 'games:list' %}">← Games</a>
-<header class="ga-hero">
-{% include "arena/art.html" %}
-<div><div class="ga-note">{{ game.get_category_display }} · {{ game.get_platform_display }} · {{ game.team_size }}v{{ game.team_size }}</div>
-<h1>{{ game }}</h1><p>{{ game.description }}</p>
-<div class="ga-actions">
-{% if game.official_site %}<a href="{{ game.official_site }}" target="_blank" rel="noopener">Official site ↗</a>{% endif %}
-{% if game.is_active %}<a class="ga-btn" href="{% url 'teams:create' %}?game={{ game.slug }}">Create team</a>
-{% if perms.tournaments.add_tournament %}<a class="ga-btn ghost" href="{% url 'tournaments:create' %}?game={{ game.slug }}">Host tournament</a>{% endif %}{% endif %}
+<div class="gx">
+<div class="ga-actions"><a href="{% url 'games:list' %}">← Games</a>
+{% if game.official_site %}<a target="_blank" rel="noopener" href="{{ game.official_site }}">Official site ↗</a>{% endif %}
 {% if perms.games.change_game %}<a href="{% url 'games:edit' game.slug %}">Edit game</a>{% endif %}
-{% if perms.games.delete_game %}<a href="{% url 'games:delete' game.slug %}">Delete</a>{% endif %}
-</div></div></header>
+{% if perms.games.delete_game %}<a href="{% url 'games:delete' game.slug %}">Delete</a>{% endif %}</div>
+{% include "games/banner.html" %}
+<nav class="ga-tabs" id="game-hub" aria-label="Game sections">
+{% for key,label in sections %}<a href="?tab={{ key }}#game-hub" {% if tab == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+{% if tab == "overview" %}
 <div class="ga-columns">
-<section class="ga-box"><h2>Tournaments</h2>
-{% for event in events %}<a class="ga-row" href="{{ event.get_absolute_url }}">{{ event }} <small>{{ event.phase }} · {{ event.start_date|date:"d M" }}</small></a>{% empty %}<p>No published tournaments yet.</p>{% endfor %}
-<a href="{% url 'tournaments:list' %}?game={{ game.slug }}">All tournaments →</a></section>
-<section class="ga-box"><h2>Teams</h2>
-{% for team in teams %}<a class="ga-row" href="{{ team.get_absolute_url }}">{{ team }} <small>{{ team.size }}/{{ game.team_size }} players</small></a>{% empty %}<p>No teams yet. Start a roster for this title.</p>{% endfor %}
-<a href="{% url 'teams:list' %}?game={{ game.slug }}">Explore teams →</a></section>
-</div>
-{% endblock %}
+<section class="ga-box"><h2>Upcoming &amp; live</h2>
+{% for event in events %}<a class="ga-row" href="{{ event.get_absolute_url }}">{{ event }}<small>{{ event.phase }} · {{ event.start_date|date:"d M" }}</small></a>{% empty %}<p>No competitions scheduled yet.</p>{% endfor %}
+<a href="{% url 'tournaments:list' %}?game={{ game.slug }}">Browse tournaments →</a></section>
+<section class="ga-box"><h2>Open rosters</h2>
+{% for team in teams %}<a class="ga-row" href="{{ team.get_absolute_url }}">{{ team }}<small>{{ team.format_label }} · {{ team.size }}/{{ team.capacity }}</small></a>{% empty %}<p>No teams are recruiting right now.</p>{% endfor %}
+<a href="?tab=teams&amp;open=1#game-hub">Find a team →</a></section></div>
+{% elif tab == "players" %}
+{% include "games/players.html" %}
+{% elif tab == "teams" %}
+<div class="ga-actions"><a href="?tab=teams#game-hub">All teams</a><a href="?tab=teams&amp;open=1#game-hub">Recruiting only</a></div>
+{% if profile %}<p>Fit compares your preferred mode and roles with roster needs. Platform, region, skill and language count only when the captain shares a profile.</p>{% else %}<a href="{% url 'games:profile' game.slug %}">Set up a profile for team suggestions →</a>{% endif %}
+<div class="ga-columns">{% for team in page %}<article class="ga-box">
+<h2><a href="{{ team.get_absolute_url }}">{{ team }} ↗</a></h2>
+<p>{{ team.format_label }} · {{ team.size }}/{{ team.capacity }} players</p>
+{% if team.score != None %}<b>{{ team.score }}% fit</b><progress value="{{ team.score }}" max="100" aria-label="Team fit"></progress>
+<p>{{ team.reasons|join:" · "|default:"No shared preferences" }}</p>{% endif %}
+{% if team.wanted_roles.all %}<p>Looking for {{ team.wanted_roles.all|join:", " }}</p>{% endif %}
+<a href="{{ team.get_absolute_url }}">View roster →</a></article>{% empty %}<p>No matching teams yet.</p>{% endfor %}</div>
+{% elif tab == "info" %}
+<section class="ga-box"><h2>{{ game }} · {{ game.get_category_display }}</h2><p>{{ game.description }}</p>
+<div class="ga-row">Platforms <b>{{ game.devices|join:" · " }}</b></div>
+<div class="ga-row">Roles <b>{{ game.roles.all|join:" · "|default:"Open" }}</b></div>
+{% for mode in game.formats %}<div class="ga-row">{{ mode.name }}<b>{{ mode.team_size }} player{{ mode.team_size|pluralize }} per team</b></div>{% endfor %}
+<p>Trending means at least three new teams, published competitions or active entries combined over the past seven days.</p></section>
+{% else %}
+<section class="ga-box">
+{% if tab == "leaders" %}<h2>Leaderboard</h2><p>Ranked by titles won in completed tournaments.</p>
+{% for team in page %}<a class="ga-row" href="{{ team.get_absolute_url }}">#{{ page.start_index|add:forloop.counter0 }} · {{ team }}<b>{{ team.wins }} titles</b></a>{% empty %}<p>Rankings appear after the first champion is confirmed.</p>{% endfor %}
+{% else %}<h2>{% if tab == "champions" %}Hall of champions{% else %}Tournaments{% endif %}</h2>
+{% for event in page %}<a class="ga-row" href="{{ event.get_absolute_url }}">{{ event }}<small>{{ event.start_date|date:"d M Y" }} · {{ event.format_label }} · {{ event.prize_pool|floatformat:"-2g" }} SAR pool</small>
+{% if event.winner %}<b><i class="bi bi-trophy"></i> {{ event.winner }}</b>{% else %}{{ event.phase }}{% endif %}</a>{% empty %}<p>No results yet.</p>{% endfor %}{% endif %}</section>{% endif %}
+{% include "games/pages.html" %}
+</div>{% endblock %}
