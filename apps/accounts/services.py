@@ -7,12 +7,11 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 
-from .emails import (
-    notify_after_commit,
-    send_application_approved,
-    send_application_rejected,
-    send_application_submitted,
-    send_organizer_revoked,
+from apps.notifications.services.events import (
+    organizer_application_approved,
+    organizer_application_rejected,
+    organizer_application_submitted,
+    organizer_role_revoked,
 )
 from .models import OrganizerApplication, Profile
 
@@ -172,10 +171,7 @@ def submit_organizer_application(user, reason, experience=""):
     application.full_clean()
     application.save()
 
-    notify_after_commit(
-        send_application_submitted,
-        application,
-    )
+    organizer_application_submitted(application)
 
     return application
 
@@ -295,13 +291,10 @@ def review_organizer_application(
     application.full_clean()
     application.save()
 
-    sender = (
-        send_application_approved
-        if decision == OrganizerApplication.Status.APPROVED
-        else send_application_rejected
-    )
-
-    notify_after_commit(sender, application)
+    if decision == OrganizerApplication.Status.APPROVED:
+        organizer_application_approved(application)
+    else:
+        organizer_application_rejected(application)
 
     return application
 
@@ -317,9 +310,6 @@ def revoke_organizer_role(user, administrator):
     if user.groups.filter(pk=organizer_group.pk).exists():
         user.groups.remove(organizer_group)
 
-        notify_after_commit(
-            send_organizer_revoked,
-            user,
-        )
+        organizer_role_revoked(user)
 
     return user

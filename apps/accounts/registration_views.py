@@ -16,7 +16,7 @@ from django.views.decorators.http import (
     require_POST,
 )
 
-from .emails import send_verification_otp
+from apps.notifications.services.email import send_verification_otp
 from .forms import OTPVerificationForm, RegisterForm
 from .models import EmailVerification, User
 from .otp_services import (

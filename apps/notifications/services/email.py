@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 def send_email(subject, recipient, template, context, text_content):
     html_content = render_to_string(
-        f"accounts/emails/{template}.html",
+        f"notifications/emails/{template}.html",
         context,
     )
 
@@ -147,10 +147,12 @@ def notify_after_commit(sender, *args):
     def deliver():
         try:
             if sender(*args) != 1:
-                logger.warning("Organizer email was not submitted.")
-
+                logger.warning(
+                    "Notification email was not submitted."
+                )
         except Exception:
-            # Email failures must not reverse completed decisions.
-            logger.warning("Organizer email delivery failed.")
+            logger.warning(
+                "Notification email delivery failed."
+            )
 
     transaction.on_commit(deliver)
