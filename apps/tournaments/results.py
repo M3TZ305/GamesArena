@@ -8,7 +8,7 @@ from .models import TournamentPrize
 def award_totals(entries):
     prizes = {(p.tournament_id, p.place): p.amount for p in TournamentPrize.objects.filter(
         tournament_id__in=[e.tournament_id for e in entries if e.placement],
-        tournament__status="completed", tournament__season_key__isnull=False)}
+        tournament__status="completed")}
     places = Counter()
     total = Decimal(0)
     for entry in entries:

@@ -7,6 +7,18 @@ from apps.arena import check_image, unique_slug
 
 
 class Team(models.Model):
+    reserve_slots = models.PositiveSmallIntegerField(default=0, choices=[(n, str(n)) for n in range(4)])
+
+    @property
+    def roster_limit(self):
+        return self.capacity + self.reserve_slots
+
+    def supports(self, event):
+        return self.game_id == event.game_id and (
+            self.capacity == event.capacity or
+            (self.game.slug == "fortnite" and event.capacity in (2, 4) and self.roster_limit >= event.capacity)
+        )
+
     demo_index = models.PositiveSmallIntegerField(null=True, editable=False, unique=True)
     game_mode = models.ForeignKey("games.GameMode", on_delete=models.PROTECT, null=True, blank=True,
                                   related_name="teams")
@@ -139,6 +151,10 @@ class Attendance(models.Model):
 
 
 class PlayerCard(models.Model):
+    availability = models.CharField(max_length=12, blank=True, choices=[
+        ("looking", "Looking for a team"), ("offers", "Open to offers"),
+        ("team", "In a team"), ("away", "Unavailable")])
+    pinned = models.ManyToManyField("tournaments.Tournament", blank=True, related_name="+")
     previous_handle = models.CharField(max_length=150, null=True, editable=False, unique=True)
     watchers = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="watched_players", blank=True)
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="player_card")

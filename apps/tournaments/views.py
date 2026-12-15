@@ -72,14 +72,21 @@ def detail(request, slug):
              if r.team_id not in offers or offers[r.team_id]]
     roster = event.recruiting.annotate(size=Count("members")).filter(
         size__lt=Coalesce("game_mode__team_size", "game__team_size"), is_recruiting=True)
-    personal = entries.filter(team__members__pk=request.user.pk).exclude(status="withdrawn") if request.user.is_authenticated else []
+    personal = entries.filter(Q(lineup__player_id=request.user.pk) | Q(team__captain_id=request.user.pk)).distinct().exclude(status="withdrawn") if request.user.is_authenticated else []
     if request.user.is_authenticated and event.status in {"open", "closed"}:
         for team in request.user.led_teams.filter(game=event.game).select_related('game_mode', 'game'):
-            if team.capacity != event.capacity:
+            if not team.supports(event):
                 continue
             entry = entries.filter(team=team).exclude(status="withdrawn").first()
             checks = [] if entry else services.eligibility(event, team)
+            pool = list(services.candidates(event, team)) if not entry else []
+            picking = len(pool) > event.capacity
+            if not entry:
+                checks = [(label, team.supports(event) if label == "Matching mode" else ok)
+                          for label, ok in checks if not picking or label not in
+                          ("No schedule conflict", "No player on another entry")]
             options.append({
+                "pool": pool, "picking": picking,
                 "team": team, "entry": entry, "checks": checks,
                 "ready": all(ok for _, ok in checks),
                 "can_wait": event.accepting and entries.filter(status="accepted").count() >= event.max_teams
@@ -108,21 +115,26 @@ def detail(request, slug):
         lineup__player=request.user, status="accepted").exists()
     standings = []
     draw = []
-    if event.season_key and event.status in ("completed", "ongoing", "closed"):
+    if event.status in ("completed", "ongoing", "closed"):
         from .results import award_totals, rounds
         rows = list(entries.filter(status="accepted").order_by("placement", "pk"))
         if event.status == "completed":
-            standings = rows
+            standings = [entry for entry in rows if entry.placement]
             award_totals(standings)
-        draw = rounds(event, rows, now)
+        if event.season_key and not event.contests.exists():
+            draw = rounds(event, rows, now)
+    from .competition import board
+    contests = board(event, request.user)
+    steps = ["Registration", "Check-in", "Competition", "Podium"]
+    current = {"completed": 3, "ongoing": 2, "closed": 1}.get(event.status, int(event.checking_in))
     event.saved = request.user.is_authenticated and event.bookmarks.filter(user=request.user).exists()
     return render(request, "tournaments/detail.html", {
         "event": event, "game": event.game, "owner": owner, "options": options, "personal": personal,
         "confirmed": entries.filter(status="accepted").prefetch_related(lineup), "recruiting": roster,
-        "pending": entries.filter(status="pending") if owner and event.status in ("open", "closed") else [],
+        "pending": entries.filter(status="pending").prefetch_related(lineup) if owner and event.status in ("open", "closed") else [],
         "checklist": services.checklist(event) if owner else [],
         "can_release": event.check_in_end and event.check_in_end <= now < event.start_date,
-        "standings": standings, "draw": draw, "room": room, "analytics": analytics, "can_rate": can_rate,
+        "steps": steps, "current_step": steps[current], "contests": contests, "standings": standings, "draw": draw, "room": room, "analytics": analytics, "can_rate": can_rate,
         "my_rating": event.ratings.filter(player=request.user).first() if can_rate else None,
         "rating": event.ratings.aggregate(avg=Avg("score"), total=Count("pk")) if event.status == "completed" else None,
         "queue_size": len(queue), "now": now,
@@ -193,7 +205,7 @@ def edit(request, slug=None):
 def action(request, slug):
     event = get_object_or_404(visible(request.user), slug=slug)
     try:
-        result = services.act(event.pk, request.user, request.POST)
+        result = services.act(event.pk, request.user, request.POST, request.FILES)
     except ValidationError as error:
         messages.error(request, error.messages[0])
     except (ValueError, OverflowError, IntegrityError, Tournament.DoesNotExist):
@@ -203,7 +215,7 @@ def action(request, slug):
     if request.POST.get("source") == "directory":
         return redirect(reverse("tournaments:list", query=request.GET))
     target = request.POST.get("panel", "entry")
-    if target not in ("manage", "announcements", "entry", "players", "overview"):
+    if target not in ("manage", "announcements", "entry", "participants", "overview", "bracket"):
         target = "overview"
     return redirect(event.get_absolute_url() + "#" + target)
 

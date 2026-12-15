@@ -132,7 +132,7 @@ class Command(BaseCommand):
         initial = not local.exists()
         for event in local.filter(status__in=["open", "closed", "ongoing"], start_date__lte=now):
             rows = list(event.registrations.filter(status="accepted").select_related("team").order_by("pk"))
-            if event.registrations.filter(team__demo_index=None).exists() or event.registrations.filter(
+            if event.contests.exists() or event.registrations.filter(team__demo_index=None).exists() or event.registrations.filter(
                     lineup__player__player_card__demo_index=None, status="accepted").exists():
                 continue
             if len(rows) != 4:
@@ -148,7 +148,7 @@ class Command(BaseCommand):
         for index, (slug, (game_name, titles, _, base)) in enumerate(CIRCUITS.items()):
             teams = list(Team.objects.filter(game__slug=slug, demo_index__isnull=False).select_related(
                 "game", "game_mode", "captain").prefetch_related("roster__user__player_card").order_by("demo_index"))
-            if len(teams) != 4 or any(len(t.roster.all()) != t.capacity or
+            if len(teams) != 4 or any(len(t.roster.all()) < t.capacity or
                     any(not getattr(getattr(m.user, "player_card", None), "demo_index", None) for m in t.roster.all())
                     for t in teams):
                 if initial:

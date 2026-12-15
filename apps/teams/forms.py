@@ -5,6 +5,7 @@ from .models import Team, TeamAvailability
 
 
 class TeamForm(ModeFormMixin, forms.ModelForm):
+    reserve_slots = forms.TypedChoiceField(choices=Team._meta.get_field("reserve_slots").choices, coerce=int, required=False, empty_value=0, initial=0)
     days = forms.MultipleChoiceField(choices=TeamAvailability.DAYS, required=False, label="Practice days",
                                      widget=forms.CheckboxSelectMultiple)
     window = forms.ChoiceField(choices=[("", "Flexible")] + TeamAvailability.WINDOWS, required=False,
@@ -12,7 +13,7 @@ class TeamForm(ModeFormMixin, forms.ModelForm):
 
     class Meta:
         model = Team
-        fields = ["name", "tag", "game", "game_mode", "wanted_roles", "logo", "description", "goal",
+        fields = ["name", "tag", "game", "game_mode", "wanted_roles", "reserve_slots", "logo", "description", "goal",
                   "platform", "skill", "region", "language", "days", "window", "is_recruiting"]
         widgets = {"description": forms.Textarea(attrs={"rows": 3})}
         help_texts = {"tag": "2–5 letters or digits", "logo": "PNG, JPEG or WebP · Up to 2 MB"}
@@ -31,7 +32,7 @@ class TeamForm(ModeFormMixin, forms.ModelForm):
     def sections(self):
         return [
             ("Team identity", [self[k] for k in ("name", "tag", "logo", "description")]),
-            ("Game & roster", [self[k] for k in ("game", "game_mode", "wanted_roles", "is_recruiting")]),
+            ("Game & roster", [self[k] for k in ("game", "game_mode", "wanted_roles", "reserve_slots", "is_recruiting")]),
             ("Match preferences", [self[k] for k in ("goal", "platform", "skill", "region", "language", "window", "days")]),
         ]
 
@@ -50,6 +51,13 @@ class TeamForm(ModeFormMixin, forms.ModelForm):
     def clean(self):
         data = super().clean()
         game = data.get("game")
+        slots = data.get("reserve_slots", 0)
+        mode = data.get("game_mode")
+        size = mode.team_size if mode else getattr(game, "team_size", 0)
+        if size == 1 and slots:
+            self.add_error("reserve_slots", "Solo entries have no substitutes.")
+        elif self.instance.pk and self.instance.members.count() > size + slots:
+            self.add_error("reserve_slots", "The roster already exceeds this limit.")
         if game and data.get("platform") and data["platform"] not in game.devices:
             self.add_error("platform", "Choose a supported device: " + ", ".join(game.devices))
         if bool(data.get("days")) != bool(data.get("window")):

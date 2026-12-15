@@ -46,7 +46,7 @@ def detail(request, slug):
     personal = pending.filter(user_id=user.pk).first()
     context = {"team": team, "roles": list(team.game.roles.all()), "personal_list": [personal],
                "game": team.game, "tab": tab, "tabs": tabs, "captain": captain,
-               "member": team.mine, "locked": team.frozen, "next_entry": discovery.upcoming(team).first(),
+               "member": team.mine, "protected": set(services.active_entries(team).values_list("lineup__player_id", flat=True)), "locked": team.frozen, "next_entry": discovery.upcoming(team).first(),
                "personal": personal,
                "waiting": pending.filter(kind="join").count() if captain else 0}
     if tab in ("friendlies", "manage"):
@@ -67,11 +67,25 @@ def detail(request, slug):
         context["badges"] = [
             ("trophy", "First championship", team.wins >= 1, "Win a tournament"),
             ("controller", "First competition", context["played"] >= 1, "Enter a started tournament"),
-            ("people", "Full squad", team.size == team.capacity or team.activity.filter(
+            ("people", "Full squad", team.size >= team.capacity or team.activity.filter(
                 message="Full squad reached.").exists(), "Fill every seat"),
             ("award", "Triple champion", team.wins >= 3, "Win three tournaments"),
             ("gem", "Veteran team", accepted.filter(tournament__status="completed").count() >= 5,
              "Finish five tournaments")]
+    if tab == "manage":
+        checks = [
+            ("Starting lineup", team.size >= team.capacity, "?tab=recruit"),
+            ("Role coverage", not roles_missing(team), "#roster"),
+        ]
+        upcoming_entry = context["next_entry"]
+        if upcoming_entry:
+            from apps.tournaments.services import clashes
+            event = upcoming_entry.tournament
+            players = upcoming_entry.lineup.values_list("player_id", flat=True)
+            checks.append(("No schedule conflict", not clashes(event, team, players).exists(), "?tab=events"))
+            if event.check_in_start:
+                checks.append(("Check-in", bool(upcoming_entry.checked_in_at), event.get_absolute_url() + "#entry"))
+        context.update(readiness_checks=checks, readiness_score=round(100 * sum(ok for _, ok, _ in checks) / len(checks)))
     if tab == "activity":
         history = team.activity.all()
         context["page"] = discovery.page(request, history if team.mine else history.filter(private=False), 15)
@@ -209,3 +223,8 @@ def friendly(request, slug):
         row.save(update_fields=["status"])
         messages.success(request, row.get_status_display())
     return redirect(target)
+
+
+def roles_missing(team):
+    assigned = {m.role_id for m in team.lineup if m.role_id}
+    return {r.pk for r in team.wanted_roles.all()} - assigned

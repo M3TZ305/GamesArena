@@ -66,7 +66,7 @@ class ModeFormMixin:
 class PlayerForm(forms.ModelForm):
     class Meta:
         model = PlayerGameProfile
-        fields = ["alias", "preferred_mode", "platform", "skill", "roles", "region",
+        fields = ["alias", "rank", "specialty", "preferred_mode", "platform", "skill", "roles", "region",
                   "availability", "goal", "language", "looking"]
         widgets = {"roles": forms.CheckboxSelectMultiple}
         labels = {"alias": "Gaming name", "looking": "List me in Find players"}
@@ -77,6 +77,19 @@ class PlayerForm(forms.ModelForm):
 
     def __init__(self, *args, game, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["rank"].label = "In-game rank (self-reported)"
+        self.fields["specialty"].label = {
+            "valorant": "Preferred maps / agents",
+            "tekken-8": "Main fighter",
+            "overwatch": "Main heroes",
+            "ea-sports-fc": "Formation / play style",
+            "fortnite": "Preferred drop / rotation",
+            "counter-strike-2": "Preferred maps",
+            "rocket-league": "Rotation / play style",
+            "league-of-legends": "Main champions",
+        }.get(game.slug, "Play style")
+        for name in ("rank", "specialty"):
+            self.fields[name].help_text = "Optional. Visible on your public player card."
         account = self.instance.user
         if getattr(getattr(account, "profile", None), "gaming_name", "") and getattr(
                 getattr(account, "player_card", None), "public", False):

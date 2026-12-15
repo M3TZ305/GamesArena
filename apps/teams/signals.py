@@ -19,12 +19,24 @@ def previous_status(sender, instance, raw, **kwargs):
 def record_entry(sender, instance, raw, **kwargs):
     if raw:
         return
+    if getattr(instance, "selection", None):
+        instance.lineup.all().delete()
+        TournamentRoster.objects.bulk_create([
+            TournamentRoster(entry=instance, player_id=m.user_id, role=m.role.name if m.role else "",
+                             captain=m.user_id == instance.team.captain_id, approved_at=timezone.now())
+            for m in instance.selection
+        ])
     if instance.status != "accepted":
         instance.ready_checks.filter(current=True).update(current=False)
         return
     if getattr(instance, "previous", None) == "accepted":
         return
     players = instance.team.roster.select_related("user", "role").order_by("pk")
+    if getattr(instance, "previous", None) in ("pending", "waitlist") and instance.lineup.exists():
+        instance.lineup.update(approved_at=instance.reviewed_at or timezone.now())
+        instance.team.activity.create(message=f"Accepted into {instance.tournament}.", private=True)
+        return
+    players = players[:instance.tournament.capacity]
     # A re-accepted entry may have a different lineup after withdrawal.
     instance.lineup.all().delete()
     approved = instance.reviewed_at or timezone.now()

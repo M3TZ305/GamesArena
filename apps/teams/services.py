@@ -10,19 +10,24 @@ from .models import CareerEvent, Team, TeamMembership
 from . import readiness
 
 
-def locked(team):
+def active_entries(team):
     return team.registrations.filter(status__in=["pending", "accepted"],
-                                     tournament__status__in=["open", "closed", "ongoing"]).exists()
+                                     tournament__status__in=["open", "closed", "ongoing"])
+
+
+def locked(team, player_id=None):
+    entries = active_entries(team)
+    if player_id is None:
+        return entries.exists()
+    return entries.filter(lineup__player_id=player_id).exists() or entries.filter(lineup__isnull=True).exists()
 
 
 def check_space(team, player):
     if not team.game.is_active:
         raise ValidationError("This game is archived.")
-    if locked(team):
-        raise ValidationError("Withdraw from active events before changing the roster.")
     if team.members.filter(pk=player.pk).exists():
         raise ValidationError("This player is already on the roster.")
-    if team.members.count() >= team.capacity:
+    if team.members.count() >= team.roster_limit:
         raise ValidationError("The roster is full.")
 
 
@@ -44,12 +49,12 @@ def act(team_id, actor, action, data):
         team.saved_by.remove(actor)
         return "Removed from favorites."
     if action == "role":
-        if locked(team):
-            raise ValidationError("Roles are locked for this competition.")
         member = team.roster.filter(pk=data.get("id")).first()
         role = team.game.roles.filter(pk=data.get("role")).first() if data.get("role") else None
         if not member or (data.get("role") and not role):
             raise ValidationError("Choose a member and a valid role for this game.")
+        if locked(team, member.user_id):
+            raise ValidationError("This player is in a locked lineup.")
         member.role = role
         member.save(update_fields=["role"])
         team.activity.create(message=f"{member.user} now plays {role or 'Flex'}.")
@@ -100,7 +105,7 @@ def act(team_id, actor, action, data):
                 raise ValidationError("Player unavailable.")
             TeamMembership.objects.create(team=team, user=entry.user)
             team.activity.create(message=f"{entry.user} joined the roster.")
-            if team.members.count() >= team.capacity:
+            if team.members.count() >= team.roster_limit:
                 team.requests.filter(status="pending").exclude(pk=entry.pk).update(
                     status="cancelled", responded_at=timezone.now())
                 team.activity.create(message="Full squad reached.")
@@ -143,9 +148,9 @@ def act(team_id, actor, action, data):
             )
         return f"Request {entry.get_status_display().lower()}."
     if action in {"remove", "leave", "transfer"}:
-        if locked(team):
-            raise ValidationError("The roster is locked for a competition.")
         player_id = actor.pk if action == "leave" else data.get("id")
+        if not player_id or locked(team, None if action == "transfer" else player_id):
+            raise ValidationError("An active lineup protects this player or captaincy.")
         member = team.roster.filter(user_id=player_id).first()
         if not member or member.user_id == team.captain_id:
             raise ValidationError("Select another member or transfer leadership first.")

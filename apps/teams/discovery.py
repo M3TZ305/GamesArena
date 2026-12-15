@@ -46,8 +46,8 @@ def teams():
                                                    tournament__status__in=["open", "closed", "ongoing"])
     return Team.objects.select_related("captain__profile", "captain__player_card", "game", "game_mode").annotate(
         size=Count("roster", distinct=True), wins=Count("titles", distinct=True),
-        frozen=Exists(active), playing=Exists(active.filter(status="accepted", tournament__status="ongoing")),
-        vacancies=Coalesce("game_mode__team_size", "game__team_size") - F("size")
+        has_entry=Exists(active), frozen=Exists(active.filter(lineup__isnull=True)), playing=Exists(active.filter(status="accepted", tournament__status="ongoing")),
+        vacancies=Coalesce("game_mode__team_size", "game__team_size") + F("reserve_slots") - F("size")
     ).order_by("-created_at", "-pk").prefetch_related("wanted_roles", "schedule", Prefetch("roster", queryset=TeamMembership.objects.select_related(
         "user__profile", "user__player_card", "role").order_by("joined_at", "pk")))
 
@@ -56,7 +56,8 @@ def decorate(team, user):
     team.lineup = sorted(team.roster.all(), key=lambda m: m.user_id != team.captain_id)
     team.mine = any(m.user_id == user.pk for m in team.lineup)
     team.open = team.is_recruiting and team.vacancies > 0 and not team.frozen and team.game.is_active
-    team.state = ("In tournament" if team.playing else "Roster locked" if team.frozen else
+    team.state = ("Recruiting reserves" if team.open and team.size >= team.capacity else
+                  "In tournament" if team.playing else "Roster locked" if team.frozen else
                   "Full roster" if team.vacancies <= 0 else "Recruiting" if team.open else "Not recruiting")
     team.seats = range(max(0, team.vacancies))
     return team
@@ -105,8 +106,8 @@ def directory(request, scope):
             Q(joined_at__gte=recent) | Q(user__last_login__gte=recent)).values("user_id").distinct().count())
     mine = all_teams.filter(pk__in=user.teams.values("pk")) if signed else all_teams.none()
     if not scope and not request.GET:
-        hero = mine.filter(captain=user).first() if signed else all_teams.order_by("-wins", "-created_at").first()
-        hero = hero or mine.first()
+        hero = (mine.filter(captain=user).first() or mine.first()) if signed else None
+        hero = hero or opened.order_by("-vacancies", "-wins", "pk").first() or all_teams.order_by("-wins", "-created_at").first()
         if hero:
             context["hero"] = decorate(hero, user)
             context["next_entry"] = upcoming(hero).first()

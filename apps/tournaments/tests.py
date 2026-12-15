@@ -39,6 +39,59 @@ class TournamentTests(TestCase):
         team.members.add(player)
         return team
 
+    def test_disputed_bracket_and_podium(self):
+        self.test_lifecycle()
+        event = self.event
+        self.assertContains(self.client.get(self.url), "Semifinal")
+        first, second = event.contests.all()
+        left, right = first.left.team.captain, first.right.team.captain
+        self.assertEqual(self.act(self.host, "report", contest=first.pk, left=3, right=1).status_code, 403)
+        self.act(left, "report", contest=first.pk, left=1, right=1)
+        first.refresh_from_db()
+        self.assertIsNone(first.reporter_id)
+        self.act(left, "report", contest=first.pk, left=1, right=0)
+        self.assertEqual(self.act(left, "confirm", contest=first.pk).status_code, 403)
+        self.act(right, "dispute", contest=first.pk, reason="Reversed")
+        self.assertEqual(self.act(left, "resolve", contest=first.pk, left=2, right=0).status_code, 403)
+        self.act(self.host, "resolve", contest=first.pk, left=0, right=2)
+        for stage in [4, 2, 3]:
+            match = event.contests.get(stage=stage, reviewer=None)
+            self.act(match.left.team.captain, "report", contest=match.pk, left=2, right=0)
+            self.act(match.right.team.captain, "confirm", contest=match.pk)
+        event.refresh_from_db()
+        self.assertEqual(event.status, "completed")
+        self.assertEqual(event.winner, first.right.team)
+        self.assertEqual(set(event.registrations.values_list("placement", flat=True)), {1,2,3,4})
+        self.assertContains(self.client.get(self.url), "Final standings")
+        from apps.teams.models import PlayerCard
+        card, _ = PlayerCard.objects.get_or_create(user=right)
+        card.public = True
+        card.save()
+        self.client.force_login(right)
+        self.client.post("/teams/community/customize/", {"pins":[event.pk], "availability":"offers"})
+        self.assertTrue(card.pinned.filter(pk=event.pk).exists())
+        self.assertContains(self.client.get(card.get_absolute_url()), "Trophy cabinet")
+        self.assertNotContains(self.client.get(card.get_absolute_url()+"?preview=1"), "Hide card")
+
+    def test_reserve_can_leave_without_changing_lineup(self):
+        self.act(self.host, "open")
+        self.game.team_size = 2
+        self.game.save()
+        captain, starter, reserve = [self.player(n) for n in ("cap", "starter", "reserve")]
+        team = self.team("ABC", captain)
+        team.reserve_slots = 1
+        team.save()
+        team.members.add(starter, reserve)
+        self.act(captain, "register", team=team.pk, players=[captain.pk, self.host.pk])
+        self.assertFalse(self.event.registrations.exists())
+        self.act(captain, "register", team=team.pk, players=[captain.pk, starter.pk])
+        entry = self.event.registrations.get()
+        self.act(self.host, "accept", entry=entry.pk)
+        self.client.force_login(reserve)
+        self.client.post(team.get_absolute_url()+"action/", {"action":"leave"})
+        self.assertFalse(team.members.filter(pk=reserve.pk).exists())
+        self.assertEqual(set(entry.lineup.values_list("player_id", flat=True)), {starter.pk, captain.pk})
+
     def test_lifecycle(self):
         self.assertContains(self.client.get(self.url), "Publish")
         self.act(self.host, "open")

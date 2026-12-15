@@ -113,6 +113,8 @@ class PlayerGameProfile(models.Model):
     REGIONS = [(s, s) for s in ("KSA", "GCC", "MENA", "Europe", "Americas", "Asia", "Other")]
     user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="game_profiles", on_delete=models.CASCADE)
     game = models.ForeignKey(Game, related_name="players", on_delete=models.CASCADE)
+    rank = models.CharField(max_length=32, blank=True)
+    specialty = models.CharField(max_length=60, blank=True)
     alias = models.CharField(max_length=40)
     roles = models.ManyToManyField(GameRole, blank=True)
     preferred_mode = models.ForeignKey(GameMode, null=True, blank=True, on_delete=models.SET_NULL)

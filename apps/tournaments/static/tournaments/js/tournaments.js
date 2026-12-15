@@ -46,13 +46,18 @@
     if (one("[data-tabs]")) {
         function showPanel() {
             const panels = all("[data-panel]");
-            const active = panels.find(p => "#" + p.id === location.hash) || panels[0];
+            const hash = ({"#players":"#participants", "#matches":"#bracket", "#prizes":"#overview"})[location.hash] || location.hash;
+            const active = panels.find(p => "#" + p.id === hash) || panels[0];
             panels.forEach(p => p.hidden = p !== active);
             all("[data-tabs] a").forEach(a => {
                 if (a.hash === "#" + active.id) a.setAttribute("aria-current","page");
                 else a.removeAttribute("aria-current");
             });
-            if (location.hash) one("[data-tabs]").scrollIntoView({block:"start"});
+            if (location.hash) {
+                const current = one("[data-tabs] [aria-current]");
+                (current || one("[data-tabs]")).scrollIntoView({block:"nearest", inline:"center"});
+                if (["#players", "#prizes"].includes(location.hash)) one(location.hash)?.scrollIntoView();
+            }
         }
         window.addEventListener("hashchange", showPanel);
         showPanel();

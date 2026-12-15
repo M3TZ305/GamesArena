@@ -112,3 +112,12 @@
     .gx-state {padding:4px 6px;font-size:.63rem}
 }
 @media(prefers-reduced-motion:no-preference){.gx-hero[data-slide]{animation:gx-in .45s ease-out}@keyframes gx-in{from{opacity:.5}}}
+
+
+.gx-pass {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px;border:1px solid var(--arena-border);border-left:4px solid var(--tone);border-radius:14px;background:linear-gradient(125deg,#00e5e510,transparent);padding:18px;margin:18px 0;overflow-wrap:anywhere}
+.gx-pass small {letter-spacing:.07em;font-weight:700;text-transform:uppercase;color:var(--tone)}
+.gx-pass h3,.gx-pass p {margin:.45rem 0}
+@media(max-width:640px){
+ .gx .ga-tabs {display:flex;gap:18px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+ .gx .ga-tabs a {white-space:nowrap;flex:none}
+}

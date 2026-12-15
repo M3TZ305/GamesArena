@@ -1,0 +1,21 @@
+{% for match in contests %}
+<article class="cup-duel">
+<div class="ga-overline">{{ match.label }} · {% if match.reviewer_id %}Final{% elif match.dispute %}Under review{% elif match.reporter_id %}Awaiting confirmation{% else %}Ready{% endif %}</div>
+<div class="ga-row"><a href="{{ match.left.team.get_absolute_url }}">{{ match.left.team }}</a><b>{{ match.left_score|default_if_none:"–" }}</b></div>
+<div class="ga-row"><a href="{{ match.right.team.get_absolute_url }}">{{ match.right.team }}</a><b>{{ match.right_score|default_if_none:"–" }}</b></div>
+{% if match.can_inspect %}
+{% if match.proof %}<a href="{{ match.proof.url }}" target="_blank" rel="noopener">View evidence ↗</a>{% endif %}
+{% if match.dispute %}<p>{{ match.dispute }}</p>{% endif %}
+{% if event.status == "ongoing" and not match.reviewer_id %}
+<form class="ga-actions" method="post" enctype="multipart/form-data" action="{% url 'tournaments:action' event.slug %}">
+{% csrf_token %}<input type="hidden" name="panel" value="bracket"><input type="hidden" name="contest" value="{{ match.pk }}">
+{% if match.can_report or match.can_resolve %}
+<label>{{ match.left.team }} <input required name="left" type="number" min="0" max="999" value="{{ match.left_score|default_if_none:'' }}"></label>
+<label>{{ match.right.team }} <input required name="right" type="number" min="0" max="999" value="{{ match.right_score|default_if_none:'' }}"></label>
+{% if match.can_report %}<label>Evidence (optional) <input type="file" name="proof" accept="image/png,image/jpeg,image/webp"></label><button class="ga-btn" name="action" value="report">Submit score</button>
+{% else %}<button class="ga-btn" name="action" value="resolve" data-confirm="Finalize this score?">Resolve dispute</button>{% endif %}
+{% elif match.can_review %}<button class="ga-btn" name="action" value="confirm" data-confirm="Approve the reported score?">Confirm score</button>
+<input name="reason" aria-label="Dispute reason" placeholder="Reason for dispute" maxlength="300"><button name="action" value="dispute">Dispute</button>
+{% elif match.reporter_id == user.pk and not match.dispute %}<p>Waiting for the opposing captain.</p>{% endif %}
+</form>{% endif %}{% endif %}
+</article>{% endfor %}

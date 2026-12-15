@@ -11,7 +11,7 @@
 <div class="th-row"><b>{{ event.format_label }} &middot; {{ event.start_date|date:"j M, H:i" }}</b><em>{{ event.percent }}% ready</em></div>
 <progress value="{{ event.percent }}" max="100" aria-label="Requirements met"></progress>
 {% for label,ok in event.checks %}<div class="th-check"><i class="bi {% if ok %}bi-check-circle-fill{% else %}bi-exclamation-circle{% endif %}"></i> {{ label }}{% if not ok %} &middot; Missing{% endif %}</div>{% endfor %}
-<div class="ga-actions">{% if event.percent == 100 or event.wait %}
+<div class="ga-actions">{% if team.size > event.capacity %}<a class="ga-btn" href="{{ event.get_absolute_url }}#entry">Select starters</a>{% elif event.percent == 100 or event.wait %}
 <form action="{% url 'tournaments:action' event.slug %}" method="post">{% csrf_token %}<input type="hidden" name="team" value="{{ team.pk }}">
 {% if event.wait %}<button class="ga-btn" name="action" value="waitlist">Join waitlist</button>{% else %}<button class="ga-btn" name="action" value="register">Register team</button>{% endif %}</form>
 {% elif team.vacancies and not locked %}<a class="ga-btn" href="?tab=recruit">Find missing players</a>{% endif %}

@@ -1,7 +1,10 @@
 <div class="ga-box"><div class="ga-overline">Captain dashboard</div>
 <div class="ga-actions"><a href="?tab=friendlies">{{ invites }} incoming challenges</a><a href="?tab=recruit">{{ waiting }} join requests</a>
-<a href="?tab=events">{{ entries|length }} upcoming or live (next 3)</a><b>{{ team.size }}/{{ team.capacity }} players</b></div>
-<progress value="{{ team.size }}" max="{{ team.capacity }}" aria-label="Team size"></progress></div>
+<a href="?tab=events">{{ entries|length }} upcoming or live (next 3)</a><b>{{ team.size }}/{{ team.roster_limit }} players</b></div>
+<progress value="{{ team.size }}" max="{{ team.roster_limit }}" aria-label="Team size"></progress></div>
+<section class="ga-box"><div class="ga-row"><h2>Team readiness</h2><strong>{{ readiness_score }}%</strong></div>
+{% for label,ok,link in readiness_checks %}<div class="ga-row">{{ label }}{% if ok %}<b>✓ Ready</b>{% else %}<a href="{{ link }}">Review ↗</a>{% endif %}</div>{% endfor %}
+<small>{{ team.capacity }} starters · {{ team.reserve_slots }} reserve slots · Lineups are selected per competition.</small></section>
 <div class="th-split"><div><section class="ga-box"><h2>Captain controls</h2>
 <div class="ga-row"><a href="{% url 'teams:edit' team.slug %}">Edit team</a><a href="?tab=recruit">Review requests ({{ waiting }})</a></div>
 <div class="ga-row">Recruitment <form method="post" action="{% url 'teams:action' team.slug %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button name="action" value="recruit">{% if team.is_recruiting %}Pause recruiting{% else %}Enable recruiting{% endif %}</button></form></div>

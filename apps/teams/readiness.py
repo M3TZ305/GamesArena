@@ -33,7 +33,7 @@ def respond(team_id, actor, data):
         entry.ready_checks.filter(current=True).update(current=False)
         check = entry.ready_checks.create(starts=event.start_date, ends=event.end_date)
         Attendance.objects.bulk_create([Attendance(round=check, player_id=pk)
-                                        for pk in team.members.values_list("pk", flat=True)])
+                                        for pk in entry.lineup.values_list("player_id", flat=True)])
         team.activity.create(private=True, message=f"Ready check opened for {event}.")
         return "Ready check sent to the roster."
     if not check or not matches(check, event) or str(check.pk) != data.get("round"):
@@ -72,6 +72,8 @@ def opportunities(team):
 
 def assess(event, team):
     event.checks = eligibility(event, team)
+    if team.supports(event) and team.capacity != event.capacity:
+        event.checks = [(label, True if label == "Matching mode" else ok) for label, ok in event.checks]
     event.percent = round(100 * sum(ok for _, ok in event.checks) / len(event.checks))
     event.wait = [label for label, ok in event.checks if not ok] == ["Available slot"] and (
         event.registrations.filter(status="accepted").count() >= event.max_teams)

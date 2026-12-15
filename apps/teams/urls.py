@@ -9,6 +9,7 @@ urlpatterns = [
     path("community/compare/teams/", community.compare_teams, name="compare_teams"),
     path("", views.catalog, name="list"),
     path("community/players/", community.directory, name="community"),
+    path("community/customize/", community.customize, name="customize"),
     path("community/visibility/", community.visibility, name="visibility"),
     path("community/compare/", community.compare, name="compare"),
     path("community/players/<str:username>/", community.player, name="player"),

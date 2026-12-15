@@ -21,8 +21,13 @@
 {% elif label == "Registration open" %}Check registration dates
 {% else %}Missing{% endif %}</span></div>{% endfor %}
 {% for other in opt.conflicts %}<p>Schedule conflict with <a href="{{ other.get_absolute_url }}">{{ other }}</a> on {{ other.start_date|date:"d M H:i" }}. This event starts {{ event.start_date|date:"d M H:i" }}.</p>{% endfor %}
+{% if opt.pool and not opt.short %}
+<fieldset class="cup-selection"><legend>Select {{ event.capacity }} starters</legend>
+{% for member in opt.pool %}<label><input type="checkbox" name="players" value="{{ member.user_id }}" {% if forloop.counter <= event.capacity %}checked{% endif %}> {{ member.user.profile.gaming_name|default:member.user }} · {{ member.role|default:"Flex" }}</label>{% endfor %}
+<small>Only selected players are locked. Conflicts are checked on submission.</small></fieldset>
+{% endif %}
 {% if opt.ready %}<button class="ga-btn" name="action" value="register">Register team</button>
 {% elif opt.can_wait %}<button class="ga-btn" name="action" value="waitlist">Join waitlist ({{ queue_size }})</button>
-{% elif opt.short %}<a href="{{ opt.team.get_absolute_url }}?tab=recruit">Invite players &rarr;</a> &middot; <a href="#players">Recruit here</a>{% endif %}
+{% elif opt.short %}<a href="{{ opt.team.get_absolute_url }}?tab=recruit">Invite players &rarr;</a> &middot; <a href="#participants">Recruit here</a>{% endif %}
 {% endif %}</form></div>
-{% empty %}{% if not personal %}<div class="ga-box">{% if event.accepting %}<p>Captains can enter a roster of {{ event.capacity }} for {{ game }}.</p><a href="#players">Find or create a team &rarr;</a>{% else %}Registration unavailable.{% endif %}</div>{% endif %}{% endfor %}{% endif %}
+{% empty %}{% if not personal %}<div class="ga-box">{% if event.accepting %}<p>Captains can enter a roster of {{ event.capacity }} for {{ game }}.</p><a href="#participants">Find or create a team &rarr;</a>{% else %}Registration unavailable.{% endif %}</div>{% endif %}{% endfor %}{% endif %}

@@ -14,10 +14,10 @@ from apps.teams.models import Team
 from .models import Tournament
 
 
-def clashes(event, team):
+def clashes(event, team, players=None):
     end = event.end_date or event.start_date + timedelta(hours=2)
     return Tournament.objects.filter(
-        registrations__team__members__in=team.members.all(),
+        registrations__lineup__player_id__in=players if players is not None else team.members.values("pk"),
         registrations__status__in=["accepted", "pending"],
         status__in=["open", "closed", "ongoing"], start_date__lt=end,
     ).exclude(pk=event.pk).filter(
@@ -67,21 +67,42 @@ def checklist(event):
         ("Bracket filled", full),
         ("Attendance confirmed", not event.check_in_start or
          (full and not accepted.filter(checked_in_at=None).exists())),
-        ("Rosters ready", full and all(t.capacity == t.members.count() == event.capacity for t in participants(event))),
+        ("Rosters ready", full and all(e.lineup.count() == event.capacity for e in accepted.prefetch_related("lineup"))),
     ]
 
 
-def eligibility(event, team, *, reviewing=False):
+def candidates(event, team):
+    return team.roster.select_related("user__profile", "role").order_by("-user__is_active", "pk")
+
+
+def select_players(event, team, data):
+    rows = list(candidates(event, team))
+    ids = data.getlist("players") if hasattr(data, "getlist") else data.get("players", [])
+    if not ids and len(rows) == event.capacity:
+        ids = [m.user_id for m in rows]
+    chosen = set(map(str, ids))
+    selected = [m for m in rows if str(m.user_id) in chosen and m.user.is_active]
+    if len(selected) != event.capacity or len(ids) != event.capacity:
+        raise ValidationError(f"Select exactly {event.capacity} active members.")
+    return selected
+
+
+def eligibility(event, team, *, reviewing=False, players=None):
     entries = event.registrations
-    overlapping = entries.filter(status__in=["accepted", "pending", "waitlist"], team__members__in=team.members.all())
+    explicit = players is not None
+    if players is None:
+        players = list(team.members.values_list("pk", flat=True))
+    overlapping = entries.filter(status__in=["accepted", "pending", "waitlist"], lineup__player_id__in=players)
     checks = [
-        ("No schedule conflict", not clashes(event, team).exists()),
+        ("No schedule conflict", not clashes(event, team, players).exists()),
         ("Same game", team.game_id == event.game_id),
-        ("Matching mode", team.capacity == event.capacity),
-        ("Complete roster", team.members.count() == event.capacity),
+        ("Matching mode", team.supports(event) if explicit else team.capacity == event.capacity),
+        ("Complete roster", len(players) >= event.capacity),
         ("Available slot", entries.filter(status="accepted").count() +
          sum(bool(until) for until in offers(event).values()) < event.max_teams),
         ("No player on another entry", not overlapping.exclude(team=team).exists()),
+        ("One team per captain", not entries.filter(team__captain_id=team.captain_id,
+            status__in=["accepted", "pending", "waitlist"]).exclude(team=team).exists()),
     ]
     if not reviewing:
         checks += [
@@ -91,8 +112,14 @@ def eligibility(event, team, *, reviewing=False):
     return checks
 
 
-def validate_team(event, team, reviewing=False, reserved=False):
-    failures = [label for label, ok in eligibility(event, team, reviewing=reviewing) if not ok and not (reserved and label == "Available slot")]
+def validate_team(event, team, reviewing=False, reserved=False, selection=None):
+    if reviewing:
+        players = list(event.registrations.get(team=team).lineup.values_list("player_id", flat=True))
+        if len(players) != event.capacity or team.members.filter(pk__in=players, is_active=True).count() != event.capacity:
+            raise ValidationError("Lineup changed. Withdraw and submit a new entry.")
+    else:
+        players = [m.user_id for m in selection]
+    failures = [label for label, ok in eligibility(event, team, reviewing=reviewing, players=players) if not ok and not (reserved and label == "Available slot")]
     if failures:
         raise ValidationError("Check your entry: " + ", ".join(failures))
 
@@ -104,10 +131,21 @@ def participants(event):
     )
 
 
+def submit(event, team, selection, values):
+    entry = event.registrations.filter(team=team).first() or event.registrations.model(tournament=event, team=team)
+    for key, value in values.items():
+        setattr(entry, key, value)
+    entry.selection = selection
+    entry.save()
+
+
 @transaction.atomic
-def act(event_id, user, data):
+def act(event_id, user, data, files=None):
     event = Tournament.objects.select_for_update().get(pk=event_id)
     action = data.get("action")
+    if action in {"report", "confirm", "dispute", "resolve"}:
+        from .competition import decide
+        return decide(event, user, data, files or {})
     if action in {"save", "unsave"}:
         if action == "save":
             event.bookmarks.get_or_create(user=user)
@@ -124,7 +162,7 @@ def act(event_id, user, data):
                 event.recruiting.remove(team)
                 return "Recruitment removed."
             if not (event.accepting and team.game_id == event.game_id and team.is_recruiting
-                    and team.capacity == event.capacity and team.members.count() < event.capacity):
+                    and team.supports(event) and team.members.count() < event.capacity):
                 raise ValidationError("Choose a recruiting team with an open position.")
             event.recruiting.add(team)
             return "Your team is listed for this tournament."
@@ -146,18 +184,20 @@ def act(event_id, user, data):
             entry.offer_until = None
             entry.save()
             return "Seat confirmed."
+        if action in {"register", "waitlist"}:
+            selection = select_players(event, team, data)
         if action == "waitlist":
             if event.registrations.filter(status="accepted").count() < event.max_teams:
                 raise ValidationError("The waiting list opens when the bracket is full.")
-            validate_team(event, team, reserved=True)
-            event.registrations.update_or_create(team=team, defaults={
+            validate_team(event, team, reserved=True, selection=selection)
+            submit(event, team, selection, {
                 "status": "waitlist", "registered_at": timezone.now(), "offer_until": None,
                 "checked_in_at": None, "reviewed_at": None, "rejection_reason": "",
             })
             return "Added to the waiting list."
         if action == "register":
-            validate_team(event, team)
-            event.registrations.update_or_create(team=team, defaults={
+            validate_team(event, team, selection=selection)
+            submit(event, team, selection, {
                 "status": "pending", "checked_in_at": None, "offer_until": None, "registered_at": timezone.now(), "reviewed_at": None, "rejection_reason": "",
             })
             notify_tournament(
@@ -270,6 +310,8 @@ def act(event_id, user, data):
         if incomplete:
             raise ValidationError("Not ready: " + ", ".join(incomplete))
         event.registrations.filter(status="waitlist").update(status="withdrawn")
+        from .competition import start
+        start(event)
     event.status = action
     event.save(update_fields=["status"])
     if action == "cancelled":

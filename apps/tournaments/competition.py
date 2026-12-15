@@ -1,0 +1,100 @@
+"""Single elimination with a bronze playoff. Call mutations under the event lock."""
+from django import forms
+from django.core.exceptions import PermissionDenied, ValidationError
+
+from apps.arena import check_image
+from .models import Contest
+
+
+def pair(event, stage, entries):
+    Contest.objects.bulk_create([
+        Contest(tournament=event, stage=stage, slot=i // 2, left=entries[i], right=entries[i+1])
+        for i in range(0, len(entries), 2)
+    ])
+
+
+def start(event):
+    entries = list(event.registrations.filter(status="accepted").order_by("registered_at", "pk"))
+    if len(entries) not in (4, 8, 16, 32) or event.contests.exists():
+        raise ValidationError("Check the bracket size or existing results.")
+    pair(event, len(entries), entries)
+
+
+def advance(event, stage):
+    games = list(event.contests.select_related("left", "right").filter(
+        stage__in=[2, 3] if stage <= 3 else [stage]))
+    if any(not game.reviewer_id for game in games):
+        return
+    winners, losers = [], []
+    for game in games:
+        a, b = game.left, game.right
+        if game.left_score < game.right_score:
+            a, b = b, a
+        winners.append(a)
+        losers.append(b)
+    if stage <= 3:
+        bronze, champion = winners
+        fourth, second = losers
+        for place, entry in enumerate([champion, second, bronze, fourth], 1):
+            entry.placement = place
+            entry.save(update_fields=["placement"])
+        event.status = "completed"
+        event.winner_id = champion.team_id
+        event.save(update_fields=["status", "winner"])
+    else:
+        if stage == 4:
+            pair(event, 3, losers)
+        pair(event, stage // 2, winners)
+
+
+def permissions(game, user, owner):
+    captain = user.pk in (game.left.team.captain_id, game.right.team.captain_id)
+    game.can_report = captain and not game.reporter_id
+    game.can_review = captain and game.reporter_id and user.pk != game.reporter_id and not game.dispute
+    game.can_resolve = owner and bool(game.dispute)
+    game.can_inspect = owner or captain
+
+
+def board(event, user):
+    if event.status not in ("ongoing", "completed", "cancelled"):
+        return []
+    games = list(event.contests.select_related("left__team", "right__team"))
+    owner = event.organizer_id == user.pk and user.has_perm("tournaments.add_tournament")
+    for game in games:
+        permissions(game, user, owner)
+    return games
+
+
+def decide(event, user, data, files):
+    game = event.contests.select_for_update().filter(pk=data.get("contest")).first()
+    if not game or game.reviewer_id or event.status != "ongoing":
+        raise ValidationError("This match is unavailable.")
+    permissions(game, user, event.organizer_id == user.pk and user.has_perm("tournaments.add_tournament"))
+    action = data["action"]
+    if not {"report": game.can_report, "confirm": game.can_review,
+            "dispute": game.can_review, "resolve": game.can_resolve}[action]:
+        raise PermissionDenied
+    if action == "dispute":
+        reason = data.get("reason", "").strip()
+        if not 1 <= len(reason) <= 300:
+            raise ValidationError("Explain the dispute in up to 300 characters.")
+        game.dispute = reason
+        game.save(update_fields=["dispute"])
+        return "Result sent to the organizer."
+    if action in ("report", "resolve"):
+        field = forms.IntegerField(min_value=0, max_value=999)
+        game.left_score = field.clean(data.get("left"))
+        game.right_score = field.clean(data.get("right"))
+        if game.left_score == game.right_score:
+            raise ValidationError("A knockout match needs a winner.")
+    if action == "report":
+        if files.get("proof"):
+            check_image(files["proof"])
+            game.proof = forms.ImageField().clean(files["proof"])
+        game.reporter = user
+        game.save()
+        return "Score submitted for opponent confirmation."
+    game.reviewer = user
+    game.save()
+    advance(event, game.stage)
+    return "Result confirmed."

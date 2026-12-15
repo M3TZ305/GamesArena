@@ -3,6 +3,8 @@ from datetime import timedelta
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.contrib.auth.models import AnonymousUser
 from django.db.models import Count, F, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -54,6 +56,26 @@ def visibility(request):
     return redirect(card if card.public else "teams:community")
 
 
+@login_required
+@require_POST
+@transaction.atomic
+def customize(request):
+    card = get_object_or_404(PlayerCard.objects.select_for_update(), user=request.user)
+    picks = request.POST.getlist("pins")
+    status = request.POST.get("availability", "")
+    allowed = request.user.appearances.filter(entry__status="accepted", entry__placement__in=[1,2,3],
+        entry__tournament__status="completed").values_list("entry__tournament_id", flat=True)
+    if len(picks) > 3 or not set(picks).issubset(set(map(str, allowed))) or status not in dict(
+            PlayerCard._meta.get_field("availability").choices) and status:
+        messages.error(request, "Choose up to three of your own podium finishes.")
+    else:
+        card.pinned.set(picks)
+        card.availability = status
+        card.save(update_fields=["availability"])
+        messages.success(request, "Player card updated.")
+    return redirect(card.get_absolute_url() + "?tab=badges")
+
+
 def decorate(card, viewer):
     player = card.user
     card.roster = list(player.teammembership_set.all())
@@ -70,7 +92,10 @@ def player(request, username):
             previous_handle=username, public=True, user__is_active=True).first()
         if former:
             return redirect(former)
-    card = decorate(get_object_or_404(cards(), public=True, user__username=username), request.user)
+    preview = request.user.is_authenticated and username == request.user.username and request.GET.get("preview") == "1"
+    viewer = AnonymousUser() if preview else request.user
+    pool = cards() if preview else cards().filter(public=True)
+    card = decorate(get_object_or_404(pool, user__username=username), viewer)
     person = card.user
     appearances = person.appearances.filter(entry__status="accepted",
         entry__tournament__status__in=["completed", "ongoing"]).select_related(
@@ -94,12 +119,11 @@ def player(request, username):
         ("controller", "Multi-game player", len(card.games) >= 3),
         ("flag", "First competition", card.games_played > 0),
         ("shield", "Loyal member", any(m.joined_at <= timezone.now()-timedelta(days=90) for m in card.roster)),
-        ("gem", "Veteran", record["finished"] >= 5),
         ("award", "Triple champion", card.wins >= 3),
         ("people", "Team builder", person.led_teams.filter(activity__message="Full squad reached.").exists()),
     ]
     timeline = [(m.joined_at, "Joined", m.team.name) for m in card.roster]
-    for event in person.career.all():
+    for event in person.career.all() if tab == "activity" else []:
         timeline.append((event.happened, event.get_action_display(), event.team_name))
         if event.action == "left" and event.joined:
             timeline.append((event.joined, "Joined", event.team_name))
@@ -107,11 +131,16 @@ def player(request, username):
         for seat in appearances:
             event = seat.entry.tournament
             timeline.append((event.start_date, "Won" if event.winner_id == seat.entry.team_id else "Played", event.title))
+    trophies = [a.entry for a in appearances if a.entry.placement in (1, 2, 3) and a.entry.tournament.status == "completed"]
+    pinned = set(card.pinned.values_list("pk", flat=True))
+    featured = [e for e in trophies if e.tournament_id in pinned]
     return render(request, "teams/player.html", {
+        "preview": preview, "viewer": viewer, "pinned": pinned, "trophies": trophies,
+        "featured": featured or trophies[:3], "statuses": PlayerCard._meta.get_field("availability").choices,
         "title": card.identity or username, "card": card, "person": person, "tabs": tabs, "tab": tab,
         "watching": request.user.is_authenticated and card.watchers.filter(pk=request.user.pk).exists(),
         "record": record, "badges": badges, "timeline": sorted(timeline, reverse=True), "entries": appearances,
-        "favorites": person.saved_games.filter(is_active=True) if person == request.user or card.demo_index else [],
+        "favorites": person.saved_games.filter(is_active=True) if person == viewer or card.demo_index else [],
         "cover": card.games[0].game if card.games else None,
     })
 
@@ -143,7 +172,7 @@ def chemistry(team):
     roster = team.lineup
     profiles = list(PlayerGameProfile.objects.filter(Q(looking=True) | Q(user__player_card__demo_index__isnull=False),
         game=team.game, user_id__in=[m.user_id for m in roster]))
-    checks = [("Roster filled", round(100 * len(roster) / team.capacity))]
+    checks = [("Roster filled", min(100, round(100 * len(roster) / team.capacity)))]
     assigned = {m.role_id for m in roster if m.role_id}
     needed = {r.pk for r in team.wanted_roles.all()}
     if needed:

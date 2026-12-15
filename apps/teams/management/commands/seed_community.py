@@ -62,7 +62,7 @@ class Command(BaseCommand):
                 team = Team.objects.create(name=name, tag=tag, slug=legacy.lower(), game=game, game_mode=mode, demo_index=number,
                     captain=members[0], platform=device, region="GCC" if j % 2 else "KSA",
                     language="English" if j == 1 else "Arabic", skill=["Competitive","Advanced","Intermediate","Advanced"][j],
-                    goal=["events","competitive","casual","competitive"][j], is_recruiting=True,
+                    goal=["events","competitive","casual","competitive"][j], is_recruiting=True, reserve_slots=int(j == 0 and len(roles) > 1),
                     description=f"{name} plays {game} on {day} {window.lower()}. {MOTTOS[j]}")
                 founded = self.now - timedelta(days=200 - number * 3)
                 Team.objects.filter(pk=team.pk).update(created_at=founded)

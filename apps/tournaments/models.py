@@ -166,6 +166,28 @@ class TournamentPrize(models.Model):
         constraints = [models.UniqueConstraint(fields=["tournament", "place"], name="unique_prize_place")]
 
 
+class Contest(models.Model):
+    tournament = models.ForeignKey(Tournament, related_name="contests", on_delete=models.CASCADE)
+    stage = models.PositiveSmallIntegerField()
+    slot = models.PositiveSmallIntegerField()
+    left = models.ForeignKey(TournamentRegistration, related_name="+", on_delete=models.CASCADE)
+    right = models.ForeignKey(TournamentRegistration, related_name="+", on_delete=models.CASCADE)
+    left_score = models.PositiveSmallIntegerField(null=True)
+    right_score = models.PositiveSmallIntegerField(null=True)
+    reporter = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="+", on_delete=models.PROTECT, null=True)
+    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="+", on_delete=models.PROTECT, null=True)
+    proof = models.ImageField(upload_to="results/", blank=True, validators=[check_image])
+    dispute = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["-stage", "slot"]
+        constraints = [models.UniqueConstraint(fields=["tournament", "stage", "slot"], name="unique_contest")]
+
+    @property
+    def label(self):
+        return {2: "Grand final", 3: "Bronze playoff", 4: "Semifinal"}.get(self.stage, f"Round of {self.stage}")
+
+
 class TournamentBookmark(models.Model):
     tournament = models.ForeignKey(Tournament, on_delete=models.CASCADE, related_name="bookmarks")
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_events")
