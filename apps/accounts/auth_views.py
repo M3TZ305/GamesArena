@@ -113,14 +113,14 @@ class PasswordResetView(django_auth_views.PasswordResetView):
 
     template_name = "accounts/auth/auth_action.html"
 
-    email_template_name = "accounts/emails/password_reset.txt"
+    email_template_name = "notifications/emails/password_reset.txt"
 
     html_email_template_name = (
-        "accounts/emails/password_reset.html"
+        "notifications/emails/password_reset.html"
     )
 
     subject_template_name = (
-        "accounts/emails/password_subject.txt"
+        "notifications/emails/password_subject.txt"
     )
 
     success_url = reverse_lazy(

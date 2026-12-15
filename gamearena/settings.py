@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'apps.matches.apps.MatchesConfig',
     'apps.teams.apps.TeamsConfig',
     'apps.tournaments.apps.TournamentsConfig',
+    'apps.notifications.apps.NotificationsConfig',
 ]
 
 MIDDLEWARE = [
