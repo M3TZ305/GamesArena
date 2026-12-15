@@ -1,6 +1,6 @@
 {% extends "teams/base.html" %}
 {% block hub %}
-<header class="ga-head"><h1>Teams<em>.</em></h1><div class="ga-actions"><a href="{% url 'teams:community' %}">Players &rarr;</a><a class="ga-btn" href="{% url 'teams:create' %}"><i class="bi bi-plus-lg"></i> Create team</a></div></header>
+<header class="ga-head"><h1>Teams<em>.</em></h1><div class="ga-actions"><a href="{% url 'teams:compare_teams' %}">Compare teams</a><a href="{% url 'teams:community' %}">Players &rarr;</a><a class="ga-btn" href="{% url 'teams:create' %}"><i class="bi bi-plus-lg"></i> Create team</a></div></header>
 {% if not scope and not request.GET %}
 {% if hero %}{% include "teams/hero.html" with team=hero game=hero.game directory=True %}
 {% else %}

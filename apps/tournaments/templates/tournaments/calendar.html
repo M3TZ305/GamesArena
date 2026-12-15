@@ -1,0 +1,15 @@
+{% extends "tournaments/base.html" %}
+{% block arena %}
+<div class="cups"><a href="{% if team %}{{ team.get_absolute_url }}{% elif game %}{{ game.get_absolute_url }}{% else %}{% url 'tournaments:list' %}{% endif %}">&larr; {% firstof team game "Tournaments" %}</a>
+<h1>Calendar<em>.</em></h1><div class="ga-overline">{% firstof team game "All games" %} · Riyadh time</div>
+<div class="ga-row"><h2>{% if weekly %}Week of {{ grid.0.0|date:"j M Y" }}{% else %}{{ focus|date:"F Y" }}{% endif %}</h2>
+<nav class="ga-actions"><a href="{% querystring date=previous.isoformat %}">&larr; Previous</a>
+<a href="{% querystring date=today.isoformat %}">Today</a><a href="{% querystring date=forward.isoformat %}">Next &rarr;</a>
+<a class="ga-btn ghost" href="{% querystring view='week' %}">Week</a><a class="ga-btn ghost" href="{% querystring view='month' %}">Month</a></nav></div>
+<div class="cup-grid-calendar">
+{% for day,items in grid %}
+<section {% if day == today %}aria-current="date"{% endif %} class="{% if not items %}quiet{% endif %}">
+<b>{{ day|date:"D j M" }}</b>
+{% for text,time,url in items %}<a href="{{ url }}">{% if time %}<small>{{ time|date:"H:i" }}</small>{% endif %} {{ text }}</a>{% endfor %}
+</section>{% endfor %}</div></div>
+{% endblock %}

@@ -1,3 +1,6 @@
+from django import forms
+from django.db.models import Q
+from django.utils import timezone
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
@@ -10,9 +13,10 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from apps.games.models import Game
+from apps.tournaments.results import award_totals
 from . import community, discovery, readiness, services
 from .forms import TeamForm
-from .models import Attendance, Team
+from .models import Attendance, Friendly, Team
 
 
 def catalog(request):
@@ -30,6 +34,8 @@ def detail(request, slug):
     captain = team.captain_id == user.pk
     tabs = [("overview", "Overview"), ("roster", "Roster"), ("events", "Tournaments"),
             ("trophies", "Achievements"), ("recruit", "Recruitment"), ("activity", "Activity")]
+    if team.mine:
+        tabs.append(("friendlies", "Friendlies"))
     if captain:
         tabs.append(("manage", "Management"))
     tab = request.GET.get("tab", "overview")
@@ -43,6 +49,11 @@ def detail(request, slug):
                "member": team.mine, "locked": team.frozen, "next_entry": discovery.upcoming(team).first(),
                "personal": personal,
                "waiting": pending.filter(kind="join").count() if captain else 0}
+    if tab in ("friendlies", "manage"):
+        upcoming = Friendly.objects.filter(Q(host=team) | Q(guest=team), starts__gt=timezone.now(),
+            status__in=["pending", "accepted"]).select_related("host", "guest")
+        context.update(friendlies=upcoming, invites=upcoming.filter(guest=team, status="pending").count(),
+                       rivals=opponents(team) if captain else [])
     if tab == "overview":
         context["chemistry"] = community.chemistry(team)
     entries = team.registrations.exclude(tournament__status="draft").select_related(
@@ -50,6 +61,8 @@ def detail(request, slug):
     accepted = entries.filter(status="accepted")
     context["played"] = accepted.filter(tournament__status__in=["ongoing", "completed"]).count()
     if tab == "trophies":
+        context["results"] = list(accepted.filter(tournament__status="completed", placement__isnull=False))
+        context["record"] = award_totals(context["results"])
         context["titles"] = team.titles.filter(status="completed")
         context["badges"] = [
             ("trophy", "First championship", team.wins >= 1, "Win a tournament"),
@@ -76,7 +89,9 @@ def detail(request, slug):
                                ).order_by("tournament__start_date")[:3]
         context["entries"] = list(rows)
         if team.mine:
+            passes = set(user.appearances.filter(entry__in=context["entries"]).values_list("entry_id", flat=True))
             for entry in context["entries"]:
+                entry.has_pass = entry.pk in passes and entry.status == "accepted"
                 readiness.attendance(entry, user)
         if captain:
             context["page"] = discovery.page(request, readiness.opportunities(team), 4 if tab == "events" else 1)
@@ -142,3 +157,55 @@ def delete(request, slug):
         messages.success(request, "Team deleted.")
         return redirect("teams:list")
     return render(request, "arena/delete.html", {"object": team})
+
+
+def opponents(team):
+    return [r for r in Team.objects.filter(game=team.game, game__is_active=True).exclude(
+        captain_id=team.captain_id).select_related("game", "game_mode") if r.capacity == team.capacity]
+
+
+@login_required
+@require_POST
+@transaction.atomic
+def friendly(request, slug):
+    team = get_object_or_404(Team.objects.select_for_update(), slug=slug, captain=request.user)
+    action = request.POST.get("action")
+    target = team.get_absolute_url() + "?tab=friendlies"
+    if action == "send":
+        guest = next((r for r in opponents(team) if r.slug == request.POST.get("guest")), None)
+        try:
+            starts = forms.DateTimeField().clean(request.POST.get("starts"))
+        except ValidationError:
+            starts = None
+        if not guest or not starts or starts <= timezone.now():
+            messages.error(request, "Choose a compatible rival and a future time.")
+            return redirect(target)
+        if Friendly.objects.filter(host__in=[team, guest], guest__in=[team, guest],
+                starts=starts, status__in=["accepted", "pending"]).exists():
+            messages.error(request, "This challenge already exists.")
+            return redirect(target)
+        Friendly.objects.create(host=team, guest=guest, starts=starts)
+        messages.success(request, "Challenge sent.")
+    else:
+        pk = request.POST.get("id", "")
+        if not pk.isascii() or not pk.isdigit() or len(pk) > 18:
+            return redirect(target)
+        row = get_object_or_404(Friendly.objects.select_for_update().filter(Q(host=team) | Q(guest=team)),
+                                pk=pk, starts__gt=timezone.now(), status__in=["pending", "accepted"])
+        if action == "cancel" and (row.host_id == team.pk or row.status == "accepted"):
+            row.status = "cancelled"
+        elif row.guest_id == team.pk and row.status == "pending" and action in ("accept", "decline"):
+            if action == "accept":
+                sides = [row.host_id, row.guest_id]
+                busy = Friendly.objects.filter(Q(host_id__in=sides) | Q(guest_id__in=sides),
+                                               starts=row.starts, status="accepted")
+                if busy.exists() or row.host not in opponents(team):
+                    messages.error(request, "Teams are no longer compatible or have another friendly at that time.")
+                    return redirect(target)
+            row.status = "accepted" if action == "accept" else "declined"
+        else:
+            messages.error(request, "This response is unavailable.")
+            return redirect(target)
+        row.save(update_fields=["status"])
+        messages.success(request, row.get_status_display())
+    return redirect(target)

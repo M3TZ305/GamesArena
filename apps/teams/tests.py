@@ -179,7 +179,8 @@ class TeamHubTests(TestCase):
         self.assertContains(self.client.get("/teams/?scope=fit"), "100%")
         profile.availability = "Sunday mornings"
         profile.save()
-        self.assertContains(self.client.get("/teams/?scope=fit"), "90%")
+        # No shared goal: role, mode and skill match (70 out of 90 comparable points).
+        self.assertContains(self.client.get("/teams/?scope=fit"), "78%")
         self.act("save")
         self.assertContains(self.client.get("/teams/?scope=saved"), "Orbit")
         self.client.force_login(self.outsider)

@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from apps.tournaments.results import player_record
 from apps.games.hub import compatibility
 from apps.games.models import Game, PlayerGameProfile
 from .discovery import page, teams
@@ -31,6 +32,8 @@ def directory(request):
     listing = cards().filter(public=True)
     query = request.GET.get("q", "").strip()[:70]
     slug = request.GET.get("game", "")
+    if request.GET.get("watching") and request.user.is_authenticated:
+        listing = listing.filter(watchers=request.user)
     if query:
         listing = listing.filter(Q(user__username__icontains=query) | Q(user__profile__gaming_name__icontains=query))
     if slug:
@@ -62,23 +65,36 @@ def decorate(card, viewer):
 
 
 def player(request, username):
+    if username.startswith("arena_") and not PlayerCard.objects.filter(user__username=username).exists():
+        former = PlayerCard.objects.select_related("user").filter(
+            previous_handle=username, public=True, user__is_active=True).first()
+        if former:
+            return redirect(former)
     card = decorate(get_object_or_404(cards(), public=True, user__username=username), request.user)
     person = card.user
     appearances = person.appearances.filter(entry__status="accepted",
         entry__tournament__status__in=["completed", "ongoing"]).select_related(
             "entry__tournament", "entry__team").order_by("-entry__tournament__start_date")
+    appearances = list(appearances.annotate(lineup_size=Count("entry__lineup")))
+    record = player_record(appearances)
     tabs = [("overview", "Overview"), ("games", "Games"), ("teams", "Teams"), ("events", "Tournaments"),
             ("badges", "Achievements"), ("activity", "Career")]
     tab = request.GET.get("tab", "overview")
     if tab not in dict(tabs):
         tab = "overview"
     badges = [
+        ("award-fill", "Podium regular", record["podiums"] >= 5),
+        ("award", "Finalist", record["silver"] > 0),
+        ("trophy-fill", "Dynasty", card.wins >= 5),
+        ("stars", "Tournament veteran", card.games_played >= 10),
+        ("flag-fill", "Competition captain", any(a.captain for a in appearances)),
+        ("joystick", "Multi-sport", len({a.entry.tournament.game_id for a in appearances}) >= 3),
         ("trophy", "Champion", card.wins > 0),
         ("star", "Team captain", card.leader or person.career.filter(action="captain").exists()),
         ("controller", "Multi-game player", len(card.games) >= 3),
         ("flag", "First competition", card.games_played > 0),
         ("shield", "Loyal member", any(m.joined_at <= timezone.now()-timedelta(days=90) for m in card.roster)),
-        ("gem", "Veteran", appearances.filter(entry__tournament__status="completed").count() >= 5),
+        ("gem", "Veteran", record["finished"] >= 5),
         ("award", "Triple champion", card.wins >= 3),
         ("people", "Team builder", person.led_teams.filter(activity__message="Full squad reached.").exists()),
     ]
@@ -93,7 +109,8 @@ def player(request, username):
             timeline.append((event.start_date, "Won" if event.winner_id == seat.entry.team_id else "Played", event.title))
     return render(request, "teams/player.html", {
         "title": card.identity or username, "card": card, "person": person, "tabs": tabs, "tab": tab,
-        "badges": badges, "timeline": sorted(timeline, reverse=True), "entries": appearances,
+        "watching": request.user.is_authenticated and card.watchers.filter(pk=request.user.pk).exists(),
+        "record": record, "badges": badges, "timeline": sorted(timeline, reverse=True), "entries": appearances,
         "favorites": person.saved_games.filter(is_active=True) if person == request.user or card.demo_index else [],
         "cover": card.games[0].game if card.games else None,
     })
@@ -139,3 +156,34 @@ def chemistry(team):
             counts = Counter(getattr(p, key).strip().casefold() for p in profiles)
             checks.append((label, round(100 * max(counts.values()) / len(profiles))))
     return checks
+
+
+@login_required
+@require_POST
+def watch(request, username):
+    card = get_object_or_404(PlayerCard, public=True, user__username=username, user__is_active=True)
+    if card.user_id != request.user.pk:
+        if request.POST.get("watch") == "yes":
+            card.watchers.add(request.user)
+        else:
+            card.watchers.remove(request.user)
+    return redirect(card)
+
+
+def comparison_details(ids):
+    details = teams().filter(pk__in=ids).annotate(played=Count(
+        "registrations", distinct=True, filter=Q(
+            registrations__status="accepted", registrations__tournament__status="completed")))
+    for team in details:
+        team.metrics = [("Titles", team.wins), ("Completed events", team.played),
+                        ("Roster size", team.size), ("Vacancies", max(team.vacancies, 0)),
+                        ("Weekly sessions", len(team.schedule.all()))]
+    return {team.pk: team for team in details}
+
+
+def compare_teams(request):
+    from apps.games.hub import comparison
+    from .models import Team
+
+    options = list(Team.objects.filter(game__is_active=True).only("name", "slug").order_by("game__name", "name"))
+    return render(request, "arena/comparison.html", comparison(request, options, "Teams", comparison_details))

@@ -67,7 +67,7 @@ class PlayerForm(forms.ModelForm):
     class Meta:
         model = PlayerGameProfile
         fields = ["alias", "preferred_mode", "platform", "skill", "roles", "region",
-                  "availability", "language", "looking"]
+                  "availability", "goal", "language", "looking"]
         widgets = {"roles": forms.CheckboxSelectMultiple}
         labels = {"alias": "Gaming name", "looking": "List me in Find players"}
         help_texts = {

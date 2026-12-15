@@ -156,3 +156,25 @@
     font-size:.82rem;
 }
 .ga-review {margin-top:12px}
+
+
+.ga .duel-bars { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.ga .duel-bars progress { width:100%; min-width:0; height:7px; accent-color:var(--tone) }
+.ga .duel-bars progress:first-child { transform:scaleX(-1) }
+.ga .duel-bars progress:last-child { accent-color:#9274eb }
+.ga .ga-actions label { max-width:100%; min-width:0 }
+.ga .ga-actions select { max-width:100% }
+@media (prefers-reduced-motion:no-preference) {
+    .ga .ga-box { animation:arena-enter .2s ease-out }
+    @keyframes arena-enter { from { opacity:.65; transform:translateY(3px) } }
+}
+
+
+.ga .ga-loading-art {
+    background:linear-gradient(105deg,var(--surface) 32%,var(--arena-border) 50%,var(--surface) 68%);
+    background-size:240% 100%;
+}
+@media (prefers-reduced-motion:no-preference) {
+    .ga .ga-loading-art { animation:arena-loading 1.5s linear infinite }
+    @keyframes arena-loading { to { background-position: -240% 0 } }
+}

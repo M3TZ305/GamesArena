@@ -4,6 +4,7 @@ from . import views
 
 app_name = "games"
 urlpatterns = [
+    path("compare/side-by-side/", views.compare, name="compare"),
     path("", views.catalog, name="list"),
     path("create/", views.edit, name="create"),
     path("<slug:slug>/profile/", views.profile, name="profile"),

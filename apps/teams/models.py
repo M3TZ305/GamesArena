@@ -139,6 +139,8 @@ class Attendance(models.Model):
 
 
 class PlayerCard(models.Model):
+    previous_handle = models.CharField(max_length=150, null=True, editable=False, unique=True)
+    watchers = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="watched_players", blank=True)
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="player_card")
     public = models.BooleanField(default=False)
     demo_index = models.PositiveSmallIntegerField(null=True, editable=False, unique=True)
@@ -172,3 +174,19 @@ class TournamentRoster(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["entry", "player"], name="one_player_per_lineup")]
+
+
+class Friendly(models.Model):
+    host = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="outgoing_friendlies")
+    guest = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="incoming_friendlies")
+    starts = models.DateTimeField()
+    status = models.CharField(max_length=10, default="pending", choices=[
+        ("pending", "Pending"), ("accepted", "Accepted"), ("declined", "Declined"), ("cancelled", "Cancelled")])
+
+    class Meta:
+        ordering = ["starts"]
+        constraints = [
+            models.CheckConstraint(condition=~models.Q(host=models.F("guest")), name="friendly_opponents"),
+            models.UniqueConstraint(fields=["host", "guest", "starts"],
+                                    condition=models.Q(status__in=["pending", "accepted"]), name="unique_friendly"),
+        ]

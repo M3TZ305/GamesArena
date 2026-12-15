@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from apps.accounts.models import Profile
 from apps.games.models import Game, PlayerGameProfile
+from apps.teams.demo_names import CLUBS, identity
 from apps.teams.models import PlayerCard, Team, TeamMembership
 from apps.tournaments.models import Tournament
 
@@ -23,8 +24,6 @@ LEAGUES = [
     ("ea-sports-fc", "MAJD:MJD ZENITH:ZNT RIMAL:RML QIMMA:QMA", "Attack Defense"),
     ("tekken-8", "RONIN:RNN FURY:FRY KAIRO:KRO BLAZE:BLZ", "Solo"),
 ]
-HANDLES = "Rakan Nox Lynx Nova Echo Viper Omar Zayd Badr Saad Yara Faisal Rayan Layan Majed Sami Talal".split()
-SUFFIXES = "X Rush Wave Zen Flux Ace Ray Fox".split()
 COUNTRIES = ["Saudi Arabia", "Kuwait", "Bahrain", "Saudi Arabia", "Qatar", "United Arab Emirates", "Oman"]
 MOTTOS = ["We review every round and adapt together.", "Quick calls and patient setups win our games.",
           "Our Friday sessions focus on coordination.", "We practice under pressure and learn from every loss."]
@@ -51,15 +50,16 @@ class Command(BaseCommand):
             mode = game.modes.get(team_size=len(roles), is_active=True)
             squads = []
             for j, label in enumerate(labels.split()):
-                name, tag = label.split(":")
-                if Team.objects.filter(Q(name__iexact=name) | Q(tag__iexact=tag)).exists():
-                    raise CommandError(f"Team name or tag in use: {label}. No data changed.")
+                legacy, tag = label.split(":")
+                name = CLUBS[index * 4 + j]
+                if Team.objects.filter(Q(name__iexact=name) | Q(tag__iexact=tag) | Q(slug=legacy.lower())).exists():
+                    raise CommandError(f"Team name, slug or tag in use: {name} ({label}). No data changed.")
                 number = index * 4 + j + 1
                 day = ["Friday", "Saturday", "Friday", "Thursday"][j]
                 window = ["Evenings", "Afternoons", "Nights", "Evenings"][j]
                 device = game.devices[j % len(game.devices)]
                 members = [self.player(game, mode, role, device, day, window) for role in roles]
-                team = Team.objects.create(name=name, tag=tag, game=game, game_mode=mode, demo_index=number,
+                team = Team.objects.create(name=name, tag=tag, slug=legacy.lower(), game=game, game_mode=mode, demo_index=number,
                     captain=members[0], platform=device, region="GCC" if j % 2 else "KSA",
                     language="English" if j == 1 else "Arabic", skill=["Competitive","Advanced","Intermediate","Advanced"][j],
                     goal=["events","competitive","casual","competitive"][j], is_recruiting=True,
@@ -92,9 +92,8 @@ class Command(BaseCommand):
     def player(self, game, mode, role, device, day, window, looking=False):
         i = self.number
         self.number += 1
-        first = HANDLES[i % len(HANDLES)]
-        alias = first + SUFFIXES[i // len(HANDLES)]
-        username = "arena_" + alias.lower()
+        first, alias = identity(i)
+        username = alias.lower()
         email = username + "@example.invalid"
         users = get_user_model().objects
         if users.filter(Q(username__iexact=username) | Q(email__iexact=email)).exists():

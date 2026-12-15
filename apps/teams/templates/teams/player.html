@@ -3,11 +3,14 @@
 <a class="th-back" href="{% url 'teams:community' %}">&larr; Players</a>
 <section class="th-hero th-{{ cover.slug }} pc-hero">
 {% if person.profile.cover_image %}<img src="{{ person.profile.cover_image.url }}" alt="">{% elif cover %}{% include "arena/art.html" with game=cover %}{% endif %}
-<div class="ga-overline"><span></span>{% if card.demo_index %}Demo player{% else %}Player profile{% endif %} / {{ person.profile.country|default:"Global" }}</div>
+<div class="ga-overline"><span></span>{% if card.demo_index %}Season player{% else %}Player profile{% endif %} / {{ person.profile.country|default:"Global" }}</div>
 <div class="th-brand">{% include "teams/avatar.html" with player=person %}<div><small>@{{ person.username }}{% if card.leader %} &middot; Captain{% endif %}</small>
 <h1>{{ title }}</h1></div></div>
 <p>{{ person.profile.bio }}</p>
 <div class="ga-actions">
+{% if user.is_authenticated and user != person %}
+<form method="post" action="{% url 'teams:watch' person.username %}">{% csrf_token %}
+<button name="watch" value="{{ watching|yesno:'no,yes' }}"><i class="bi bi-bookmark"></i> {{ watching|yesno:"Remove from watchlist,Watch player" }}</button></form>{% endif %}
 <button type="button" class="ga-btn" data-share>Share profile</button>
 {% if user.is_authenticated %}<a href="{% url 'teams:compare' %}?player={{ person.username|urlencode }}">Compare</a>
 {% if card.open_profiles and user != person %}<a href="?tab=games">Invite player &rarr;</a>{% endif %}{% endif %}
@@ -15,6 +18,12 @@
 </div></section>
 <div class="th-stats"><div><b>{{ card.games_played }}</b>Tournaments</div><div><b>{{ card.wins }}</b>Titles</div><div><b>{{ card.roster|length }}</b>Teams</div><div><b>{{ card.games|length }}</b>Games</div></div>
 <nav class="th-tabs" aria-label="Player sections">{% for key,label in tabs %}<a href="?tab={{ key }}" {% if tab == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+{% if tab == "overview" or tab == "events" %}
+<section class="ga-box"><div class="ga-overline">Competition record · {{ record.finished }} finished</div>
+<div class="th-stats"><div><b>{{ record.rate }}%</b>Title rate</div><div><b>{{ record.silver }}</b>Runner-up</div>
+<div><b>{{ record.bronze }}</b>Third place</div><div><b>{{ record.podiums }}</b>Podiums</div></div>
+{% if record.total %}<div class="ga-row"><b>Virtual prize share</b><em>{{ record.total|floatformat:"-2g" }} SAR</em></div>
+<small>Local season · team awards split equally across the approved lineup.</small>{% endif %}</section>{% endif %}
 {% if tab == "overview" or tab == "teams" %}
 <section class="ga-box"><h2>Current teams</h2>
 {% for seat in card.roster %}<div class="ga-row"><div class="th-row">{% include "teams/badge.html" with team=seat.team %}<a href="{{ seat.team.get_absolute_url }}">{{ seat.team }}</a></div>
@@ -32,9 +41,10 @@
 {% if user == person %}<a href="{% url 'games:profile' p.game.slug %}">Edit game identity</a>{% endif %}</section>{% empty %}<p>No game identities yet.</p>{% endfor %}
 {% endif %}
 {% if tab == "events" or tab == "overview" %}<section class="ga-box"><h2>Tournament record</h2>
-{% for seat in entries %}<div class="ga-row"><a href="{{ seat.entry.tournament.get_absolute_url }}">{{ seat.entry.tournament }}</a>
+{% for seat in entries %}{% if tab == "events" or forloop.counter <= 4 %}<div class="ga-row"><a href="{{ seat.entry.tournament.get_absolute_url }}">{{ seat.entry.tournament }}</a>
 {{ seat.entry.team }} &middot; {{ seat.role|default:"Flex" }}{% if seat.captain %} &middot; Captain{% endif %}
-{% if seat.entry.tournament.winner_id == seat.entry.team_id %}<em><i class="bi bi-trophy-fill"></i> Champion</em>{% endif %}</div>{% empty %}<p>No competitions played yet.</p>{% endfor %}</section>{% endif %}
+{% if seat.entry.tournament.winner_id == seat.entry.team_id %}<em><i class="bi bi-trophy-fill"></i> Champion</em>{% elif seat.entry.placement %}<b>#{{ seat.entry.placement }}</b>{% else %}{{ seat.entry.tournament.phase }}{% endif %}
+<small>{{ seat.entry.tournament.start_date|date:"j M Y" }}{% if seat.share %} · {{ seat.share|floatformat:"-2g" }} SAR share{% endif %}</small></div>{% endif %}{% empty %}<p>No competitions played yet.</p>{% endfor %}{% if tab == "overview" and entries|length > 4 %}<a href="?tab=events">All tournaments &rarr;</a>{% endif %}</section>{% endif %}
 {% if tab == "badges" or tab == "overview" %}<div class="th-roster">{% for icon,label,earned in badges %}{% if earned or tab == "badges" %}<div class="th-seat {% if earned %}th-earned{% endif %}"><i class="bi bi-{{ icon }}"></i><h3>{{ label }}</h3><small>{{ earned|yesno:"Earned,Locked" }}</small></div>{% endif %}{% endfor %}</div>{% endif %}
 {% if tab == "activity" %}<section class="ga-box"><h2>Competitive career</h2>{% for date,action,name in timeline %}<div class="ga-row"><b>{{ action }} {{ name }}</b><small>{{ date|date:"j M Y" }}</small></div>{% empty %}<p>No milestones yet.</p>{% endfor %}</section>{% endif %}
 {% endblock %}

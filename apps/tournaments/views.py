@@ -2,7 +2,9 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import Count, F, Q
+from django.db.models import Avg, Count, F, Prefetch, Q
+from django.db.models.functions import Coalesce
+from apps.teams.models import Attendance
 from django.http import HttpResponse
 import csv
 from django.shortcuts import get_object_or_404, redirect, render
@@ -14,7 +16,7 @@ from .discovery import discover
 from apps.games.models import Game
 from . import services
 from .forms import TournamentForm
-from .models import Tournament, TournamentRegistration
+from .models import Tournament, TournamentRegistration, TournamentRating
 
 
 def visible(user):
@@ -51,6 +53,10 @@ def export(request, slug):
 
 
 def detail(request, slug):
+    if slug.startswith("demo-series-"):
+        original = visible(request.user).filter(season_key="legacy:"+slug).first()
+        if original:
+            return redirect(original)
     event = get_object_or_404(visible(request.user), slug=slug)
     owner = event.organizer_id == request.user.pk and request.user.has_perm("tournaments.add_tournament")
     entries = event.registrations.select_related("team")
@@ -60,7 +66,7 @@ def detail(request, slug):
     queue = [r.team_id for r in entries.filter(status="waitlist").order_by("registered_at", "pk")
              if r.team_id not in offers or offers[r.team_id]]
     roster = event.recruiting.annotate(size=Count("members")).filter(
-        size__lt=F("game__team_size"), is_recruiting=True)
+        size__lt=Coalesce("game_mode__team_size", "game__team_size"), is_recruiting=True)
     personal = entries.filter(team__members__pk=request.user.pk).exclude(status="withdrawn") if request.user.is_authenticated else []
     if request.user.is_authenticated and event.status in {"open", "closed"}:
         for team in request.user.led_teams.filter(game=event.game).select_related('game_mode', 'game'):
@@ -79,6 +85,31 @@ def detail(request, slug):
                 "offer": offers.get(team.pk), "listed": team in roster,
                 "short": team.members.count() < event.capacity,
             })
+    room = []
+    analytics = []
+    if owner:
+        counts = dict(entries.order_by().values("status").annotate(n=Count("pk")).values_list("status", "n"))
+        analytics = [(label, counts.get(key, 0)) for key, label in TournamentRegistration.Status.choices]
+        analytics.append(("Checked in", entries.filter(status="accepted", checked_in_at__isnull=False).count()))
+    if request.user.is_authenticated:
+        room = entries.filter(status="accepted", lineup__player=request.user,
+            team__members=request.user).prefetch_related(
+                "lineup__player", Prefetch("ready_checks__answers", queryset=Attendance.objects.select_related("player")))
+        from apps.teams.readiness import attendance
+        for row in room:
+            row.tournament = event
+            attendance(row, request.user)
+    can_rate = event.status == "completed" and request.user.is_authenticated and entries.filter(
+        lineup__player=request.user, status="accepted").exists()
+    standings = []
+    draw = []
+    if event.season_key and event.status in ("completed", "ongoing", "closed"):
+        from .results import award_totals, rounds
+        rows = list(entries.filter(status="accepted").order_by("placement", "pk"))
+        if event.status == "completed":
+            standings = rows
+            award_totals(standings)
+        draw = rounds(event, rows, now)
     event.saved = request.user.is_authenticated and event.bookmarks.filter(user=request.user).exists()
     return render(request, "tournaments/detail.html", {
         "event": event, "game": event.game, "owner": owner, "options": options, "personal": personal,
@@ -86,6 +117,9 @@ def detail(request, slug):
         "pending": entries.filter(status="pending") if owner and event.status in ("open", "closed") else [],
         "checklist": services.checklist(event) if owner else [],
         "can_release": event.check_in_end and event.check_in_end <= now < event.start_date,
+        "standings": standings, "draw": draw, "room": room, "analytics": analytics, "can_rate": can_rate,
+        "my_rating": event.ratings.filter(player=request.user).first() if can_rate else None,
+        "rating": event.ratings.aggregate(avg=Avg("score"), total=Count("pk")) if event.status == "completed" else None,
         "queue_size": len(queue), "now": now,
     })
 
@@ -112,7 +146,7 @@ def edit(request, slug=None):
         ("Basics", ["title", "game", "game_mode", "banner", "description", "region", "platform"]),
         ("Competition", ["max_teams", "mode", "venue", "rules"]),
         ("Schedule & prizes", ["registration_start", "registration_end", "start_date", "end_date",
-                               "check_in_start", "check_in_end", "prize_pool", "first", "second", "third"]),
+                               "check_in_start", "check_in_end", "entry_fee", "prize_pool", "first", "second", "third"]),
     ]
     return render(request, "tournaments/editor.html", {
         "steps": [(label, [form[key] for key in keys]) for label, keys in steps],
@@ -148,3 +182,18 @@ def delete(request, slug):
         messages.success(request, "Draft deleted.")
         return redirect("tournaments:list")
     return render(request, "arena/delete.html", {"object": event})
+
+
+@login_required
+@require_POST
+def rate(request, slug):
+    event = get_object_or_404(Tournament.objects.distinct(), slug=slug, status="completed",
+                              registrations__status="accepted", registrations__lineup__player=request.user)
+    score = request.POST.get("score")
+    if score in {"1", "2", "3", "4", "5"}:
+        TournamentRating.objects.update_or_create(tournament=event, player=request.user,
+                                                 defaults={"score": int(score)})
+        messages.success(request, "Rating saved.")
+    else:
+        messages.error(request, "Choose a score from 1 to 5.")
+    return redirect(event)

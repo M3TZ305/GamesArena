@@ -13,6 +13,7 @@
 {% if forloop.last %}<p>Riyadh time (UTC+3). End time defaults to a two-hour window for conflict checks. Leave both check-in times empty to skip attendance. Allow time before kickoff for replacements.</p>{% endif %}
 {% for field in fields %}
 <div class="ga-field">{{ field.label_tag }}{{ field }}{{ field.errors }}
+{% if field.name == "entry_fee" %}<small>{{ field.help_text }}</small>{% endif %}
 {% if field.name == "prize_pool" %}<small>Leave all places blank for winner takes all. Third place requires a playoff.</small>{% endif %}
 {% if field.name == "platform" %}<small>Defaults to the game platform.</small>{% endif %}
 </div>{% endfor %}

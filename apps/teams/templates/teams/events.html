@@ -2,7 +2,8 @@
 {% for entry in entries %}<section class="ga-box">
 <div class="th-row"><a href="{{ entry.tournament.get_absolute_url }}">{{ entry.tournament }}</a><b>{{ entry.get_status_display }}</b></div>
 <p>{{ entry.tournament.start_date|date:"j M Y, H:i" }} &middot; {{ entry.tournament.phase }}</p>
-{% if member %}{% include "teams/check.html" %}{% endif %}
+{% if member %}{% if entry.has_pass %}<a href="{{ entry.tournament.get_absolute_url }}#room">War room &rarr;</a>{% endif %}
+{% include "teams/check.html" %}{% endif %}
 {% if captain %}<a href="{{ entry.tournament.get_absolute_url }}#entry">Manage entry &rarr;</a>{% endif %}</section>
 {% empty %}<p>No {% if tab != "events" %}upcoming {% endif %}entries yet.</p>{% endfor %}
 {% if captain %}{% for event in page %}

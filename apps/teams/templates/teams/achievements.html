@@ -3,3 +3,9 @@
 <div class="th-roster">{% for icon,name,earned,rule in badges %}
 <div class="th-seat {% if earned %}th-earned{% endif %}"><i class="bi bi-{{ icon }}"></i><h3>{{ name }}</h3><p>{{ rule }}</p><b>{% if earned %}Earned{% else %}Locked{% endif %}</b></div>
 {% endfor %}</div>
+
+{% if results %}<section class="ga-box">
+<div class="ga-overline">Local season · {{ record.podiums }} podiums</div>
+<h2>{{ record.total|floatformat:"-2g" }} SAR in virtual prizes</h2>
+{% for row in results %}<div class="ga-row"><b>#{{ row.placement }}</b><a href="{{ row.tournament.get_absolute_url }}#bracket">{{ row.tournament }}</a>
+<small>{{ row.award|floatformat:"-2g" }} SAR</small></div>{% endfor %}</section>{% endif %}

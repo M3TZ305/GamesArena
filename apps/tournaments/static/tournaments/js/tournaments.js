@@ -76,7 +76,7 @@
         const box = one(".cup-banner");
         box.querySelector("h2").textContent = data.title.value;
         one("[data-summary]").textContent = data.game.selectedOptions[0].text + " / " + data.max_teams.selectedOptions[0].text;
-        box.querySelector("p").textContent = data.prize_pool.value + " SAR · " + data.start_date.value.replace("T", " ");
+        box.querySelector("p").textContent = data.prize_pool.value + " SAR pool · " + (data.entry_fee.value || "0") + " SAR entry · " + data.start_date.value.replace("T", " ");
         if (preview) URL.revokeObjectURL(preview);
         const file = data.banner.files[0];
         const img = box.querySelector("img");

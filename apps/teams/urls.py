@@ -4,6 +4,9 @@ from . import community, views
 
 app_name = "teams"
 urlpatterns = [
+    path("<slug:slug>/friendly/", views.friendly, name="friendly"),
+    path("community/players/<str:username>/watch/", community.watch, name="watch"),
+    path("community/compare/teams/", community.compare_teams, name="compare_teams"),
     path("", views.catalog, name="list"),
     path("community/players/", community.directory, name="community"),
     path("community/visibility/", community.visibility, name="visibility"),
