@@ -6,13 +6,15 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
-from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from apps.games.models import Game
+from apps.moderation.models import TeamBan
+from apps.moderation.services import active_team_ban
+from apps.dashboard.services.platform import get_support_email
 from apps.tournaments.results import award_totals
 from . import community, discovery, readiness, services
 from .forms import TeamForm
@@ -44,8 +46,9 @@ def detail(request, slug):
     pending = team.requests.filter(status="pending").select_related("user__profile", "user__player_card", "team__game")
     team.saved = user.is_authenticated and team.saved_by.filter(pk=user.pk).exists()
     personal = pending.filter(user_id=user.pk).first()
-    context = {"team": team, "roles": list(team.game.roles.all()), "personal_list": [personal],
+    context = {"team": team, "roles": list(team.game.roles.filter(is_active=True)), "personal_list": [personal],
                "game": team.game, "tab": tab, "tabs": tabs, "captain": captain,
+               "support_email": get_support_email(),
                "member": team.mine, "protected": set(services.active_entries(team).values_list("lineup__player_id", flat=True)), "locked": team.frozen, "next_entry": discovery.upcoming(team).first(),
                "personal": personal,
                "waiting": pending.filter(kind="join").count() if captain else 0}
@@ -118,6 +121,10 @@ def detail(request, slug):
 @transaction.atomic
 def edit(request, slug=None):
     team = get_object_or_404(Team.objects.select_for_update(), slug=slug, captain=request.user) if slug else None
+    if team and active_team_ban(team):
+        messages.error(request, "This team is suspended.")
+        return redirect(team)
+
     game = Game.objects.filter(slug=request.GET.get("game"), is_active=True).first()
     form = TeamForm(request.POST if request.method == "POST" else None, request.FILES or None,
                     instance=team, initial={} if team else {"game": game})
@@ -159,23 +166,38 @@ def action(request, slug):
 
 
 @login_required
-@transaction.atomic
 def delete(request, slug):
-    team = get_object_or_404(Team.objects.select_for_update(), slug=slug, captain=request.user)
-    if request.method == "POST":
-        try:
-            team.delete()
-        except ProtectedError:
-            messages.error(request, "Teams with competition history cannot be deleted.")
-            return redirect(team)
-        messages.success(request, "Team deleted.")
-        return redirect("teams:list")
-    return render(request, "arena/delete.html", {"object": team})
+    team = get_object_or_404(
+        Team,
+        slug=slug,
+        captain=request.user,
+    )
+    messages.info(
+        request,
+        "Teams are preserved for historical purposes. "
+        "Contact GameArena support to disband this team.",
+    )
+    return redirect(team)
 
 
 def opponents(team):
-    return [r for r in Team.objects.filter(game=team.game, game__is_active=True).exclude(
-        captain_id=team.captain_id).select_related("game", "game_mode") if r.capacity == team.capacity]
+    banned_teams = TeamBan.objects.active().values("team_id")
+    teams = Team.objects.filter(
+        game=team.game,
+        game__is_active=True,
+    ).exclude(
+        captain_id=team.captain_id,
+    ).exclude(
+        pk__in=banned_teams,
+    ).select_related(
+        "game",
+        "game_mode",
+    )
+
+    return [
+        rival for rival in teams
+        if rival.capacity == team.capacity
+    ]
 
 
 @login_required
@@ -183,6 +205,10 @@ def opponents(team):
 @transaction.atomic
 def friendly(request, slug):
     team = get_object_or_404(Team.objects.select_for_update(), slug=slug, captain=request.user)
+    if active_team_ban(team):
+        messages.error(request, "This team is suspended.")
+        return redirect(team)
+
     action = request.POST.get("action")
     target = team.get_absolute_url() + "?tab=friendlies"
     if action == "send":

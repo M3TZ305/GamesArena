@@ -1,0 +1,228 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Administration | GameArena{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-page-heading">
+
+    <div>
+        <span class="dashboard-eyebrow">ADMINISTRATION</span>
+
+        <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
+
+        <p>Monitor and manage the GameArena platform.</p>
+    </div>
+
+    <a href="{% url 'main:home' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-box-arrow-up-right me-1"></i>
+        View Website
+    </a>
+
+</section>
+
+<div class="dashboard-stat-grid">
+
+    <article class="dashboard-stat-card">
+        <div class="dashboard-stat-icon">
+            <i class="bi bi-people"></i>
+        </div>
+        <span>Total Users</span>
+        <strong>{{ stats.total_users }}</strong>
+        <small>{{ stats.active_users }} active accounts</small>
+    </article>
+
+    <article class="dashboard-stat-card">
+        <div class="dashboard-stat-icon">
+            <i class="bi bi-shield-check"></i>
+        </div>
+        <span>Organizers</span>
+        <strong>{{ stats.organizers }}</strong>
+        <small>Active organizers</small>
+    </article>
+
+    <article class="dashboard-stat-card">
+        <div class="dashboard-stat-icon">
+            <i class="bi bi-people-fill"></i>
+        </div>
+        <span>Teams</span>
+        <strong>{{ stats.teams }}</strong>
+        <small>Registered teams</small>
+    </article>
+
+    <article class="dashboard-stat-card">
+        <div class="dashboard-stat-icon">
+            <i class="bi bi-trophy"></i>
+        </div>
+        <span>Tournaments</span>
+        <strong>{{ stats.tournaments }}</strong>
+        <small>{{ stats.ongoing_tournaments }} in progress</small>
+    </article>
+
+</div>
+
+<div class="row g-4 mt-1">
+
+    <div class="col-xl-8">
+
+        <section class="dashboard-card h-100">
+
+            <div class="dashboard-card-heading">
+                <div>
+                    <h2>User Registrations</h2>
+                    <p>New accounts during the last seven days.</p>
+                </div>
+
+                <span class="dashboard-period">Last 7 days</span>
+            </div>
+
+            <div class="dashboard-chart">
+
+                {% for day in user_growth %}
+
+                    <div class="dashboard-chart-column">
+
+                        <strong>{{ day.total }}</strong>
+
+                        <div class="dashboard-chart-track">
+
+                            <div class="dashboard-chart-bar"
+                                 style="height: {{ day.height }}%"
+                                 title="{{ day.date }}: {{ day.total }} registrations">
+                            </div>
+
+                        </div>
+
+                        <span>{{ day.label }}</span>
+                        <small>{{ day.date|date:"d M" }}</small>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <div class="col-xl-4">
+
+        <section class="dashboard-card h-100">
+
+            <div class="dashboard-card-heading">
+                <div>
+                    <h2>Platform Summary</h2>
+                    <p>Current database statistics.</p>
+                </div>
+            </div>
+
+            <div class="dashboard-detail">
+                <span>Active accounts</span>
+                <strong>{{ stats.active_users }}</strong>
+            </div>
+
+            <div class="dashboard-detail">
+                <span>Inactive accounts</span>
+                <strong>{{ stats.inactive_users }}</strong>
+            </div>
+
+            <div class="dashboard-detail">
+                <span>Players</span>
+                <strong>{{ stats.players }}</strong>
+            </div>
+
+            <div class="dashboard-detail">
+                <span>Administrators</span>
+                <strong>{{ stats.administrators }}</strong>
+            </div>
+
+            <div class="dashboard-detail">
+                <span>Active games</span>
+                <strong>{{ stats.games }}</strong>
+            </div>
+
+            <div class="dashboard-detail">
+                <span>Pending applications</span>
+                <strong class="dashboard-warning">
+                    {{ stats.pending_applications }}
+                </strong>
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% if can_review %}
+
+    <section class="dashboard-card mt-4">
+
+        <div class="dashboard-card-heading">
+
+            <div>
+                <h2>Pending Organizer Applications</h2>
+                <p>Applications awaiting administrator review.</p>
+            </div>
+
+            {% if perms.accounts.view_organizerapplication %}
+                <a href="{% url 'dashboard:management_list' 'applications' %}"
+                   class="btn btn-primary btn-sm">
+
+                    Review Applications
+
+                </a>
+            {% endif %}
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table dashboard-table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Applicant</th>
+                        <th>Submitted</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for application in applications %}
+
+                        <tr>
+                            <td>#{{ application.pk }}</td>
+                            <td>{{ application.user.username }}</td>
+                            <td>{{ application.created_at|date:"d M Y" }}</td>
+                            <td>
+                                <span class="dashboard-status pending">
+                                    Pending
+                                </span>
+                            </td>
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="4" class="dashboard-empty">
+                                No pending applications.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+{% endif %}
+
+{% endblock %}

@@ -17,18 +17,57 @@ class CatalogTests(TestCase):
         self.assertNotContains(response, "valorant.jpeg")
         self.assertEqual(self.client.get("/games/unknown/").status_code, 404)
 
-    def test_game_permissions_and_delete(self):
+    def test_game_permissions_and_archive(self):
         player = get_user_model().objects.create_user("player", email="player@example.org")
         self.client.force_login(player)
         self.assertEqual(self.client.get("/games/create/").status_code, 403)
-        player.user_permissions.add(*Permission.objects.filter(content_type__app_label="games"))
-        self.client.post("/games/create/", {"name": "Arena", "category": "sports", "description": "Test",
-                                           "platform": "pc", "team_size": 3, "is_active": "on"})
-        self.assertEqual(self.client.get("/games/arena/").status_code, 200)
-        self.client.get("/games/arena/delete/")
-        self.assertTrue(Game.objects.exists())
-        self.client.post("/games/arena/delete/")
-        self.assertFalse(Game.objects.exists())
+
+        player.user_permissions.add(
+            *Permission.objects.filter(
+                content_type__app_label="games"
+            )
+        )
+
+        self.assertEqual(
+            self.client.get(
+                reverse("dashboard:game_add")
+            ).status_code,
+            403,
+        )
+
+        admin = get_user_model().objects.create_superuser(
+            "admin",
+            email="admin@example.org",
+            password="test-password",
+        )
+        self.client.force_login(admin)
+
+        response = self.client.post(
+            reverse("dashboard:game_add"),
+            {
+                "name": "Arena",
+                "category": "sports",
+                "description": "Test",
+                "platform": "pc",
+                "team_size": 3,
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        game = Game.objects.get(name="Arena")
+        url = reverse(
+            "dashboard:game_status",
+            args=[game.pk],
+        )
+
+        self.client.post(url, {"action": "archive"})
+        game.refresh_from_db()
+        self.assertFalse(game.is_active)
+
+        self.client.post(url, {"action": "restore"})
+        game.refresh_from_db()
+        self.assertTrue(game.is_active)
 
     def test_anonymous_access(self):
         for path in ["/teams/create/", "/tournaments/create/"]:

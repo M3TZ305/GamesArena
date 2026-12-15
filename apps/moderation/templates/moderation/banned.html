@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Account Suspended | GameArena{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="card mx-auto shadow"
+         style="max-width: 580px;">
+
+        <div class="card-body p-4 p-md-5">
+
+            <div class="text-center mb-4">
+
+                <i class="bi bi-ban text-danger display-3"></i>
+
+                <h2 class="mt-3">Account Suspended</h2>
+
+                <p class="text-body-secondary">
+                    Your account has been banned.
+                </p>
+
+            </div>
+
+            <dl class="row">
+
+                <dt class="col-sm-4">Reference</dt>
+                <dd class="col-sm-8">{{ ban.reference }}</dd>
+
+                <dt class="col-sm-4">Reason</dt>
+                <dd class="col-sm-8">{{ ban.reason }}</dd>
+
+                <dt class="col-sm-4">Issued</dt>
+                <dd class="col-sm-8">{{ ban.created_at }}</dd>
+
+                <dt class="col-sm-4">Expiration</dt>
+
+                <dd class="col-sm-8">
+                    {% if ban.expires_at %}
+                        {{ ban.expires_at }}
+                    {% else %}
+                        Permanent
+                    {% endif %}
+                </dd>
+
+            </dl>
+
+            <hr>
+
+            <h5>Appeal your ban</h5>
+
+            <p>
+                Contact our support team and include your
+                ban reference number.
+            </p>
+
+            {% if support_email %}
+
+                <a href="mailto:{{ support_email }}?subject={{ ban.reference|urlencode }}"
+                   class="btn btn-outline-primary w-100">
+
+                    <i class="bi bi-envelope me-2"></i>
+                    {{ support_email }}
+
+                </a>
+
+            {% endif %}
+
+            <a href="{% url 'main:home' %}"
+               class="btn btn-secondary w-100 mt-3">
+
+                Back to Website
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

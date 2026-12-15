@@ -18,6 +18,9 @@
 {% if viewer.is_authenticated %}<a href="{% url 'teams:compare' %}?player={{ person.username|urlencode }}">Compare</a>
 {% if card.open_profiles and viewer != person %}<a href="?tab=games">Invite player &rarr;</a>{% endif %}{% endif %}
 {% if viewer == person %}<form action="{% url 'teams:visibility' %}" method="post">{% csrf_token %}<button data-confirm="Hide your public player card?">Hide card</button></form>{% endif %}
+{% if request.user.pk != person.pk %}
+    {% include "includes/report.html" with report_type="Player" report_reference=person.username %}
+{% endif %}
 </div></section>
 <div class="th-stats"><div><b>{{ card.games_played }}</b>Tournaments</div><div><b>{{ card.wins }}</b>Titles</div><div><b>{{ card.roster|length }}</b>Teams</div><div><b>{{ card.games|length }}</b>Games</div></div>
 <nav class="th-tabs" aria-label="Player sections">{% for key,label in tabs %}<a href="?tab={{ key }}{% if preview %}&amp;preview=1{% endif %}" {% if tab == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>

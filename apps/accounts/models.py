@@ -1,10 +1,23 @@
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.utils.crypto import salted_hmac
 
 
 class User(AbstractUser):
     email = models.EmailField(unique=True)
+    session_version = models.PositiveBigIntegerField(default=0)
+
+    def _get_session_auth_hash(self, secret=None):
+        if self.session_version == 0:
+            return super()._get_session_auth_hash(secret=secret)
+
+        return salted_hmac(
+            "gamearena.account.session",
+            f"{self.password}:{self.session_version}",
+            secret=secret,
+            algorithm="sha256",
+        ).hexdigest()
 
     def __str__(self):
         return self.username
@@ -105,3 +118,38 @@ class EmailVerification(models.Model):
 
     def __str__(self):
         return f"Email verification for user {self.user_id}"
+
+
+class PermissionOverride(models.Model):
+    class Effect(models.TextChoices):
+        ALLOW = "allow", "Allow"
+        DENY = "deny", "Deny"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="permission_overrides",
+    )
+    permission = models.ForeignKey(
+        "auth.Permission",
+        on_delete=models.CASCADE,
+    )
+    effect = models.CharField(
+        max_length=5,
+        choices=Effect.choices,
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "permission"],
+                name="unique_user_permission_override",
+            ),
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.user.username} - "
+            f"{self.permission.codename} - "
+            f"{self.effect}"
+        )

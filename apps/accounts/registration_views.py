@@ -160,6 +160,22 @@ def verify_email(request):
         else:
             request.session.pop(PENDING_USER_KEY, None)
 
+            from apps.dashboard.services.platform import get_support_email
+            from apps.moderation.services import active_user_ban
+
+            ban = active_user_ban(verified_user)
+
+            if ban:
+                return render(
+                    request,
+                    "moderation/banned.html",
+                    {
+                        "ban": ban,
+                        "support_email": get_support_email(),
+                    },
+                    status=403,
+                )
+
             login(request, verified_user)
 
             request.session.set_expiry(0)

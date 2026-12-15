@@ -12,6 +12,7 @@ from django.views.decorators.http import require_POST
 
 from apps.tournaments.results import player_record
 from apps.games.hub import compatibility
+from apps.dashboard.services.platform import get_support_email
 from apps.games.models import Game, PlayerGameProfile
 from .discovery import page, teams
 from .models import PlayerCard
@@ -142,6 +143,7 @@ def player(request, username):
         "record": record, "badges": badges, "timeline": sorted(timeline, reverse=True), "entries": appearances,
         "favorites": person.saved_games.filter(is_active=True) if person == viewer or card.demo_index else [],
         "cover": card.games[0].game if card.games else None,
+        "support_email": get_support_email(),
     })
 
 

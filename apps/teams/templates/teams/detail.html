@@ -2,8 +2,54 @@
 {% block hub %}
 <a class="th-back" href="{% url 'teams:list' %}">&larr; Teams</a>
 {% include "teams/hero.html" %}
+{% with ban=team.active_ban %}
+
+    {% if ban %}
+
+        <div class="alert alert-danger">
+
+            <h5>
+                {% if ban.disbanded %}
+                    Team Disbanded
+                {% else %}
+                    Team Suspended
+                {% endif %}
+            </h5>
+
+            This team cannot participate in gaming activities.
+
+            {% if captain %}
+
+                <hr>
+
+                <p>Reference: {{ ban.reference }}</p>
+
+                <p>Reason: {{ ban.reason }}</p>
+
+                <p>
+                    Expiration:
+                    {{ ban.expires_at|default:"Permanent" }}
+                </p>
+
+                <p>
+                    Contact:
+                    <a href="mailto:{{ support_email }}?subject={{ ban.reference|urlencode }}">
+                        {{ support_email }}
+                    </a>
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+{% endwith %}
 <div class="ga-actions"><a href="{% url 'teams:compare_teams' %}?pick={{ team.slug }}">Compare teams</a>
 <a href="{% url 'tournaments:calendar' %}?team={{ team.slug }}">Team calendar</a></div>
+{% if not captain %}
+    {% include "includes/report.html" with report_type="Team" report_reference=team.slug %}
+{% endif %}
 {% if personal %}{% include "teams/inbox.html" with page=personal_list %}{% endif %}
 <nav class="th-tabs" aria-label="Team sections">{% for key,label in tabs %}<a href="?tab={{ key }}" {% if tab == key %}aria-current="page"{% endif %}>{{ label }}{% if key == "recruit" and waiting %} <b>{{ waiting }}</b>{% endif %}</a>{% endfor %}</nav>
 {% if tab == "overview" %}

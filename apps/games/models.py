@@ -97,11 +97,21 @@ class GameMode(models.Model):
 
 
 class GameRole(models.Model):
-    game = models.ForeignKey(Game, related_name="roles", on_delete=models.CASCADE)
+    game = models.ForeignKey(
+        Game,
+        related_name="roles",
+        on_delete=models.CASCADE,
+    )
     name = models.CharField(max_length=40)
+    is_active = models.BooleanField(default=True)
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["game", "name"], name="game_role_name")]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["game", "name"],
+                name="game_role_name",
+            ),
+        ]
 
     def __str__(self):
         return self.name

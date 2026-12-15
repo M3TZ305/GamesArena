@@ -1,0 +1,100 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}{{ page_title }} | GameArena{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-page-heading">
+
+    <div>
+        <span class="dashboard-eyebrow">GAME MANAGEMENT</span>
+        <h1>{{ page_title }}</h1>
+        <p>Configure the game information and competition settings.</p>
+    </div>
+
+    <a href="{% url 'dashboard:game_list' %}"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left me-1"></i>
+        Back to Games
+
+    </a>
+
+</section>
+
+<section class="dashboard-card management-form">
+
+    <form method="post" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="row g-4">
+
+            {% for field in form %}
+
+                <div class="{% if field.name == 'description' or field.name == 'cover' %}col-12{% else %}col-md-6{% endif %}">
+
+                    <label for="{{ field.id_for_label }}"
+                           class="form-label">
+
+                        {{ field.label }}
+
+                        {% if field.field.required %}
+                            <span class="text-danger">*</span>
+                        {% endif %}
+
+                    </label>
+
+                    {% if field.name == "cover" and game.cover %}
+
+                        <img src="{{ game.cover.url }}"
+                             class="management-cover-preview mb-3"
+                             alt="Current cover">
+
+                    {% endif %}
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="form-text">
+                            {{ field.help_text }}
+                        </small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="d-flex justify-content-end gap-3 mt-4">
+
+            <a href="{% url 'dashboard:game_list' %}"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg me-1"></i>
+                Save Game
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}

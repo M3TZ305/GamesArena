@@ -7,6 +7,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 
+from apps.dashboard.services.platform import get_platform_settings
 from apps.notifications.services.events import (
     organizer_application_approved,
     organizer_application_rejected,
@@ -62,14 +63,15 @@ def get_cooldown_end(user):
         return None
 
     return last_rejection.reviewed_at + timedelta(
-        days=settings.ORGANIZER_APPLICATION_COOLDOWN_DAYS
+        days=get_platform_settings().organizer_cooldown_days
     )
 
 
 def get_organizer_requirements(user):
     profile = Profile.objects.filter(user=user).first()
 
-    minimum_age = settings.ORGANIZER_MINIMUM_AGE
+    platform = get_platform_settings()
+    minimum_age = platform.organizer_minimum_age
 
     is_player = user.groups.filter(name="Player").exists()
 
@@ -94,6 +96,12 @@ def get_organizer_requirements(user):
     has_discord = bool(
         profile and profile.discord_username.strip()
     )
+
+    if not platform.organizer_profile_required:
+        completed_profile = True
+
+    if not platform.organizer_discord_required:
+        has_discord = True
 
     return [
         {
@@ -131,6 +139,11 @@ def validate_organizer_eligibility(user):
 
 
 def validate_new_application(user):
+    if not get_platform_settings().organizer_applications_enabled:
+        raise ValidationError(
+            "Organizer applications are temporarily disabled."
+        )
+
     validate_organizer_eligibility(user)
 
     pending_exists = OrganizerApplication.objects.filter(

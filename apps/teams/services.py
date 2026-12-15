@@ -4,6 +4,10 @@ from django.db import connection, transaction
 from django.db.models import F
 from django.utils import timezone
 
+from apps.moderation.services import (
+    ensure_players_allowed,
+    ensure_team_allowed,
+)
 from apps.notifications.services.events import notify_team
 
 from .models import CareerEvent, Team, TeamMembership
@@ -23,6 +27,9 @@ def locked(team, player_id=None):
 
 
 def check_space(team, player):
+    ensure_team_allowed(team)
+    ensure_players_allowed([player.pk])
+
     if not team.game.is_active:
         raise ValidationError("This game is archived.")
     if team.members.filter(pk=player.pk).exists():
@@ -39,6 +46,15 @@ def act(team_id, actor, action, data):
     if action in {"start_check", "answer"}:
         return readiness.respond(team_id, actor, data)
     team = Team.objects.select_for_update().get(pk=team_id)
+    if action not in {
+        "save",
+        "unsave",
+        "leave",
+        "decline",
+        "cancel",
+    }:
+        ensure_team_allowed(team)
+
     captain = actor.pk == team.captain_id
     if action in {"invite", "remove", "transfer", "role", "recruit"} and not captain:
         raise PermissionDenied
@@ -50,7 +66,14 @@ def act(team_id, actor, action, data):
         return "Removed from favorites."
     if action == "role":
         member = team.roster.filter(pk=data.get("id")).first()
-        role = team.game.roles.filter(pk=data.get("role")).first() if data.get("role") else None
+        role = (
+            team.game.roles.filter(
+                pk=data.get("role"),
+                is_active=True,
+            ).first()
+            if data.get("role")
+            else None
+        )
         if not member or (data.get("role") and not role):
             raise ValidationError("Choose a member and a valid role for this game.")
         if locked(team, member.user_id):
@@ -155,6 +178,13 @@ def act(team_id, actor, action, data):
         if not member or member.user_id == team.captain_id:
             raise ValidationError("Select another member or transfer leadership first.")
         if action == "transfer":
+            ensure_players_allowed([member.user_id])
+
+            if not member.user.is_active:
+                raise ValidationError(
+                    "The new captain must have an active account."
+                )
+
             team.captain_id = member.user_id
             team.save(update_fields=["captain"])
             CareerEvent.objects.create(player=member.user, team=team, team_name=team.name, action="captain")

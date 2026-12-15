@@ -35,7 +35,10 @@ class Filters(forms.Form):
     def __init__(self, data):
         super().__init__(data)
         slug = data.get("game")
-        self.fields["role"].queryset = GameRole.objects.filter(game__slug=slug)
+        self.fields["role"].queryset = GameRole.objects.filter(
+            game__slug=slug,
+            is_active=True,
+        )
         self.fields["mode"].queryset = GameMode.objects.filter(game__slug=slug, is_active=True)
         if not slug:
             self.fields["role"].disabled = self.fields["mode"].disabled = True

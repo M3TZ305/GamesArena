@@ -1,0 +1,208 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}{{ page_title }} | GameArena{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-page-heading">
+
+    <div>
+        <span class="dashboard-eyebrow">GAME MANAGEMENT</span>
+        <h1>{{ page_title }}</h1>
+        <p>Manage game configurations and availability.</p>
+    </div>
+
+    {% if can_add %}
+
+        <a href="{% url 'dashboard:game_config_add' kind %}"
+           class="btn btn-primary"
+           data-management-modal>
+
+            <i class="bi bi-plus-lg me-1"></i>
+            Add {% if kind == "modes" %}Mode{% else %}Role{% endif %}
+
+        </a>
+
+    {% endif %}
+
+</section>
+
+<section class="dashboard-card">
+
+    <form method="get" class="row g-3 mb-4">
+
+        <div class="col-md-7">
+
+            <input type="search"
+                   name="q"
+                   value="{{ search }}"
+                   class="form-control"
+                   placeholder="Search by name or game...">
+
+        </div>
+
+        <div class="col-md-3">
+
+            <select name="status" class="form-select">
+
+                <option value="">All statuses</option>
+
+                <option value="active"
+                    {% if status == "active" %}selected{% endif %}>
+                    Active
+                </option>
+
+                <option value="archived"
+                    {% if status == "archived" %}selected{% endif %}>
+                    Archived
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="col-md-2">
+
+            <button type="submit" class="btn btn-primary w-100">
+                Filter
+            </button>
+
+        </div>
+
+    </form>
+
+    <div class="table-responsive">
+
+        <table class="table dashboard-table align-middle">
+
+            <thead>
+
+                <tr>
+                    <th>Name</th>
+                    <th>Game</th>
+
+                    {% if kind == "modes" %}
+                        <th>Team Size</th>
+                    {% endif %}
+
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for item in page_obj %}
+
+                    <tr>
+
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.game.name }}</td>
+
+                        {% if kind == "modes" %}
+                            <td>{{ item.team_size }}</td>
+                        {% endif %}
+
+                        <td>
+
+                            {% if item.is_active %}
+
+                                <span class="dashboard-status status-active">
+                                    Active
+                                </span>
+
+                            {% else %}
+
+                                <span class="dashboard-status status-archived">
+                                    Archived
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if can_change %}
+
+                                <div class="d-flex gap-2">
+
+                                    <a href="{% url 'dashboard:game_config_edit' kind item.pk %}"
+                                       class="btn btn-outline-primary btn-sm"
+                                       title="Edit"
+                                       aria-label="Edit"
+                                       data-management-modal>
+
+                                        <i class="bi bi-pencil"></i>
+
+                                    </a>
+
+                                    <form method="post"
+                                          action="{% url 'dashboard:game_config_status' kind item.pk %}"
+                                          onsubmit="return confirm('Confirm status change?')">
+
+                                        {% csrf_token %}
+
+                                        {% if item.is_active %}
+
+                                            <button type="submit"
+                                                    name="action"
+                                                    value="archive"
+                                                    class="btn btn-outline-danger btn-sm"
+                                                    title="Archive"
+                                                    aria-label="Archive">
+
+                                                <i class="bi bi-archive"></i>
+
+                                            </button>
+
+                                        {% else %}
+
+                                            <button type="submit"
+                                                    name="action"
+                                                    value="restore"
+                                                    class="btn btn-outline-success btn-sm"
+                                                    title="Restore"
+                                                    aria-label="Restore">
+
+                                                <i class="bi bi-arrow-counterclockwise"></i>
+
+                                            </button>
+
+                                        {% endif %}
+
+                                    </form>
+
+                                </div>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="{% if kind == 'modes' %}5{% else %}4{% endif %}"
+                            class="dashboard-empty">
+
+                            No records found.
+
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% include "dashboard/includes/pagination.html" %}
+
+</section>
+
+{% endblock %}

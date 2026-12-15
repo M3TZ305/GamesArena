@@ -10,7 +10,6 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
 
-        # Create groups
         player, _ = Group.objects.get_or_create(
             name="Player"
         )
@@ -23,7 +22,6 @@ class Command(BaseCommand):
             name="Administrator"
         )
 
-        # Administrator permissions
         administrator_permissions = Permission.objects.filter(
             content_type__app_label="accounts",
             content_type__model=OrganizerApplication._meta.model_name,
@@ -37,6 +35,28 @@ class Command(BaseCommand):
         administrator.permissions.add(
             *administrator_permissions
         )
+
+        game_permissions = Permission.objects.filter(
+            content_type__app_label="games",
+            content_type__model__in=[
+                "game",
+                "gamemode",
+                "gamerole",
+            ],
+            codename__in=[
+                "view_game",
+                "add_game",
+                "change_game",
+                "view_gamemode",
+                "add_gamemode",
+                "change_gamemode",
+                "view_gamerole",
+                "add_gamerole",
+                "change_gamerole",
+            ],
+        )
+
+        administrator.permissions.add(*game_permissions)
 
         self.stdout.write(
             self.style.SUCCESS("Player group configured.")

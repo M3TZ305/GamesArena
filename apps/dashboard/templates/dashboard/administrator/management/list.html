@@ -1,0 +1,166 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}{{ page_title }} | GameArena{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-page-heading">
+
+    <div>
+
+        <span class="dashboard-eyebrow">
+            ADMINISTRATION
+        </span>
+
+        <h1>{{ page_title }}</h1>
+
+        <p>Manage GameArena from your dashboard.</p>
+
+    </div>
+
+    {% if add_action %}
+
+        <a href="{% url 'dashboard:management_action' section 0 add_action %}"
+           class="btn btn-primary"
+           data-management-modal>
+
+            <i class="bi bi-plus-lg me-1"></i>
+
+            {% if add_action == "send" %}
+                Send Announcement
+            {% elif section == "users" %}
+                Add User
+            {% else %}
+                Add Group
+            {% endif %}
+
+        </a>
+
+    {% endif %}
+
+</section>
+
+<section class="dashboard-card">
+
+    <form method="get" class="row g-3 mb-4">
+
+        <div class="col-md-10">
+
+            <input type="search"
+                   name="q"
+                   value="{{ search }}"
+                   class="form-control"
+                   placeholder="Search records...">
+
+        </div>
+
+        <div class="col-md-2">
+
+            <button class="btn btn-primary w-100">
+                Search
+            </button>
+
+        </div>
+
+    </form>
+
+    <div class="table-responsive">
+
+        <table class="table dashboard-table align-middle">
+
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Name / Title</th>
+                    <th>Information</th>
+                    <th>Details</th>
+                    <th>Status / Date</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for row in rows %}
+
+                    <tr>
+
+                        <td>#{{ row.pk }}</td>
+
+                        {% for value in row.values %}
+
+                            <td class="management-table-value">
+
+                                {{ value|default:"—" }}
+
+                            </td>
+
+                        {% endfor %}
+
+                        <td>
+
+                            {% if row.actions %}
+
+                                <div class="d-flex flex-wrap gap-2">
+
+                                    {% for action in row.actions %}
+
+                                        <a href="{% url 'dashboard:management_action' section row.pk action %}"
+                                           data-management-modal
+                                           class="btn btn-sm
+                                           {% if action == 'ban' or action == 'cancel' or action == 'disband' or action == 'deactivate' %}
+                                               btn-outline-danger
+                                           {% elif action == 'unban' or action == 'activate' or action == 'resume' %}
+                                               btn-outline-success
+                                           {% else %}
+                                               btn-outline-primary
+                                           {% endif %}">
+
+                                            {{ action|title }}
+
+                                        </a>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            {% else %}
+
+                                <span class="text-body-secondary">
+                                    Read only
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="6"
+                            class="text-center py-5">
+
+                            No records found.
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% include "dashboard/includes/pagination.html" %}
+
+</section>
+
+{% endblock %}

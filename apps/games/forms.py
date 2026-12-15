@@ -46,6 +46,9 @@ class ModeFormMixin:
         field.widget = GameOptions(choices=field.choices)
         if "wanted_roles" in self.fields:
             roles = self.fields["wanted_roles"]
+            roles.queryset = roles.queryset.filter(
+                is_active=True
+            )
             roles.widget = RoleOptions(choices=roles.choices)
             roles.help_text = "Optional. Select the roles your team needs."
 
@@ -101,7 +104,9 @@ class PlayerForm(forms.ModelForm):
             self.fields["alias"].label = "In-game alias"
             self.fields["alias"].help_text = "Shown in recruitment when your public gaming name is unavailable."
         self.fields["platform"].choices = [(d, d) for d in game.devices]
-        self.fields["roles"].queryset = game.roles.all()
+        self.fields["roles"].queryset = game.roles.filter(
+            is_active=True
+        )
         self.fields["preferred_mode"].queryset = game.modes.filter(is_active=True)
         self.fields["preferred_mode"].empty_label = "Any mode"
         if game.slug == "fortnite":

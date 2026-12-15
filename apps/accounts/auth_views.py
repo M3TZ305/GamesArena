@@ -84,6 +84,21 @@ def login_view(request):
             next_url or settings.LOGIN_REDIRECT_URL
         )
 
+    ban = getattr(request, "gamearena_ban", None)
+
+    if ban:
+        from apps.dashboard.services.platform import get_support_email
+
+        return render(
+            request,
+            "moderation/banned.html",
+            {
+                "ban": ban,
+                "support_email": get_support_email(),
+            },
+            status=403,
+        )
+
     return render(
         request,
         "accounts/auth/login.html",

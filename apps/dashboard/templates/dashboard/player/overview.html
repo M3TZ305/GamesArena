@@ -1,0 +1,230 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Player Dashboard | GameArena{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-page-heading">
+
+    <div>
+        <span class="dashboard-eyebrow">PLAYER CENTER</span>
+
+        <h1>Welcome back, {{ user.first_name|default:user.username }}</h1>
+
+        <p>Manage your gaming activities from one place.</p>
+    </div>
+
+    <a href="{% url 'accounts:profile' %}" class="btn btn-primary">
+        <i class="bi bi-person me-1"></i>
+        My Profile
+    </a>
+
+</section>
+
+<div class="dashboard-stat-grid">
+
+    <article class="dashboard-stat-card">
+
+        <div class="dashboard-stat-icon">
+            <i class="bi bi-people"></i>
+        </div>
+
+        <span>My Teams</span>
+        <strong>{{ stats.teams }}</strong>
+        <small>Current memberships</small>
+
+    </article>
+
+    <article class="dashboard-stat-card">
+
+        <div class="dashboard-stat-icon">
+            <i class="bi bi-trophy"></i>
+        </div>
+
+        <span>Active Tournaments</span>
+        <strong>{{ stats.active_tournaments }}</strong>
+        <small>Competitions in progress</small>
+
+    </article>
+
+    <article class="dashboard-stat-card">
+
+        <div class="dashboard-stat-icon">
+            <i class="bi bi-calendar-event"></i>
+        </div>
+
+        <span>Upcoming Tournaments</span>
+        <strong>{{ stats.upcoming_tournaments }}</strong>
+        <small>Scheduled competitions</small>
+
+    </article>
+
+    <article class="dashboard-stat-card">
+
+        <div class="dashboard-stat-icon">
+            <i class="bi bi-envelope"></i>
+        </div>
+
+        <span>Pending Invitations</span>
+        <strong>{{ stats.pending_invitations }}</strong>
+        <small>Awaiting your response</small>
+
+    </article>
+
+</div>
+
+<div class="row g-4 mt-1">
+
+    <div class="col-xl-8">
+
+        <section class="dashboard-card h-100">
+
+            <div class="dashboard-card-heading">
+
+                <div>
+                    <h2>Recent Notifications</h2>
+                    <p>Your latest account and gaming updates.</p>
+                </div>
+
+                <a href="{% url 'notifications:list' %}"
+                   class="btn btn-outline-primary btn-sm">
+
+                    View All
+
+                </a>
+
+            </div>
+
+            {% for notification in recent_notifications %}
+
+                <div class="dashboard-notification">
+
+                    <div class="dashboard-stat-icon">
+                        <i class="bi bi-bell"></i>
+                    </div>
+
+                    <div class="flex-grow-1">
+
+                        <form method="post"
+                              action="{% url 'notifications:item_action' notification.pk 'open' %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="notification-title-button">
+
+                                {{ notification.title }}
+
+                            </button>
+
+                        </form>
+
+                        <p>{{ notification.message|truncatechars:140 }}</p>
+
+                        <small>
+                            {{ notification.created_at|timesince }} ago
+                        </small>
+
+                    </div>
+
+                    {% if not notification.is_read %}
+                        <span class="notification-unread-dot"
+                              aria-label="Unread"></span>
+                    {% endif %}
+
+                </div>
+
+            {% empty %}
+
+                <div class="dashboard-empty">
+
+                    <i class="bi bi-bell-slash"></i>
+
+                    <p>No notifications yet.</p>
+
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    </div>
+
+    <div class="col-xl-4">
+
+        <section class="dashboard-card h-100">
+
+            <div class="dashboard-card-heading">
+                <div>
+                    <h2>My Activity</h2>
+                    <p>Your saved items and pending actions.</p>
+                </div>
+            </div>
+
+            <div class="dashboard-detail">
+                <span>Saved games</span>
+                <strong>{{ stats.saved_games }}</strong>
+            </div>
+
+            <div class="dashboard-detail">
+                <span>Saved teams</span>
+                <strong>{{ stats.saved_teams }}</strong>
+            </div>
+
+            <div class="dashboard-detail">
+                <span>Saved tournaments</span>
+                <strong>{{ stats.saved_tournaments }}</strong>
+            </div>
+
+            <div class="dashboard-detail">
+                <span>Pending join requests to review</span>
+                <strong>{{ stats.pending_join_requests }}</strong>
+            </div>
+
+            <div class="dashboard-detail">
+                <span>Unread notifications</span>
+                <strong>{{ stats.unread_notifications }}</strong>
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+<section class="dashboard-card mt-4">
+
+    <div class="dashboard-card-heading">
+        <div>
+            <h2>Quick Actions</h2>
+            <p>Explore the GameArena community.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-quick-grid">
+
+        <a href="{% url 'games:list' %}" class="dashboard-quick-link">
+            <i class="bi bi-controller"></i>
+            <strong>Explore Games</strong>
+        </a>
+
+        <a href="{% url 'teams:list' %}" class="dashboard-quick-link">
+            <i class="bi bi-people"></i>
+            <strong>Find Teams</strong>
+        </a>
+
+        <a href="{% url 'tournaments:list' %}" class="dashboard-quick-link">
+            <i class="bi bi-trophy"></i>
+            <strong>Find Tournaments</strong>
+        </a>
+
+        <a href="{% url 'accounts:profile' %}" class="dashboard-quick-link">
+            <i class="bi bi-person"></i>
+            <strong>My Profile</strong>
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,16 +1,15 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError
-from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
-from apps.arena import editor
+from apps.dashboard.permissions import get_dashboard_role
 from apps.teams import services as team_services
 from . import hub
-from .forms import GameForm, PlayerForm
+from .forms import PlayerForm
 from .models import Game, PlayerGameProfile
 
 
@@ -104,27 +103,32 @@ def save_game(request, slug):
 
 @login_required
 def edit(request, slug=None):
-    if not request.user.has_perm("games.change_game" if slug else "games.add_game"):
+    if get_dashboard_role(request.user) != "administrator":
         raise PermissionDenied
-    game = get_object_or_404(Game, slug=slug) if slug else None
-    form = GameForm(request.POST if request.method == "POST" else None, request.FILES or None, instance=game)
-    if request.method == "POST" and form.is_valid():
-        game = form.save()
-        messages.success(request, "Game saved.")
-        return redirect(game if game.is_active else "games:list")
-    return editor(request, form, "Edit game" if slug else "Add game", "Save game", game or reverse("games:list"))
+
+    permission = (
+        "games.change_game" if slug else "games.add_game"
+    )
+
+    if not request.user.has_perm(permission):
+        raise PermissionDenied
+
+    if slug:
+        game = get_object_or_404(Game, slug=slug)
+        return redirect(
+            "dashboard:game_edit",
+            pk=game.pk,
+        )
+    return redirect("dashboard:game_add")
 
 
 @login_required
-@permission_required("games.delete_game", raise_exception=True)
 def delete(request, slug):
-    game = get_object_or_404(Game, slug=slug)
-    if request.method == "POST":
-        try:
-            game.delete()
-        except ProtectedError:
-            messages.error(request, "This game has teams or events. Archive it instead.")
-            return redirect("games:list")
-        messages.success(request, "Game deleted.")
-        return redirect("games:list")
-    return render(request, "arena/delete.html", {"object": game})
+    if (
+        get_dashboard_role(request.user) != "administrator"
+        or not request.user.has_perm("games.change_game")
+    ):
+        raise PermissionDenied
+
+    get_object_or_404(Game, slug=slug)
+    return redirect("dashboard:game_list")
