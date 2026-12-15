@@ -1,0 +1,255 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Games Management | GameArena{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-page-heading">
+    <div>
+        <span class="dashboard-eyebrow">GAME MANAGEMENT</span>
+        <h1>Games</h1>
+        <p>Manage the games available on GameArena.</p>
+    </div>
+
+    {% if perms.games.add_game %}
+        <a href="{% url 'dashboard:game_add' %}"
+           class="btn btn-primary"
+           data-management-modal>
+
+            <i class="bi bi-plus-lg me-1"></i>
+            Add Game
+
+        </a>
+    {% endif %}
+</section>
+
+<div class="management-stat-grid mb-4">
+
+    <article class="dashboard-stat-card">
+        <div class="dashboard-stat-icon">
+            <i class="bi bi-controller"></i>
+        </div>
+        <span>Total Games</span>
+        <strong>{{ total_games }}</strong>
+    </article>
+
+    <article class="dashboard-stat-card">
+        <div class="dashboard-stat-icon">
+            <i class="bi bi-check-circle"></i>
+        </div>
+        <span>Active Games</span>
+        <strong>{{ active_games }}</strong>
+    </article>
+
+    <article class="dashboard-stat-card">
+        <div class="dashboard-stat-icon">
+            <i class="bi bi-archive"></i>
+        </div>
+        <span>Archived Games</span>
+        <strong>{{ archived_games }}</strong>
+    </article>
+
+</div>
+
+<section class="dashboard-card">
+
+    <form method="get" class="row g-3 mb-4">
+
+        <div class="col-lg-5">
+            <input type="search"
+                   class="form-control"
+                   name="q"
+                   value="{{ search }}"
+                   aria-label="Search games"
+                   placeholder="Search games...">
+        </div>
+
+        <div class="col-lg-3">
+            <select name="category"
+                    class="form-select"
+                    aria-label="Category">
+
+                <option value="">All Categories</option>
+
+                {% for value, label in categories %}
+                    <option value="{{ value }}"
+                        {% if category == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div class="col-lg-2">
+            <select name="status"
+                    class="form-select"
+                    aria-label="Status">
+
+                <option value="">All Statuses</option>
+
+                <option value="active"
+                    {% if status == "active" %}selected{% endif %}>
+                    Active
+                </option>
+
+                <option value="archived"
+                    {% if status == "archived" %}selected{% endif %}>
+                    Archived
+                </option>
+
+            </select>
+        </div>
+
+        <div class="col-lg-2">
+            <button class="btn btn-primary w-100" type="submit">
+                <i class="bi bi-search me-1"></i>
+                Filter
+            </button>
+        </div>
+
+    </form>
+
+    <div class="table-responsive">
+
+        <table class="table dashboard-table align-middle">
+
+            <thead>
+                <tr>
+                    <th>Game</th>
+                    <th>Category</th>
+                    <th>Platform</th>
+                    <th>Team Size</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for game in page_obj %}
+
+                    <tr>
+
+                        <td>
+                            <div class="management-game">
+
+                                {% if game.cover %}
+
+                                    <img src="{{ game.cover.url }}"
+                                         alt="{{ game.name }}">
+
+                                {% elif game.art %}
+
+                                    <img src="{% static game.art %}"
+                                         alt="{{ game.name }}">
+
+                                {% else %}
+
+                                    <div class="management-game-placeholder">
+                                        <i class="bi bi-controller"></i>
+                                    </div>
+
+                                {% endif %}
+
+                                <strong>{{ game.name }}</strong>
+
+                            </div>
+                        </td>
+
+                        <td>{{ game.get_category_display }}</td>
+
+                        <td>{{ game.get_platform_display }}</td>
+
+                        <td>{{ game.team_size }}</td>
+
+                        <td>
+                            {% if game.is_active %}
+                                <span class="dashboard-status status-active">
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="dashboard-status status-archived">
+                                    Archived
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+
+                            {% if perms.games.change_game %}
+
+                                <div class="d-flex gap-2">
+
+                                    <a href="{% url 'dashboard:game_edit' game.pk %}"
+                                       class="btn btn-outline-primary btn-sm"
+                                       title="Edit game"
+                                       aria-label="Edit game"
+                                       data-management-modal>
+
+                                        <i class="bi bi-pencil"></i>
+
+                                    </a>
+
+                                    <form method="post"
+                                          action="{% url 'dashboard:game_status' game.pk %}"
+                                          onsubmit="return confirm('Confirm this status change?')">
+
+                                        {% csrf_token %}
+
+                                        {% if game.is_active %}
+
+                                            <button type="submit"
+                                                    name="action"
+                                                    value="archive"
+                                                    class="btn btn-outline-danger btn-sm"
+                                                    title="Archive game"
+                                                    aria-label="Archive game">
+                                                <i class="bi bi-archive"></i>
+                                            </button>
+
+                                        {% else %}
+
+                                            <button type="submit"
+                                                    name="action"
+                                                    value="restore"
+                                                    class="btn btn-outline-success btn-sm"
+                                                    title="Restore game"
+                                                    aria-label="Restore game">
+                                                <i class="bi bi-arrow-counterclockwise"></i>
+                                            </button>
+
+                                        {% endif %}
+
+                                    </form>
+
+                                </div>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="dashboard-empty">
+                            No games found.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% include "dashboard/includes/pagination.html" %}
+
+</section>
+
+{% endblock %}

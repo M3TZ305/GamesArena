@@ -1,0 +1,72 @@
+<header class="dashboard-header">
+
+    <div class="dashboard-header-left">
+
+        <button class="icon-button d-lg-none"
+                type="button"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#dashboardSidebar"
+                aria-controls="dashboardSidebar"
+                aria-label="Open navigation">
+
+            <i class="bi bi-list"></i>
+
+        </button>
+
+        <div>
+
+            <span class="dashboard-header-label">
+                Dashboard
+            </span>
+
+            <strong>{{ page_title }}</strong>
+
+        </div>
+
+    </div>
+
+    <div class="dashboard-header-actions">
+
+        {% include "notifications/includes/dropdown.html" %}
+
+        <button class="icon-button"
+                id="themeToggle"
+                type="button"
+                aria-label="Switch theme">
+
+            <i class="bi bi-sun" id="themeIcon"></i>
+
+        </button>
+
+        <a href="{% url 'accounts:profile' %}"
+           class="dashboard-header-user"
+           aria-label="My Profile">
+
+            <div class="dashboard-user-avatar">
+
+                {% if user.profile.avatar %}
+
+                    <img src="{{ user.profile.avatar.url }}"
+                         alt="Profile picture">
+
+                {% else %}
+
+                    <i class="bi bi-person-fill"></i>
+
+                {% endif %}
+
+            </div>
+
+            <div class="dashboard-user-details">
+
+                <strong>{{ user.username }}</strong>
+
+                <small>{{ dashboard_role|title }}</small>
+
+            </div>
+
+        </a>
+
+    </div>
+
+</header>

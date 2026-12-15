@@ -6,7 +6,11 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>{% block title %}GamesArena{% endblock %}</title>
+    <title>
+        {% block title %}
+            {{ platform_settings.platform_name|default:"GameArena" }}
+        {% endblock %}
+    </title>
 
     <meta name="description"
           content="GamesArena - Play, Compete and Win.">
@@ -54,6 +58,19 @@
 
     <!-- Navigation -->
     {% include "includes/navbar.html" %}
+
+    {% if platform_settings.announcement %}
+
+        <div class="alert alert-info rounded-0 mb-0 text-center"
+             role="alert">
+
+            <i class="bi bi-megaphone me-2"></i>
+
+            {{ platform_settings.announcement }}
+
+        </div>
+
+    {% endif %}
 
     <!-- Django Messages -->
     {% include "includes/messages.html" %}

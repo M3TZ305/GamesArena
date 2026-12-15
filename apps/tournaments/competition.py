@@ -3,6 +3,10 @@ from django import forms
 from django.core.exceptions import PermissionDenied, ValidationError
 
 from apps.arena import check_image
+from apps.moderation.services import (
+    ensure_players_allowed,
+    ensure_team_allowed,
+)
 from .models import Contest
 
 
@@ -17,6 +21,18 @@ def start(event):
     entries = list(event.registrations.filter(status="accepted").order_by("registered_at", "pk"))
     if len(entries) not in (4, 8, 16, 32) or event.contests.exists():
         raise ValidationError("Check the bracket size or existing results.")
+    if event.is_suspended:
+        raise ValidationError("This tournament is suspended.")
+
+    for entry in entries:
+        ensure_team_allowed(entry.team)
+        ensure_players_allowed(
+            entry.lineup.values_list(
+                "player_id",
+                flat=True,
+            )
+        )
+
     pair(event, len(entries), entries)
 
 
@@ -69,6 +85,18 @@ def decide(event, user, data, files):
     game = event.contests.select_for_update().filter(pk=data.get("contest")).first()
     if not game or game.reviewer_id or event.status != "ongoing":
         raise ValidationError("This match is unavailable.")
+    if event.is_suspended:
+        raise ValidationError("This tournament is suspended.")
+
+    for entry in (game.left, game.right):
+        ensure_team_allowed(entry.team)
+        ensure_players_allowed(
+            entry.lineup.values_list(
+                "player_id",
+                flat=True,
+            )
+        )
+
     permissions(game, user, event.organizer_id == user.pk and user.has_perm("tournaments.add_tournament"))
     action = data["action"]
     if not {"report": game.can_report, "confirm": game.can_review,

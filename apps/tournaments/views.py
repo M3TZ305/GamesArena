@@ -5,12 +5,14 @@ from django.db import IntegrityError, transaction
 from django.db.models import Avg, Count, F, Prefetch, Q
 from django.db.models.functions import Coalesce
 from apps.teams.models import Attendance, TournamentRoster
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 import csv
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+
+from apps.dashboard.services.platform import get_support_email
 
 from apps.notifications.services.events import (
     notify_tournament_participants,
@@ -138,6 +140,7 @@ def detail(request, slug):
         "my_rating": event.ratings.filter(player=request.user).first() if can_rate else None,
         "rating": event.ratings.aggregate(avg=Avg("score"), total=Count("pk")) if event.status == "completed" else None,
         "queue_size": len(queue), "now": now,
+        "support_email": get_support_email(),
     })
 
 
@@ -147,6 +150,13 @@ def detail(request, slug):
 def edit(request, slug=None):
     event = get_object_or_404(Tournament.objects.select_for_update(), slug=slug, organizer=request.user,
                               status__in=["draft", "open", "closed"]) if slug else None
+    if event and event.is_suspended:
+        messages.error(
+            request,
+            "This tournament has been suspended."
+        )
+        return redirect(event)
+
     game = Game.objects.filter(slug=request.GET.get("game"), is_active=True).first()
     previous_schedule = None
     if event and event.status != "draft":
@@ -222,12 +232,22 @@ def action(request, slug):
 
 @login_required
 def delete(request, slug):
-    event = get_object_or_404(visible(request.user), slug=slug, organizer=request.user, status="draft")
-    if request.method == "POST":
-        event.delete()
-        messages.success(request, "Draft deleted.")
-        return redirect("tournaments:list")
-    return render(request, "arena/delete.html", {"object": event})
+    if not request.user.has_perm(
+        "tournaments.add_tournament"
+    ):
+        raise Http404
+
+    event = get_object_or_404(
+        Tournament,
+        slug=slug,
+        organizer=request.user,
+    )
+    messages.info(
+        request,
+        "Tournament records are preserved. "
+        "Use cancellation or contact GameArena support.",
+    )
+    return redirect(event)
 
 
 @login_required

@@ -1,0 +1,98 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}Dashboard | GameArena{% endblock %}
+    </title>
+
+    <script>
+        try {
+            const theme =
+                localStorage.getItem("gamearena-theme") ||
+                localStorage.getItem("gamesarena-theme");
+
+            document.documentElement.dataset.bsTheme =
+                theme === "light" ? "light" : "dark";
+        } catch {
+            document.documentElement.dataset.bsTheme = "dark";
+        }
+    </script>
+
+    <link rel="stylesheet"
+          href="{% static 'vendor/bootstrap/dist/css/bootstrap.min.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'vendor/bootstrap-icons/font/bootstrap-icons.min.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'css/base.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'notifications/css/notifications.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'dashboard/css/dashboard.css' %}">
+
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+<body class="dashboard-body">
+
+    <div class="dashboard-shell">
+
+        {% include "dashboard/includes/sidebar.html" %}
+
+        <div class="dashboard-workspace">
+
+            {% include "dashboard/includes/header.html" %}
+
+            <main class="dashboard-content">
+
+                {% include "includes/messages.html" %}
+
+                {% block content %}{% endblock %}
+
+            </main>
+
+            <footer class="dashboard-footer">
+
+                <span>GameArena Dashboard</span>
+
+                <span>&copy; {% now "Y" %} GameArena</span>
+
+            </footer>
+
+        </div>
+
+    </div>
+
+    {% include "dashboard/includes/modal.html" %}
+
+    <script src="{% static 'vendor/bootstrap/dist/js/bootstrap.bundle.min.js' %}">
+    </script>
+
+    <script src="{% static 'js/base.js' %}"></script>
+
+    <script src="{% static 'notifications/js/notifications.js' %}">
+    </script>
+
+    <script src="{% static 'dashboard/js/dashboard.js' %}">
+    </script>
+
+    <script src="{% static 'dashboard/js/management.js' %}"></script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+
+</html>

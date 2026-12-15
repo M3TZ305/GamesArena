@@ -1,0 +1,207 @@
+<span class="dashboard-nav-label">
+    ACCOUNT MANAGEMENT
+</span>
+
+{% if perms.accounts.view_user %}
+
+    <a class="dashboard-nav-link {% if active_page == 'users' %}active{% endif %}"
+       href="{% url 'dashboard:management_list' 'users' %}">
+
+        <i class="bi bi-people"></i>
+        <span>Users</span>
+
+    </a>
+
+{% endif %}
+
+{% if perms.auth.view_group %}
+
+    <a class="dashboard-nav-link {% if active_page == 'groups' %}active{% endif %}"
+       href="{% url 'dashboard:management_list' 'groups' %}">
+
+        <i class="bi bi-shield-lock"></i>
+        <span>Roles &amp; Permissions</span>
+
+    </a>
+
+{% endif %}
+
+{% if perms.accounts.view_organizerapplication %}
+
+    <a class="dashboard-nav-link {% if active_page == 'applications' %}active{% endif %}"
+       href="{% url 'dashboard:management_list' 'applications' %}">
+
+        <i class="bi bi-clipboard-check"></i>
+        <span>Organizer Applications</span>
+
+    </a>
+
+{% endif %}
+
+<span class="dashboard-nav-label">
+    GAMING MANAGEMENT
+</span>
+
+{% if perms.games.view_game %}
+
+    <a class="dashboard-nav-link {% if active_page == 'games' %}active{% endif %}"
+       href="{% url 'dashboard:game_list' %}">
+
+        <i class="bi bi-controller"></i>
+        <span>Games</span>
+
+    </a>
+
+{% endif %}
+
+{% if perms.games.view_gamemode %}
+
+    <a class="dashboard-nav-link {% if active_page == 'modes' %}active{% endif %}"
+       href="{% url 'dashboard:game_config_list' 'modes' %}">
+
+        <i class="bi bi-diagram-3"></i>
+        <span>Game Modes</span>
+
+    </a>
+
+{% endif %}
+
+{% if perms.games.view_gamerole %}
+
+    <a class="dashboard-nav-link {% if active_page == 'roles' %}active{% endif %}"
+       href="{% url 'dashboard:game_config_list' 'roles' %}">
+
+        <i class="bi bi-person-badge"></i>
+        <span>Game Roles</span>
+
+    </a>
+
+{% endif %}
+
+{% if perms.teams.view_team %}
+
+    <a class="dashboard-nav-link {% if active_page == 'teams' %}active{% endif %}"
+       href="{% url 'dashboard:management_list' 'teams' %}">
+
+        <i class="bi bi-people-fill"></i>
+        <span>Teams</span>
+
+    </a>
+
+{% endif %}
+
+{% if perms.tournaments.view_tournament %}
+
+    <a class="dashboard-nav-link {% if active_page == 'tournaments' %}active{% endif %}"
+       href="{% url 'dashboard:management_list' 'tournaments' %}">
+
+        <i class="bi bi-trophy"></i>
+        <span>Tournaments</span>
+
+    </a>
+
+{% endif %}
+
+{% if perms.tournaments.view_tournamentregistration %}
+
+    <a class="dashboard-nav-link {% if active_page == 'entries' %}active{% endif %}"
+       href="{% url 'dashboard:management_list' 'entries' %}">
+
+        <i class="bi bi-list-check"></i>
+        <span>Tournament Entries</span>
+
+    </a>
+
+{% endif %}
+
+{% if perms.tournaments.view_contest %}
+
+    <a class="dashboard-nav-link {% if active_page == 'matches' %}active{% endif %}"
+       href="{% url 'dashboard:management_list' 'matches' %}">
+
+        <i class="bi bi-diagram-2"></i>
+        <span>Matches</span>
+
+    </a>
+
+{% endif %}
+
+<span class="dashboard-nav-label">
+    MODERATION
+</span>
+
+{% if perms.moderation.view_userban %}
+
+    <a class="dashboard-nav-link {% if active_page == 'user-bans' %}active{% endif %}"
+       href="{% url 'dashboard:management_list' 'user-bans' %}">
+
+        <i class="bi bi-person-x"></i>
+        <span>User Bans</span>
+
+    </a>
+
+{% endif %}
+
+{% if perms.moderation.view_teamban %}
+
+    <a class="dashboard-nav-link {% if active_page == 'team-bans' %}active{% endif %}"
+       href="{% url 'dashboard:management_list' 'team-bans' %}">
+
+        <i class="bi bi-ban"></i>
+        <span>Team Bans</span>
+
+    </a>
+
+{% endif %}
+
+{% if perms.moderation.view_warning %}
+
+    <a class="dashboard-nav-link {% if active_page == 'warnings' %}active{% endif %}"
+       href="{% url 'dashboard:management_list' 'warnings' %}">
+
+        <i class="bi bi-exclamation-triangle"></i>
+        <span>Warnings</span>
+
+    </a>
+
+{% endif %}
+
+<span class="dashboard-nav-label">
+    SYSTEM MANAGEMENT
+</span>
+
+{% if perms.notifications.view_notification %}
+
+    <a class="dashboard-nav-link {% if active_page == 'notifications' %}active{% endif %}"
+       href="{% url 'dashboard:management_list' 'notifications' %}">
+
+        <i class="bi bi-megaphone"></i>
+        <span>Announcements</span>
+
+    </a>
+
+{% endif %}
+
+{% if perms.dashboard.view_auditlog %}
+
+    <a class="dashboard-nav-link {% if active_page == 'audit' %}active{% endif %}"
+       href="{% url 'dashboard:management_list' 'audit' %}">
+
+        <i class="bi bi-clock-history"></i>
+        <span>Audit Logs</span>
+
+    </a>
+
+{% endif %}
+
+{% if perms.dashboard.change_platformsettings %}
+
+    <a class="dashboard-nav-link {% if active_page == 'settings' %}active{% endif %}"
+       href="{% url 'dashboard:management_list' 'settings' %}">
+
+        <i class="bi bi-gear"></i>
+        <span>Settings</span>
+
+    </a>
+
+{% endif %}

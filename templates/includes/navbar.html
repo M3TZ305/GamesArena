@@ -140,6 +140,20 @@
                                 </span>
                             </li>
 
+                            {% if current_role == "player" or current_role == "organizer" or current_role == "administrator" %}
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="{% url 'dashboard:index' %}">
+
+                                        <i class="bi bi-speedometer2 me-2"></i>
+                                        Dashboard
+
+                                    </a>
+                                </li>
+
+                            {% endif %}
+
                             <li>
                                 <a class="dropdown-item"
                                    href="{{ profile_url|default:'/accounts/profile/' }}">

@@ -3,6 +3,10 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 
+from apps.moderation.services import (
+    ensure_players_allowed,
+    ensure_team_allowed,
+)
 from apps.tournaments.models import Tournament, TournamentRegistration
 from apps.tournaments.services import eligibility
 from .models import Attendance, Team, TeamReadiness
@@ -21,9 +25,18 @@ def respond(team_id, actor, data):
     # Same lock order as tournament registration.
     event = Tournament.objects.select_for_update().filter(pk=data.get("event")).first()
     team = Team.objects.select_for_update().get(pk=team_id)
+    ensure_team_allowed(team)
+
+    if event and event.is_suspended:
+        raise ValidationError("This tournament is suspended.")
+
     entry = team.registrations.filter(tournament=event, status="accepted").first()
     if not entry or not available(event):
         raise ValidationError("This ready check is unavailable.")
+    ensure_players_allowed(
+        entry.lineup.values_list("player_id", flat=True)
+    )
+
     check = entry.ready_checks.filter(current=True).first()
     if data.get("action") == "start_check":
         if actor.pk != team.captain_id:

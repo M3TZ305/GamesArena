@@ -50,6 +50,8 @@ INSTALLED_APPS = [
     'apps.teams.apps.TeamsConfig',
     'apps.tournaments.apps.TournamentsConfig',
     'apps.notifications.apps.NotificationsConfig',
+    'apps.dashboard.apps.DashboardConfig',
+    'apps.moderation.apps.ModerationConfig',
 ]
 
 MIDDLEWARE = [
@@ -60,6 +62,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'apps.dashboard.middleware.PlatformMiddleware',
 ]
 
 ROOT_URLCONF = 'gamearena.urls'
@@ -74,6 +77,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.dashboard.context_processors.platform_context",
             ],
         },
     },
@@ -188,6 +192,8 @@ DEFAULT_FROM_EMAIL = os.getenv(
     "DEFAULT_FROM_EMAIL",
     "GameArena <noreply@example.com>",
 )
+
+SUPPORT_EMAIL = os.getenv("SUPPORT_EMAIL", "")
 
 EMAIL_TIMEOUT = 15
 

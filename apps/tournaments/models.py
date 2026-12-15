@@ -27,6 +27,7 @@ class Tournament(models.Model):
     check_in_start = models.DateTimeField(null=True, blank=True)
     check_in_end = models.DateTimeField(null=True, blank=True)
     featured = models.BooleanField(default=False)
+    is_suspended = models.BooleanField(default=False)
     recruiting = models.ManyToManyField("teams.Team", blank=True, related_name="recruiting_for")
     created_at = models.DateTimeField(default=timezone.now, editable=False)
     game_mode = models.ForeignKey("games.GameMode", on_delete=models.PROTECT, null=True, blank=True,
@@ -101,11 +102,15 @@ class Tournament(models.Model):
 
     @property
     def accepting(self):
-        return (self.status == self.Status.OPEN and self.game.is_active
+        return (not self.is_suspended
+                and self.status == self.Status.OPEN and self.game.is_active
                 and self.registration_start <= timezone.now() < self.registration_end)
 
     @property
     def phase(self):
+        if self.is_suspended:
+            return "Suspended"
+
         if self.status == self.Status.OPEN:
             if timezone.now() < self.registration_start:
                 return "Scheduled"

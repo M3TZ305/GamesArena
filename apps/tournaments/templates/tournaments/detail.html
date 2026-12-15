@@ -22,7 +22,10 @@
 {% elif personal %}<a class="ga-btn" href="#entry">{% if event.checking_in and options %}Check in{% else %}My entry{% endif %}</a>
 {% elif event.accepting and not options %}<a class="ga-btn" href="#participants">Find a team</a>
 {% elif event.accepting %}<a class="ga-btn" href="#entry">{% if options|length == 1 and options.0.short %}Complete roster{% else %}Register team{% endif %}</a>{% endif %}
-<button type="button" data-share><i class="bi bi-share"></i> Share</button></div>
+<button type="button" data-share><i class="bi bi-share"></i> Share</button>
+{% if request.user.pk != event.organizer_id %}
+    {% include "includes/report.html" with report_type="Tournament" report_reference=event.slug %}
+{% endif %}</div>
 </header>
 {% if event.status != 'cancelled' %}<ol class="cup-steps">{% for step in steps %}<li {% if step == current_step %}aria-current="step"{% endif %}>{{ step }}</li>{% endfor %}</ol>{% endif %}
 <nav class="ga-tabs" data-tabs aria-label="Tournament sections">

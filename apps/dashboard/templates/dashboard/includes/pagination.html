@@ -1,0 +1,31 @@
+{% if page_obj.has_other_pages %}
+
+    <div class="d-flex justify-content-center
+                align-items-center gap-3 mt-4">
+
+        {% if page_obj.has_previous %}
+
+            <a href="{% querystring page=page_obj.previous_page_number %}"
+               class="btn btn-outline-secondary btn-sm">
+                Previous
+            </a>
+
+        {% endif %}
+
+        <span class="small">
+            Page {{ page_obj.number }}
+            of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+
+            <a href="{% querystring page=page_obj.next_page_number %}"
+               class="btn btn-outline-secondary btn-sm">
+                Next
+            </a>
+
+        {% endif %}
+
+    </div>
+
+{% endif %}

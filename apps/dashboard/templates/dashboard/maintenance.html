@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Service Unavailable | GameArena{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="card mx-auto text-center shadow"
+         style="max-width: 650px;">
+
+        <div class="card-body p-5">
+
+            <i class="bi bi-tools display-2 text-primary"></i>
+
+            <h1 class="mt-4">
+
+                {% if maintenance_message %}
+                    Feature Unavailable
+                {% else %}
+                    Under Maintenance
+                {% endif %}
+
+            </h1>
+
+            <p class="text-body-secondary mt-3">
+
+                {% if maintenance_message %}
+
+                    {{ maintenance_message }}
+
+                {% else %}
+
+                    GameArena is temporarily unavailable
+                    while we improve the platform.
+
+                {% endif %}
+
+            </p>
+
+            {% if support_email %}
+
+                <p>
+                    Contact support:
+
+                    <a href="mailto:{{ support_email }}">
+                        {{ support_email }}
+                    </a>
+                </p>
+
+            {% endif %}
+
+            {% if not request.user.is_authenticated %}
+
+                <a href="{% url 'accounts:login' %}"
+                   class="btn btn-outline-primary">
+
+                    Sign In
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

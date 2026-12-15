@@ -13,6 +13,10 @@ class Team(models.Model):
     def roster_limit(self):
         return self.capacity + self.reserve_slots
 
+    @property
+    def active_ban(self):
+        return self.bans.active().first()
+
     def supports(self, event):
         return self.game_id == event.game_id and (
             self.capacity == event.capacity or

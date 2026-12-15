@@ -6,7 +6,7 @@
 <a href="{% url 'tournaments:calendar' %}?game={{ game.slug }}">Game calendar</a>
 {% if game.official_site %}<a target="_blank" rel="noopener" href="{{ game.official_site }}">Official site ↗</a>{% endif %}
 {% if perms.games.change_game %}<a href="{% url 'games:edit' game.slug %}">Edit game</a>{% endif %}
-{% if perms.games.delete_game %}<a href="{% url 'games:delete' game.slug %}">Delete</a>{% endif %}</div>
+</div>
 {% include "games/banner.html" %}
 <nav class="ga-tabs" id="game-hub" aria-label="Game sections">
 {% for key,label in sections %}<a href="?tab={{ key }}#game-hub" {% if tab == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>

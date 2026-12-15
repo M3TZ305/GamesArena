@@ -6,6 +6,11 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.dashboard.services.platform import get_platform_settings
+from apps.moderation.services import (
+    ensure_players_allowed,
+    ensure_team_allowed,
+)
 from apps.notifications.services.events import (
     notify_tournament,
     notify_tournament_participants,
@@ -119,6 +124,9 @@ def validate_team(event, team, reviewing=False, reserved=False, selection=None):
             raise ValidationError("Lineup changed. Withdraw and submit a new entry.")
     else:
         players = [m.user_id for m in selection]
+    ensure_team_allowed(team)
+    ensure_players_allowed(players)
+
     failures = [label for label, ok in eligibility(event, team, reviewing=reviewing, players=players) if not ok and not (reserved and label == "Available slot")]
     if failures:
         raise ValidationError("Check your entry: " + ", ".join(failures))
@@ -143,6 +151,22 @@ def submit(event, team, selection, values):
 def act(event_id, user, data, files=None):
     event = Tournament.objects.select_for_update().get(pk=event_id)
     action = data.get("action")
+    if event.is_suspended and action not in {
+        "save",
+        "unsave",
+        "withdraw",
+        "stop_recruiting",
+    }:
+        raise ValidationError(
+            "This tournament has been suspended."
+        )
+
+    if action in {"register", "waitlist", "claim"}:
+        if not get_platform_settings().tournament_registration_enabled:
+            raise ValidationError(
+                "Tournament registration is currently disabled."
+            )
+
     if action in {"report", "confirm", "dispute", "resolve"}:
         from .competition import decide
         return decide(event, user, data, files or {})
@@ -156,6 +180,23 @@ def act(event_id, user, data, files=None):
         team = Team.objects.select_for_update().filter(pk=data.get("team"), captain=user).first()
         if not team or event.status not in {"open", "closed"}:
             raise PermissionDenied
+        if action not in {"withdraw", "stop_recruiting"}:
+            ensure_team_allowed(team)
+
+        if action == "checkin":
+            entry = event.registrations.filter(
+                team=team,
+                status="accepted",
+            ).first()
+            if not entry:
+                raise ValidationError("No accepted registration.")
+            ensure_players_allowed(
+                entry.lineup.values_list(
+                    "player_id",
+                    flat=True,
+                )
+            )
+
         active_offers = offers(event, persist=True)
         if action in {"recruit", "stop_recruiting"}:
             if action == "stop_recruiting":
