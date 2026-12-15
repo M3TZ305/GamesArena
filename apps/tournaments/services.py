@@ -6,6 +6,10 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.notifications.services.events import (
+    notify_tournament,
+    notify_tournament_participants,
+)
 from apps.teams.models import Team
 from .models import Tournament
 
@@ -156,6 +160,16 @@ def act(event_id, user, data):
             event.registrations.update_or_create(team=team, defaults={
                 "status": "pending", "checked_in_at": None, "offer_until": None, "registered_at": timezone.now(), "reviewed_at": None, "rejection_reason": "",
             })
+            notify_tournament(
+                event.organizer,
+                event,
+                "New Tournament Registration",
+                (
+                    f"{team.name} has submitted a registration "
+                    f"for {event.title}."
+                ),
+                email=False,
+            )
             return "Entry submitted for review."
         if not event.registrations.filter(team=team, status__in=["pending", "accepted", "waitlist"]).update(status="withdrawn"):
             raise ValidationError("No active entry to withdraw.")
@@ -169,6 +183,16 @@ def act(event_id, user, data):
         if not 1 <= len(body) <= 1500:
             raise ValidationError("Write an announcement of up to 1,500 characters.")
         event.announcements.create(body=body, pinned=bool(data.get("pinned")))
+        notify_tournament_participants(
+            event,
+            "New Tournament Announcement",
+            (
+                f"A new announcement has been posted "
+                f"for {event.title}."
+            ),
+            email=False,
+            exclude_user_id=user.pk,
+        )
         return "Announcement posted."
     if action in {"pin", "delete_post", "edit_post"}:
         post = event.announcements.filter(pk=data.get("post")).first()
@@ -210,6 +234,29 @@ def act(event_id, user, data):
             entry.rejection_reason = data.get("reason", "").strip()[:200]
         entry.reviewed_at = timezone.now()
         entry.save()
+        if entry.status == "accepted":
+            notify_tournament(
+                entry.team.captain,
+                event,
+                "Tournament Registration Accepted",
+                (
+                    f"Your team {entry.team.name} has been "
+                    f"accepted into {event.title}."
+                ),
+            )
+        else:
+            message = (
+                f"Your team's registration for "
+                f"{event.title} was declined."
+            )
+            if entry.rejection_reason:
+                message += f"\nReason: {entry.rejection_reason}"
+            notify_tournament(
+                entry.team.captain,
+                event,
+                "Tournament Registration Declined",
+                message,
+            )
         return f"Entry {entry.get_status_display().lower()}."
 
     allowed = {"draft": ["open"], "open": ["closed", "cancelled"],
@@ -225,4 +272,21 @@ def act(event_id, user, data):
         event.registrations.filter(status="waitlist").update(status="withdrawn")
     event.status = action
     event.save(update_fields=["status"])
+    if action == "cancelled":
+        notify_tournament_participants(
+            event,
+            "Tournament Cancelled",
+            f"{event.title} has been cancelled by the organizer.",
+            statuses=("accepted", "pending", "waitlist"),
+            email=True,
+            exclude_user_id=user.pk,
+        )
+    elif action == "ongoing":
+        notify_tournament_participants(
+            event,
+            "Tournament Started",
+            f"{event.title} has officially started.",
+            email=False,
+            exclude_user_id=user.pk,
+        )
     return f"Tournament status: {event.phase}."

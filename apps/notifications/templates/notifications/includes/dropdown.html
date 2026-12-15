@@ -1,0 +1,93 @@
+<div class="dropdown arena-notification-dropdown"
+     id="arenaNotifications"
+     data-feed-url="{% url 'notifications:dropdown' %}">
+
+    <button class="icon-button notification-button"
+            id="notificationBell"
+            type="button"
+            data-bs-toggle="dropdown"
+            data-bs-auto-close="outside"
+            aria-expanded="false"
+            aria-label="Notifications">
+
+        <i class="bi bi-bell"></i>
+
+        <span id="notificationCount"
+              class="arena-notification-count"
+              hidden>
+            0
+        </span>
+
+    </button>
+
+    <div class="dropdown-menu dropdown-menu-end
+                arena-notification-menu"
+         aria-labelledby="notificationBell">
+
+        <div class="notification-menu-header">
+
+            <h2>Notifications</h2>
+
+            <form method="post"
+                  action="{% url 'notifications:action' 'read-all' %}"
+                  data-notification-ajax>
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="notification-text-button">
+                    Mark all as read
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="notification-menu-filters">
+
+            <button type="button"
+                    class="active"
+                    data-notification-filter="all"
+                    aria-pressed="true">
+                All
+            </button>
+
+            <button type="button"
+                    data-notification-filter="unread"
+                    aria-pressed="false">
+                Unread
+            </button>
+
+        </div>
+
+        <div id="notificationMenuStatus"
+             class="notification-menu-status"
+             role="status"
+             hidden>
+        </div>
+
+        <div id="notificationMenuItems"
+             class="notification-menu-items">
+
+            <div class="notification-empty">
+
+                <span class="spinner-border spinner-border-sm"></span>
+
+                <p>Loading notifications...</p>
+
+            </div>
+
+        </div>
+
+        <div class="notification-menu-footer">
+
+            <a href="{% url 'notifications:list' %}">
+                View All Notifications
+                <i class="bi bi-arrow-right"></i>
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

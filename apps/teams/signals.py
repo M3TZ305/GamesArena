@@ -1,6 +1,9 @@
 from django.db.models.signals import post_save, pre_save, post_delete
 from django.dispatch import receiver
 
+from apps.notifications.services.events import (
+    notify_tournament_participants,
+)
 from apps.tournaments.models import Tournament, TournamentRegistration
 from django.utils import timezone
 from .models import CareerEvent, TeamMembership, TeamReadiness, TournamentRoster
@@ -47,6 +50,16 @@ def retire_checks(sender, instance, raw, created, **kwargs):
         return
     if instance.status == "completed" and instance.winner_id and getattr(instance, "old_winner", None) != instance.winner_id:
         instance.winner.activity.create(message=f"Won {instance.title}.")
+        if not created and not instance.season_key:
+            notify_tournament_participants(
+                instance,
+                "Tournament Results Announced",
+                (
+                    f"{instance.title} has concluded. "
+                    f"Congratulations to {instance.winner.name} "
+                    "for winning the championship!"
+                ),
+            )
     if created:
         return
     checks = TeamReadiness.objects.filter(entry__tournament=instance, current=True)

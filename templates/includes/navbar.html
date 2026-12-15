@@ -103,15 +103,9 @@
                 </form>
 
                 <!-- Notifications -->
-                <button class="icon-button notification-button"
-                        type="button"
-                        aria-label="Notifications"
-                        title="Notifications — coming soon"
-                        disabled>
-
-                    <i class="bi bi-bell"></i>
-
-                </button>
+                {% if user.is_authenticated %}
+                    {% include "notifications/includes/dropdown.html" %}
+                {% endif %}
 
                 <!-- Theme Toggle -->
                 <button class="icon-button"

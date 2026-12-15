@@ -1,4 +1,6 @@
+from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.db.models import Q
 from django.urls import reverse
 
 from ..models import Notification
@@ -7,6 +9,7 @@ from .email import (
     send_application_approved,
     send_application_rejected,
     send_application_submitted,
+    send_event_email,
     send_organizer_revoked,
 )
 from .in_app import (
@@ -123,3 +126,117 @@ def organizer_role_revoked(user):
         email_args=(user,),
         mandatory=True,
     )
+
+def notify_gaming_event(
+    *,
+    recipient,
+    title,
+    message,
+    category,
+    url="",
+    email=True,
+):
+    player_card = getattr(recipient, "player_card", None)
+
+    if (
+        not recipient.is_active
+        or (
+            player_card is not None
+            and player_card.demo_index is not None
+        )
+    ):
+        return None
+
+    return dispatch_notification(
+        recipient=recipient,
+        title=title,
+        message=message,
+        category=category,
+        url=url,
+        email_sender=send_event_email if email else None,
+        email_args=(recipient, title, message),
+    )
+
+
+def notify_team(
+    recipient,
+    team,
+    title,
+    message,
+    *,
+    email=True,
+):
+    return notify_gaming_event(
+        recipient=recipient,
+        title=title,
+        message=message,
+        category=Notification.Category.TEAM,
+        url=team.get_absolute_url(),
+        email=email,
+    )
+
+
+def notify_tournament(
+    recipient,
+    event,
+    title,
+    message,
+    *,
+    email=True,
+):
+    return notify_gaming_event(
+        recipient=recipient,
+        title=title,
+        message=message,
+        category=Notification.Category.TOURNAMENT,
+        url=event.get_absolute_url(),
+        email=email,
+    )
+
+
+def tournament_recipients(
+    event,
+    statuses=("accepted",),
+):
+    User = get_user_model()
+
+    return User.objects.filter(
+        Q(
+            appearances__entry__tournament=event,
+            appearances__entry__status__in=statuses,
+        )
+        | Q(
+            led_teams__registrations__tournament=event,
+            led_teams__registrations__status__in=statuses,
+        ),
+        is_active=True,
+    ).distinct()
+
+
+def notify_tournament_participants(
+    event,
+    title,
+    message,
+    *,
+    statuses=("accepted",),
+    email=True,
+    exclude_user_id=None,
+):
+    recipients = tournament_recipients(
+        event,
+        statuses=statuses,
+    )
+
+    if exclude_user_id is not None:
+        recipients = recipients.exclude(
+            pk=exclude_user_id
+        )
+
+    for recipient in recipients.iterator():
+        notify_tournament(
+            recipient,
+            event,
+            title,
+            message,
+            email=email,
+        )

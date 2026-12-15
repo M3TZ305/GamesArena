@@ -1,0 +1,37 @@
+{% extends "notifications/emails/base_email.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<h2 style="text-align:center; font-size:25px;">
+
+    {{ title }}
+
+</h2>
+
+<p>Hello, <strong>{{ name }}</strong>!</p>
+
+<div style="padding:20px;
+            background:#f5f7fa;
+            border:1px solid #dce3eb;
+            border-radius:8px;">
+
+    {{ message|linebreaksbr }}
+
+</div>
+
+<p style="margin-top:25px;">
+
+    Sign in to your GameArena account for more information.
+
+</p>
+
+<p style="font-size:13px; color:#475569;">
+
+    You can manage optional email notifications
+    from your profile settings.
+
+</p>
+
+{% endblock %}
