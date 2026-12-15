@@ -40,6 +40,13 @@
     <!-- Global CSS -->
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
 
+    {% if user.is_authenticated %}
+
+        <link rel="stylesheet"
+              href="{% static 'notifications/css/notifications.css' %}">
+
+    {% endif %}
+
     {% block extra_css %}{% endblock %}
 </head>
 
@@ -66,6 +73,12 @@
 
     <!-- Global JavaScript -->
     <script src="{% static 'js/base.js' %}"></script>
+
+    {% if user.is_authenticated %}
+
+        <script src="{% static 'notifications/js/notifications.js' %}"></script>
+
+    {% endif %}
 
     {% block extra_js %}{% endblock %}
 

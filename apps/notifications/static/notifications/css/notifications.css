@@ -1,0 +1,422 @@
+.notification-button {
+    position: relative;
+}
+
+.arena-notification-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    display: grid;
+    place-items: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 4px;
+    border: 2px solid var(--arena-navbar);
+    border-radius: 20px;
+    background: var(--arena-danger);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.arena-notification-count[hidden],
+.notification-menu-status[hidden] {
+    display: none !important;
+}
+
+.arena-notification-menu.dropdown-menu {
+    width: min(390px, calc(100vw - 32px));
+    padding: 0;
+    border: 1px solid var(--arena-border);
+    border-radius: 12px;
+    background: var(--arena-surface);
+    color: var(--arena-text);
+    box-shadow: var(--arena-shadow);
+}
+
+.notification-menu-header,
+.notification-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 17px;
+}
+
+.notification-menu-header h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.notification-text-button,
+.notification-title-button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--arena-primary);
+    text-align: left;
+    font-weight: 600;
+}
+
+.notification-text-button {
+    font-size: 12px;
+}
+
+.notification-menu-filters {
+    display: flex;
+    gap: 8px;
+    padding: 0 17px 12px;
+    border-bottom: 1px solid var(--arena-border);
+}
+
+.notification-menu-filters button {
+    padding: 6px 15px;
+    border: 1px solid var(--arena-border);
+    border-radius: 20px;
+    background: transparent;
+    color: var(--arena-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.notification-menu-filters button.active {
+    border-color: var(--arena-primary);
+    background: var(--arena-primary-soft);
+    color: var(--arena-primary);
+}
+
+.notification-menu-items {
+    max-height: 380px;
+    overflow-y: auto;
+}
+
+.notification-menu-status {
+    padding: 10px 17px;
+    color: var(--arena-danger);
+    font-size: 12px;
+}
+
+.notification-menu-item,
+.notification-history-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 16px;
+    border: 0;
+    border-bottom: 1px solid var(--arena-border);
+    background: transparent;
+    color: var(--arena-text);
+    text-align: left;
+}
+
+.notification-menu-item:hover {
+    background: var(--arena-surface-hover);
+}
+
+.notification-menu-item.unread,
+.notification-history-item.unread {
+    background: var(--arena-primary-soft);
+}
+
+.notification-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--arena-border);
+    border-radius: 10px;
+    background: var(--arena-bg);
+    color: var(--arena-primary);
+    font-size: 20px;
+}
+
+.notification-item-content {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.notification-item-content strong {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.notification-item-content p {
+    margin: 5px 0;
+    color: var(--arena-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.notification-item-content small {
+    color: var(--arena-muted);
+    font-size: 10px;
+}
+
+.notification-unread-dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    margin-top: 7px;
+    border-radius: 50%;
+    background: var(--arena-primary);
+}
+
+.notification-menu-footer {
+    padding: 15px;
+    text-align: center;
+}
+
+.notification-menu-footer a {
+    color: var(--arena-primary);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.notification-empty {
+    padding: 32px 20px;
+    color: var(--arena-muted);
+    text-align: center;
+}
+
+.notification-empty > i {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--arena-primary);
+    font-size: 36px;
+}
+
+.notification-empty h3 {
+    font-size: 16px;
+}
+
+.notification-empty p {
+    margin: 8px 0 0;
+    font-size: 13px;
+}
+
+/* Notification history */
+
+.notification-page {
+    min-height: 80vh;
+    padding: 45px 0 70px;
+}
+
+.notification-container {
+    max-width: 1100px;
+}
+
+.notification-page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.notification-eyebrow {
+    color: var(--arena-primary);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.notification-page-heading h1 {
+    margin: 7px 0;
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 800;
+}
+
+.notification-page-heading p {
+    margin: 0;
+    color: var(--arena-muted);
+    font-size: 14px;
+}
+
+.notification-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    padding: 20px 10px;
+    border: 1px solid var(--arena-border);
+    border-radius: 12px;
+    background: var(--arena-surface);
+}
+
+.notification-stat i {
+    color: var(--arena-primary);
+    font-size: 23px;
+}
+
+.notification-stat strong {
+    font-size: 29px;
+    font-weight: 800;
+}
+
+.notification-stat span {
+    color: var(--arena-muted);
+    font-size: 13px;
+}
+
+.notification-panel {
+    border: 1px solid var(--arena-border);
+    border-radius: 12px;
+    background: var(--arena-surface);
+    box-shadow: var(--arena-shadow);
+}
+
+.notification-filter-form {
+    padding: 22px;
+    margin: 0;
+}
+
+.notification-filter-form .form-label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.notification-filter-form .form-control,
+.notification-filter-form .form-select {
+    min-height: 43px;
+    border-color: var(--arena-border);
+    background-color: var(--arena-bg);
+    color: var(--arena-text);
+    font-size: 13px;
+}
+
+.notification-toolbar {
+    border-top: 1px solid var(--arena-border);
+    border-bottom: 1px solid var(--arena-border);
+}
+
+.notification-toolbar > span {
+    color: var(--arena-muted);
+    font-size: 13px;
+}
+
+.notification-history-item {
+    align-items: center;
+    padding: 21px;
+}
+
+.notification-history-item .notification-icon {
+    width: 50px;
+    height: 50px;
+}
+
+.notification-title-button {
+    color: var(--arena-text);
+    font-size: 15px;
+}
+
+.notification-title-button:hover {
+    color: var(--arena-primary);
+}
+
+.notification-history-item .notification-item-content p {
+    font-size: 13px;
+    white-space: pre-wrap;
+}
+
+.notification-item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    color: var(--arena-muted);
+    font-size: 11px;
+}
+
+.notification-unread-label {
+    color: var(--arena-primary);
+    font-weight: 700;
+}
+
+.notification-pagination {
+    display: flex;
+    justify-content: center;
+    padding: 22px;
+}
+
+.notification-pagination .page-link {
+    border-color: var(--arena-border);
+    background: var(--arena-bg);
+    color: var(--arena-text);
+    font-size: 13px;
+}
+
+.notification-pagination .active .page-link {
+    border-color: var(--arena-primary);
+    background: var(--arena-primary);
+    color: var(--arena-primary-contrast);
+}
+
+/* Profile preferences */
+
+.notification-preference {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    border: 1px solid var(--arena-border);
+    border-radius: 10px;
+    background: var(--arena-bg);
+}
+
+.notification-preference h3 {
+    margin-bottom: 5px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.notification-preference .form-check {
+    margin-bottom: 0;
+}
+
+.notification-preference .form-check-input {
+    width: 42px;
+    height: 23px;
+}
+
+@media (max-width: 575px) {
+    .notification-page {
+        padding: 25px 0 45px;
+    }
+
+    .notification-stat {
+        padding: 16px 6px;
+    }
+
+    .notification-stat strong {
+        font-size: 22px;
+    }
+
+    .notification-history-item {
+        gap: 9px;
+        padding: 15px 12px;
+    }
+
+    .notification-history-item .notification-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+    }
+
+    .notification-filter-form {
+        padding: 12px;
+    }
+
+    .notification-preference {
+        gap: 10px;
+        padding: 15px;
+    }
+
+    .notification-menu-header {
+        padding: 13px;
+    }
+}

@@ -1,0 +1,70 @@
+{% for notification in notifications %}
+
+    <form method="post"
+          action="{% url 'notifications:item_action' notification.pk 'open' %}"
+          data-notification-ajax>
+
+        {% csrf_token %}
+
+        <button type="submit"
+                class="notification-menu-item
+                       {% if not notification.is_read %}unread{% endif %}">
+
+            <div class="notification-icon">
+
+                {% if notification.category == "team" %}
+                    <i class="bi bi-people"></i>
+
+                {% elif notification.category == "tournament" %}
+                    <i class="bi bi-trophy"></i>
+
+                {% elif notification.category == "match" %}
+                    <i class="bi bi-controller"></i>
+
+                {% elif notification.category == "organizer" %}
+                    <i class="bi bi-shield-check"></i>
+
+                {% elif notification.category == "account" %}
+                    <i class="bi bi-person"></i>
+
+                {% else %}
+                    <i class="bi bi-bell"></i>
+                {% endif %}
+
+            </div>
+
+            <div class="notification-item-content">
+
+                <strong>{{ notification.title }}</strong>
+
+                <p>{{ notification.message|truncatechars:110 }}</p>
+
+                <small>
+                    {{ notification.created_at|timesince }} ago
+                </small>
+
+            </div>
+
+            {% if not notification.is_read %}
+                <span class="notification-unread-dot"
+                      aria-label="Unread">
+                </span>
+            {% endif %}
+
+        </button>
+
+    </form>
+
+{% empty %}
+
+    <div class="notification-empty">
+
+        <i class="bi bi-bell-slash"></i>
+
+        <h3>You're all caught up</h3>
+
+        <p>No notifications to display.</p>
+
+    </div>
+
+{% endfor %}

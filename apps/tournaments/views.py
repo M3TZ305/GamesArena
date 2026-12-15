@@ -12,6 +12,9 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from apps.notifications.services.events import (
+    notify_tournament_participants,
+)
 from .discovery import discover
 from apps.games.models import Game
 from . import services
@@ -133,6 +136,14 @@ def edit(request, slug=None):
     event = get_object_or_404(Tournament.objects.select_for_update(), slug=slug, organizer=request.user,
                               status__in=["draft", "open", "closed"]) if slug else None
     game = Game.objects.filter(slug=request.GET.get("game"), is_active=True).first()
+    previous_schedule = None
+    if event and event.status != "draft":
+        previous_schedule = (
+            event.start_date,
+            event.end_date,
+            event.check_in_start,
+            event.check_in_end,
+        )
     form = TournamentForm(request.POST if request.method == "POST" else None, request.FILES or None,
                           instance=event, initial={} if event else {"game": game})
     if request.method == "POST" and form.is_valid():
@@ -142,6 +153,27 @@ def edit(request, slug=None):
             obj.status = "open"
         obj.save()
         form.save_prizes(obj)
+        new_schedule = (
+            obj.start_date,
+            obj.end_date,
+            obj.check_in_start,
+            obj.check_in_end,
+        )
+        if (
+            previous_schedule is not None
+            and previous_schedule != new_schedule
+        ):
+            notify_tournament_participants(
+                obj,
+                "Tournament Schedule Updated",
+                (
+                    f"The competition or check-in schedule "
+                    f"for {obj.title} has changed. "
+                    "Please review the updated tournament details."
+                ),
+                statuses=("accepted", "pending", "waitlist"),
+                exclude_user_id=request.user.pk,
+            )
         messages.success(request, "Draft saved." if obj.status == "draft" else "Tournament saved.")
         return redirect(obj)
     steps = [

@@ -186,6 +186,7 @@ def edit_profile(request):
 
         if form.is_valid():
             profile = form.save()
+            form.save_notification_preferences(user)
 
             card, _ = PlayerCard.objects.get_or_create(
                 user=user

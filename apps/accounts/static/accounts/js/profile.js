@@ -527,7 +527,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
     initializeFields();
 
+    const editSection = new URLSearchParams(
+        window.location.search
+    ).get("edit");
+
     if (modalElement.dataset.openOnLoad === "true") {
         modal.show();
+
+    } else if (editSection === "notifications") {
+        modalElement.addEventListener(
+            "shown.bs.modal",
+            () => {
+                const tab = document.getElementById(
+                    "edit-notifications-tab"
+                );
+
+                if (tab) {
+                    bootstrap.Tab.getOrCreateInstance(tab).show();
+                }
+            },
+            { once: true }
+        );
+
+        modal.show();
+
+        const url = new URL(window.location.href);
+
+        url.searchParams.delete("edit");
+
+        window.history.replaceState(
+            window.history.state,
+            "",
+            url
+        );
     }
 });

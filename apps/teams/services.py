@@ -4,6 +4,8 @@ from django.db import connection, transaction
 from django.db.models import F
 from django.utils import timezone
 
+from apps.notifications.services.events import notify_team
+
 from .models import CareerEvent, Team, TeamMembership
 from . import readiness
 
@@ -70,6 +72,20 @@ def act(team_id, actor, action, data):
         if team.requests.filter(user=player, status="pending").exists():
             raise ValidationError("There is already a pending request.")
         team.requests.create(user=player, kind=action)
+        if action == "invite":
+            notify_team(
+                player,
+                team,
+                "New Team Invitation",
+                f"{team.name} has invited you to join their roster.",
+            )
+        else:
+            notify_team(
+                team.captain,
+                team,
+                "New Join Request",
+                f"{player.username} has requested to join {team.name}.",
+            )
         return "Invitation sent." if action == "invite" else "Join request sent."
     if action in {"accept", "decline", "cancel"}:
         entry = team.requests.select_for_update().filter(pk=data.get("id"), status="pending").first()
@@ -91,6 +107,40 @@ def act(team_id, actor, action, data):
         entry.status = {"accept": "accepted", "decline": "rejected", "cancel": "cancelled"}[action]
         entry.responded_at = timezone.now()
         entry.save()
+        if action in {"accept", "decline"}:
+            recipient_user = (
+                team.captain
+                if entry.kind == "invite"
+                else entry.user
+            )
+            status = entry.get_status_display().lower()
+            request_type = (
+                "invitation"
+                if entry.kind == "invite"
+                else "join request"
+            )
+            notify_team(
+                recipient_user,
+                team,
+                f"Team Request {status.title()}",
+                (
+                    f"The {request_type} involving "
+                    f"{entry.user.username} and {team.name} "
+                    f"has been {status}."
+                ),
+            )
+        elif action == "cancel":
+            recipient_user = (
+                entry.user
+                if entry.kind == "invite"
+                else team.captain
+            )
+            notify_team(
+                recipient_user,
+                team,
+                "Team Request Cancelled",
+                f"A pending request involving {team.name} was cancelled.",
+            )
         return f"Request {entry.get_status_display().lower()}."
     if action in {"remove", "leave", "transfer"}:
         if locked(team):
@@ -104,8 +154,30 @@ def act(team_id, actor, action, data):
             team.save(update_fields=["captain"])
             CareerEvent.objects.create(player=member.user, team=team, team_name=team.name, action="captain")
             team.activity.create(message=f"{member.user} became captain.")
+            notify_team(
+                member.user,
+                team,
+                "Team Leadership Transferred",
+                f"You are now the captain of {team.name}.",
+            )
             return "Leadership transferred."
-        team.activity.create(message=f"{member.user} left the roster.")
+        removed_user = member.user
+        team.activity.create(
+            message=f"{removed_user} left the roster.")
         member.delete()
+        if action == "remove":
+            notify_team(
+                removed_user,
+                team,
+                "Team Membership Update",
+                f"You have been removed from {team.name}.",
+            )
+        elif action == "leave":
+            notify_team(
+                team.captain,
+                team,
+                "Player Left Team",
+                f"{removed_user.username} has left {team.name}.",
+            )
         return "Roster updated."
     raise ValidationError("Unknown team action.")

@@ -1,10 +1,13 @@
 from django.contrib import admin
 
+from .forms import NotificationAdminForm
 from .models import Notification, NotificationPreference
 
 
 @admin.register(Notification)
 class NotificationAdmin(admin.ModelAdmin):
+    form = NotificationAdminForm
+
     list_display = (
         "title",
         "recipient",

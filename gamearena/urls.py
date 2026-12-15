@@ -25,6 +25,7 @@ urlpatterns = [
     path("teams/", include("apps.teams.urls")),
     path("tournaments/", include("apps.tournaments.urls")),
     path("accounts/", include("apps.accounts.urls")),
+    path("notifications/", include("apps.notifications.urls")),
     path("", include("apps.main.urls")),
 ]
 

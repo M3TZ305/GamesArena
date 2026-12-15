@@ -156,3 +156,24 @@ def notify_after_commit(sender, *args):
             )
 
     transaction.on_commit(deliver)
+
+
+def send_event_email(user, title, message):
+    name = user.first_name or user.username
+
+    return send_email(
+        subject=f"GameArena | {title}",
+        recipient=user.email,
+        template="notification",
+        context={
+            "name": name,
+            "title": title,
+            "message": message,
+        },
+        text_content=(
+            f"Hello {name},\n\n"
+            f"{title}\n\n"
+            f"{message}\n\n"
+            "Sign in to GameArena for more details."
+        ),
+    )

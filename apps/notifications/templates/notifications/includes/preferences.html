@@ -1,0 +1,99 @@
+{{ form.preferences_present }}
+
+<div class="notification-preference mb-3">
+
+    <div class="notification-icon">
+        <i class="bi bi-bell"></i>
+    </div>
+
+    <div class="flex-grow-1">
+
+        <h3>In-app Notifications</h3>
+
+        <p class="profile-muted mb-0">
+            Receive optional updates about your teams,
+            tournaments and gaming activities.
+        </p>
+
+    </div>
+
+    <div class="form-check form-switch">
+
+        {{ form.in_app_enabled }}
+
+        <label class="visually-hidden"
+               for="{{ form.in_app_enabled.id_for_label }}">
+
+            Enable in-app notifications
+
+        </label>
+
+    </div>
+
+</div>
+
+<div class="profile-field-error"
+     data-error-for="in_app_enabled">
+
+    {{ form.in_app_enabled.errors }}
+
+</div>
+
+<div class="notification-preference mb-3">
+
+    <div class="notification-icon">
+        <i class="bi bi-envelope"></i>
+    </div>
+
+    <div class="flex-grow-1">
+
+        <h3>Email Notifications</h3>
+
+        <p class="profile-muted mb-0">
+            Receive optional gaming updates
+            through your registered email address.
+        </p>
+
+    </div>
+
+    <div class="form-check form-switch">
+
+        {{ form.email_enabled }}
+
+        <label class="visually-hidden"
+               for="{{ form.email_enabled.id_for_label }}">
+
+            Enable email notifications
+
+        </label>
+
+    </div>
+
+</div>
+
+<div class="profile-field-error"
+     data-error-for="email_enabled">
+
+    {{ form.email_enabled.errors }}
+
+</div>
+
+<div class="profile-privacy-note mt-4">
+
+    <i class="bi bi-shield-check"></i>
+
+    <div>
+
+        <strong>Mandatory account notifications</strong>
+
+        <p class="profile-muted mt-2 mb-0">
+
+            Email verification, password recovery,
+            organizer application decisions and important
+            account updates cannot be disabled.
+
+        </p>
+
+    </div>
+
+</div>

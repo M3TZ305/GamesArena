@@ -8,6 +8,9 @@ from django import forms
 from django.core.files.base import ContentFile
 from PIL import Image, ImageOps
 
+from apps.notifications.forms import NotificationPreferencesForm
+from apps.notifications.services.in_app import get_preferences
+
 COUNTRY_CHOICES = [("", "Select your country")] + sorted(
     [(country.name, country.name) for country in pycountry.countries],
     key=lambda choice: choice[1],
@@ -89,7 +92,7 @@ def prepare_image(upload, max_mb, dimensions):
     )
 
 
-class ProfileEditForm(forms.Form):
+class ProfileEditForm(NotificationPreferencesForm):
     first_name = forms.CharField(
         min_length=2,
         max_length=30,
@@ -196,6 +199,23 @@ class ProfileEditForm(forms.Form):
             "steam_profile": profile.steam_profile,
             "public_profile": bool(card and card.public),
         }
+
+        preferences = get_preferences(user)
+        initial.update(
+            {
+                "in_app_enabled": (
+                    preferences.in_app_enabled
+                    if preferences is not None
+                    else True
+                ),
+                "email_enabled": (
+                    preferences.email_enabled
+                    if preferences is not None
+                    else True
+                ),
+                "preferences_present": True,
+            }
+        )
 
         initial.update(kwargs.pop("initial", {}))
 
