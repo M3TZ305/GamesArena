@@ -1,3 +1,4 @@
+<div class="cup-stats">{% for name,count in analytics %}<div><small>{{ name }}</small><strong>{{ count }}</strong></div>{% endfor %}</div>
 <div class="ga-box">
 <div class="cup-top"><h2>Organizer controls</h2><a href="{% url 'tournaments:export' event.slug %}"><i class="bi bi-download"></i> Export CSV</a></div>
 <form method="post" action="{% url 'tournaments:action' event.slug %}" class="ga-actions">{% csrf_token %}<input type="hidden" name="panel" value="manage">

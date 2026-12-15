@@ -12,7 +12,7 @@ class TournamentForm(ModeFormMixin, forms.ModelForm):
 
     class Meta:
         model = Tournament
-        fields = ["title", "game", "game_mode", "max_teams", "prize_pool", "registration_start",
+        fields = ["title", "game", "game_mode", "max_teams", "entry_fee", "prize_pool", "registration_start",
                   "registration_end", "start_date", "banner", "description", "rules", "platform", "region", "mode", "venue", "end_date", "check_in_start", "check_in_end"]
         widgets = {
             "description": forms.Textarea(attrs={"rows": 3}),
@@ -20,20 +20,24 @@ class TournamentForm(ModeFormMixin, forms.ModelForm):
             **{key: forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"})
                for key in ("registration_start", "registration_end", "start_date", "end_date", "check_in_start", "check_in_end")},
         }
-        labels = {"prize_pool": "Prize pool (SAR)", "max_teams": "Bracket size",
+        help_texts = {"entry_fee": "Per team, for display only. No payment is collected."}
+        labels = {"entry_fee": "Team entry fee (SAR)", "prize_pool": "Prize pool (SAR)", "max_teams": "Bracket size",
                   "start_date": "Tournament start", "registration_start": "Registration opens",
                   "registration_end": "Registration closes"}
 
+    def clean_entry_fee(self):
+        return self.cleaned_data.get("entry_fee") or 0
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for key in ("mode", "region"):
+        for key in ("mode", "region", "entry_fee"):
             self.fields[key].required = False
         if self.instance.pk:
             for prize in self.instance.prizes.all():
                 self.initial[("first", "second", "third")[prize.place - 1]] = prize.amount
         self.fields["game"].queryset = self.fields["game"].queryset.filter(is_active=True)
         if self.instance.pk and self.instance.registrations.exists():
-            for name in ("game", "game_mode", "max_teams", "registration_start", "registration_end", "start_date", "end_date", "check_in_start", "check_in_end", "platform", "mode", "region"):
+            for name in ("entry_fee", "game", "game_mode", "max_teams", "registration_start", "registration_end", "start_date", "end_date", "check_in_start", "check_in_end", "platform", "mode", "region"):
                 self.fields[name].disabled = True
 
     def clean_registration_end(self):

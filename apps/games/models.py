@@ -120,6 +120,8 @@ class PlayerGameProfile(models.Model):
     skill = models.CharField(max_length=20, choices=SKILLS)
     region = models.CharField(max_length=16, choices=REGIONS)
     language = models.CharField(max_length=32)
+    goal = models.CharField(max_length=16, blank=True, choices=[
+        ("casual", "Casual"), ("competitive", "Competitive"), ("events", "Tournament focused")])
     availability = models.CharField(max_length=80)
     looking = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)

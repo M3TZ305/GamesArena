@@ -14,10 +14,15 @@
 {% if opt.entry.status != "rejected" %}<button name="action" value="withdraw" data-confirm="Withdraw from this event?">Withdraw entry</button>{% endif %}
 {% else %}
 <progress value="{{ opt.score }}" max="100" aria-label="Readiness"></progress>
-{% for label,ok in opt.checks %}<div class="ga-row">{{ label }}<span class="{% if ok %}ga-note{% endif %}">{% if ok %}&#10003; Ready{% else %}Missing{% endif %}</span></div>{% endfor %}
+{% for label,ok in opt.checks %}<div class="ga-row">{{ label }}<span class="{% if ok %}ga-note{% endif %}">{% if ok %}&#10003; Ready{% elif label == "Complete roster" %}<a href="{{ opt.team.get_absolute_url }}?tab=recruit">Recruit players</a>
+{% elif label == "No schedule conflict" %}<a href="{{ opt.team.get_absolute_url }}?tab=events">Review schedule</a>
+{% elif label == "Available slot" %}Check waitlist availability
+{% elif label == "No player on another entry" %}<a href="{{ opt.team.get_absolute_url }}?tab=roster">Review overlapping players</a>
+{% elif label == "Registration open" %}Check registration dates
+{% else %}Missing{% endif %}</span></div>{% endfor %}
 {% for other in opt.conflicts %}<p>Schedule conflict with <a href="{{ other.get_absolute_url }}">{{ other }}</a> on {{ other.start_date|date:"d M H:i" }}. This event starts {{ event.start_date|date:"d M H:i" }}.</p>{% endfor %}
 {% if opt.ready %}<button class="ga-btn" name="action" value="register">Register team</button>
 {% elif opt.can_wait %}<button class="ga-btn" name="action" value="waitlist">Join waitlist ({{ queue_size }})</button>
-{% elif opt.short %}<a href="{{ opt.team.get_absolute_url }}#roster">Invite players &rarr;</a> &middot; <a href="#players">Recruit here</a>{% endif %}
+{% elif opt.short %}<a href="{{ opt.team.get_absolute_url }}?tab=recruit">Invite players &rarr;</a> &middot; <a href="#players">Recruit here</a>{% endif %}
 {% endif %}</form></div>
 {% empty %}{% if not personal %}<div class="ga-box">{% if event.accepting %}<p>Captains can enter a roster of {{ event.capacity }} for {{ game }}.</p><a href="#players">Find or create a team &rarr;</a>{% else %}Registration unavailable.{% endif %}</div>{% endif %}{% endfor %}{% endif %}

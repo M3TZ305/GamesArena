@@ -1,0 +1,23 @@
+{% extends "arena/base.html" %}
+{% block arena %}
+<a href="{% if label == 'Games' %}{% url 'games:list' %}{% else %}{% url 'teams:list' %}{% endif %}">&larr; {{ label }}</a>
+<h1>{{ title }}<em>.</em></h1>
+<form class="ga-actions ga-box">
+{% for item in picks %}<label>Side {{ forloop.counter }}
+<select name="pick">{% for choice in options %}<option value="{{ choice.slug }}" {% if item == choice %}selected{% endif %}>{{ choice }}</option>{% endfor %}</select></label>{% endfor %}
+<button class="ga-btn">Compare</button></form>
+{% if rows %}
+<section class="ga-box">
+<div class="ga-columns">{% for item in picks %}<div><small>Side {{ forloop.counter }}</small>
+<h2><a href="{{ item.get_absolute_url }}">{{ item }}</a></h2>
+{% if item.game %}{{ item.game }} &middot; {{ item.format_label }} &middot; {{ item.skill }}
+<p>{% for seat in item.roster.all %}{{ seat.user }} ({{ seat.role|default:"Flex" }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>
+{% else %}{{ item.get_category_display }} &middot; {{ item.get_platform_display }}{% endif %}</div>{% endfor %}</div>
+{% for name,a,b,maximum in rows %}
+<div class="ga-row"><b>{{ a }}</b>{{ name }}<b>{{ b }}</b></div>
+<div class="duel-bars"><progress aria-label="{{ picks.0 }} {{ name }}" value="{{ a }}" max="{{ maximum }}"></progress>
+<progress aria-label="{{ picks.1 }} {{ name }}" value="{{ b }}" max="{{ maximum }}"></progress></div>
+{% endfor %}
+{% if label == "Games" %}<p>Activity counts new teams, tournaments and pending or accepted entries over seven days.</p>{% endif %}
+</section>{% else %}<p>Two {{ label|lower }} are needed for a comparison.</p>{% endif %}
+{% endblock %}

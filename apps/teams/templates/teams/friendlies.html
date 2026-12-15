@@ -1,0 +1,14 @@
+<section class="ga-box"><h2>Friendly challenges</h2>
+<p>Practice with a rival in the same game and mode. Times are in Riyadh. Friendlies do not affect standings.</p>
+{% if captain and rivals %}
+<form method="post" action="{% url 'teams:friendly' team.slug %}" class="ga-actions">{% csrf_token %}
+<label>Opponent<select name="guest" required>{% for rival in rivals %}<option value="{{ rival.slug }}">{{ rival }}</option>{% endfor %}</select></label>
+<label>Kickoff<input type="datetime-local" name="starts" required></label><button class="ga-btn" name="action" value="send">Send challenge</button></form>
+{% elif captain %}<p>No compatible rivals yet.</p>{% endif %}
+{% for row in friendlies %}
+<div class="ga-row"><div><b>{{ row.host }} vs {{ row.guest }}</b><br>{{ row.starts|date:"j M Y, H:i" }} · {{ row.get_status_display }}</div>
+{% if captain %}<form class="ga-actions" method="post" action="{% url 'teams:friendly' team.slug %}">{% csrf_token %}
+<input type="hidden" name="id" value="{{ row.pk }}">
+{% if row.guest_id == team.pk and row.status == "pending" %}<button name="action" class="ga-btn" value="accept">Accept</button><button name="action" value="decline">Decline</button>
+{% else %}<button name="action" value="cancel">Cancel</button>{% endif %}</form>{% endif %}</div>
+{% empty %}<p>No upcoming challenges.</p>{% endfor %}</section>

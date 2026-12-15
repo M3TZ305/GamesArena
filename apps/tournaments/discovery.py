@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.core.paginator import Paginator
 from django.db.models.functions import Coalesce
-from django.db.models import Count, Exists, F, OuterRef, Q, Subquery
+from django.db.models import Case, Count, Exists, F, OuterRef, Q, Subquery, When
 from django.shortcuts import render
 from django.utils import timezone
 
@@ -19,7 +19,7 @@ def discover(request, queryset):
         team__members__pk=user.pk, status__in=["pending", "accepted", "waitlist"],
         tournament__status__in=["open", "closed", "ongoing"],
     )
-    events = queryset.annotate(
+    events = queryset.select_related("winner").annotate(
         filled=Count("registrations", filter=Q(registrations__status="accepted")),
         waiting=Count("registrations", filter=Q(registrations__status="pending")),
         saved=Exists(user.saved_events.filter(tournament=OuterRef("pk"))) if user.is_authenticated
@@ -65,7 +65,13 @@ def discover(request, queryset):
         results = results.filter(start_date__date__gte=today,
                                  start_date__date__lt=today + timedelta(days=int(params["date"])))
     order = {"latest": "-created_at", "prize": "-prize_pool", "closing": "registration_end"}
-    results = results.order_by(order.get(params.get("sort"), "start_date"), "pk")
+    if not scope and params.get("sort") not in order:
+        results = results.order_by(
+            Case(When(status="ongoing", then=0), When(open_now, then=1),
+                 When(status__in=["open", "closed"], then=2), When(status="completed", then=3), default=4),
+            Case(When(status="completed", then="start_date")).desc(), "start_date", "pk")
+    else:
+        results = results.order_by(order.get(params.get("sort"), "-start_date" if scope == "completed" else "start_date"), "pk")
     teams = list(user.led_teams.annotate(size=Count("members")).select_related("game")) if user.is_authenticated else []
     if params.get("eligible"):
         ready = [t for t in teams if t.size == t.capacity]

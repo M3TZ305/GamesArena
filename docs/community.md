@@ -8,7 +8,9 @@ python manage.py seed_community --mode competition
 python manage.py runserver
 ```
 
-Open [Teams](http://127.0.0.1:8000/teams/) or [Players](http://127.0.0.1:8000/teams/community/players/). Example profiles include [Vortex](http://127.0.0.1:8000/teams/vortex/) and [RakanX](http://127.0.0.1:8000/teams/community/players/arena_rakanx/).
+Open [Teams](http://127.0.0.1:8000/teams/) or [Players](http://127.0.0.1:8000/teams/community/players/). Example profiles include [Vortex Five](http://127.0.0.1:8000/teams/vortex/) and [G-Rakan](http://127.0.0.1:8000/teams/community/players/g-rakan/).
+
+Existing demo databases can run `python manage.py refresh_demo_names` after migration. This retains IDs, team URLs and previous demo player links.
 
 ## Choose a mode before seeding
 
@@ -24,3 +26,14 @@ Running the command again skips an existing demo dataset, including when changin
 Publishing a card is optional for real accounts. Use Players to publish and the player page to hide it. Recruiting information is available to signed-in users for game profiles marked as looking for a team. Email, birth date and authentication records are excluded.
 
 Tournament participation uses the lineup captured on acceptance. The migration does not infer earlier lineups from current team membership. Historical records before installation without a saved lineup are excluded from player statistics.
+
+
+## Local competition season
+
+After seeding a full competition community, run `python manage.py seed_season` in a DEBUG SQLite environment.
+It upgrades the eight original cups, keeps their winners and redirects their previous URLs.
+The first run builds 88 completed events, four active events, four confirmed draws and 16 upcoming open cups.
+Use `python manage.py seed_season --watch` alongside the server for five-minute updates. A one-shot run catches
+up after a break. The simulation skips results with real participants and does not manage user-created events.
+All entry fees and awards are illustrative SAR values. No payment is taken. Podium splits are 55/30/15,
+with equal virtual shares for the players on each recorded tournament lineup.

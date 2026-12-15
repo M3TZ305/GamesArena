@@ -7,14 +7,23 @@
 {% include "tournaments/save.html" %}
 <div class="cup-kicker">{{ event.phase }} &middot; {{ game }} &middot; {{ event.device }} &middot; {{ event.format_label }}</div>
 <h1>{{ event }}</h1>
+<div>{% include "tournaments/fee.html" %}{% if event.season_key %} · Local simulation · Virtual prizes only{% elif event.entry_fee %} · No payments collected here{% endif %}</div>
 <div>{{ event.get_region_display }} &middot; {{ event.get_mode_display }} {{ event.venue }} &middot; Hosted by {{ event.organizer }}</div>
 <div class="cup-facts"><div><small>Prize pool</small><b>{{ event.prize_pool|floatformat:"-2g" }} SAR</b></div><div><small>Teams</small><b>{{ confirmed|length }}/{{ event.max_teams }}</b></div>
-<div>{% if event.checking_in %}<small>Check-in closes in</small><b data-clock="{{ event.check_in_end|date:'c' }}"></b>{% elif event.accepting %}<small>Registration closes in</small><b data-clock="{{ event.registration_end|date:'c' }}"></b>{% else %}<small>Start / Riyadh</small><b>{{ event.start_date|date:"j M, H:i" }}</b>{% endif %}</div></div>
+<div>{% if event.checking_in %}<small>Check-in closes in</small><b data-clock="{{ event.check_in_end|date:'c' }}"></b>{% elif event.accepting %}<small>Registration closes in</small><b data-clock="{{ event.registration_end|date:'c' }}"></b>{% elif event.status == 'open' and event.registration_start > now %}<small>Registration opens in</small><b data-clock="{{ event.registration_start|date:'c' }}"></b>
+{% elif event.check_in_start > now and event.status != 'cancelled' %}<small>Check-in opens in</small><b data-clock="{{ event.check_in_start|date:'c' }}"></b>
+{% elif event.start_date > now and event.status != 'cancelled' %}<small>Starts in</small><b data-clock="{{ event.start_date|date:'c' }}"></b>
+{% else %}<small>Start / Riyadh</small><b>{{ event.start_date|date:"j M, H:i" }}</b>{% endif %}</div></div>
 <div class="ga-actions">{% if owner %}<a class="ga-btn" href="#manage">Manage tournament</a>{% elif event.status == 'open' or event.status == 'closed' %}<a class="ga-btn" href="#entry">{% if personal %}My entry{% elif event.accepting %}Register team{% else %}Entry status{% endif %}</a>{% endif %}<button type="button" data-share><i class="bi bi-share"></i> Share</button></div>
 </header>
 <nav class="ga-tabs" data-tabs aria-label="Tournament sections">
-<a href="#overview">Overview</a><a href="#participants">Teams ({{ confirmed|length }})</a><a href="#players">Find players</a><a href="#bracket">Bracket</a><a href="#matches">Matches</a><a href="#rules">Rules</a><a href="#prizes">Prizes</a><a href="#announcements">Updates ({{ event.announcements.count }})</a><a href="#entry">My entry</a>{% if owner %}<a href="#manage">Manage</a>{% endif %}</nav>
+<a href="#overview">Overview</a>{% if room %}<a href="#room">War room</a>{% endif %}<a href="#participants">Teams ({{ confirmed|length }})</a><a href="#players">Find players</a><a href="#bracket">Bracket</a><a href="#matches">Matches</a><a href="#rules">Rules</a><a href="#prizes">Prizes</a><a href="#announcements">Updates ({{ event.announcements.count }})</a><a href="#entry">My entry</a>{% if owner %}<a href="#manage">Manage</a>{% endif %}</nav>
 <section data-panel id="overview">
+{% if rating %}<div class="ga-box"><h2>Organizer rating</h2>
+{% if rating.total %}<b>{{ rating.avg|floatformat:1 }} / 5</b> · {{ rating.total }} ratings{% else %}No ratings yet.{% endif %}
+{% if can_rate %}<form class="ga-actions" method="post" action="{% url 'tournaments:rate' event.slug %}">{% csrf_token %}
+<label>Rate this event <select name="score">{% for value in "54321" %}<option {% if my_rating.score|stringformat:"s" == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+<button class="ga-btn">Save rating</button></form>{% endif %}</div>{% endif %}
 <div class="ga-columns"><div class="ga-box"><h2>About this competition</h2>{{ event.description|linebreaks }}
 <div class="ga-row">Format <b>Single elimination</b></div>
 <div class="ga-row">Game <a href="{{ game.get_absolute_url }}">{{ game }} &nearr;</a></div>
@@ -43,9 +52,16 @@
 {% else %}<p>Recruitment is available during registration.</p>{% endif %}</section>
 <section data-panel id="bracket" class="ga-box"><h2>Bracket</h2>
 {% url 'matches:bracket' event.slug as bracket %}
+{% if standings %}
+<div class="ga-overline">Final standings · Virtual awards</div>
+{% for row in standings %}<div class="ga-row"><b>#{{ row.placement }}</b>
+<a href="{{ row.team.get_absolute_url }}">{{ row.team }}</a><strong>{{ row.award|floatformat:"-2g" }} SAR</strong></div>{% endfor %}
+{% elif draw %}{% include "tournaments/rounds.html" %}
+{% if event.status == "ongoing" %}<p>Competition ends in <b data-clock="{{ event.end_date|date:'c' }}"></b></p>{% endif %}
+{% endif %}
 {% if event.winner %}<h3>Champion &middot; {{ event.winner }}</h3>{% endif %}
-{% if bracket %}<a href="{{ bracket }}">Open bracket &rarr;</a>{% else %}<p>No bracket published. {{ confirmed|length }} of {{ event.max_teams }} slots confirmed.</p><a href="#participants">View teams</a>{% endif %}</section>
-<section data-panel id="matches" class="ga-box"><h2>Matches</h2>{% url 'matches:list' event.slug as fixtures %}{% if fixtures %}<a href="{{ fixtures }}">View fixtures</a>{% else %}<p>No fixtures published for this tournament.</p>{% endif %}</section>
+{% if bracket %}<a href="{{ bracket }}">Open bracket &rarr;</a>{% elif not standings and not draw %}<p>No bracket published. {{ confirmed|length }} of {{ event.max_teams }} slots confirmed.</p><a href="#participants">View teams</a>{% endif %}</section>
+<section data-panel id="matches" class="ga-box"><h2>Matches</h2>{% url 'matches:list' event.slug as fixtures %}{% if fixtures %}<a href="{{ fixtures }}">View fixtures</a>{% elif draw %}{% include "tournaments/rounds.html" %}{% else %}<p>No fixtures published for this tournament.</p>{% endif %}</section>
 <section data-panel id="rules" class="ga-box"><h2>Rules</h2>{{ event.rules|linebreaks }}</section>
 <section data-panel id="prizes" class="ga-box"><h2>Prize distribution</h2>
 {% for prize in event.prizes.all %}<div class="ga-row"><b>#{{ prize.place }}</b><progress class="cup-prize" value="{{ prize.amount }}" max="{{ event.prize_pool }}" aria-label="Prize share"></progress><b>{{ prize.amount|floatformat:"-2g" }} SAR</b></div>
@@ -57,6 +73,7 @@
 {% if owner %}<form method="post" action="{% url 'tournaments:action' event.slug %}">{% csrf_token %}<input type="hidden" name="panel" value="announcements"><input type="hidden" name="post" value="{{ post.pk }}"><details><summary>Edit</summary><textarea name="body" maxlength="1500" aria-label="Update text">{{ post.body }}</textarea><button name="action" value="edit_post">Save changes</button></details>
 <div class="ga-actions"><button name="action" value="pin">{% if post.pinned %}Unpin{% else %}Pin{% endif %}</button><button name="action" value="delete_post" data-confirm="Delete announcement?">Delete</button></div></form>{% endif %}</article>
 {% empty %}<p>No updates yet.</p>{% endfor %}</section>
+{% if room %}<section data-panel id="room">{% include "tournaments/room.html" %}</section>{% endif %}
 <section data-panel id="entry">{% include "tournaments/entry.html" %}</section>
 {% if owner %}<section data-panel id="manage">{% include "tournaments/manage.html" %}</section>{% endif %}
 </div>{% endblock %}

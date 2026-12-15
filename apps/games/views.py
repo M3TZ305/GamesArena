@@ -23,7 +23,23 @@ def detail(request, slug):
     if not game:
         from django.http import Http404
         raise Http404
-    return render(request, "games/detail.html", hub.hub(request, game))
+    response = render(request, "games/detail.html", hub.hub(request, game))
+    if game.is_active:
+        recent = [game.slug] + [g.slug for g in hub.recent(request) if g != game][:3]
+        response.set_signed_cookie("recent_games", "|".join(recent), max_age=30*86400,
+                                   httponly=True, samesite="Lax", secure=request.is_secure())
+    return response
+
+
+def compare(request):
+    games = [g for g in hub.collection(request.user) if g.is_active]
+    pools = hub.prize_totals()
+    for game in games:
+        game.metrics = [("Players", game.player_count), ("Teams", game.squads),
+                        ("Recruiting", game.recruiting_count), ("Open events", game.open_count),
+                        ("Live events", game.live), ("Activity / 7 days", game.activity),
+                        ("Total prizes (SAR)", pools.get(game.pk, 0))]
+    return render(request, "arena/comparison.html", hub.comparison(request, games, "Games"))
 
 
 @login_required

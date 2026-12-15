@@ -3,7 +3,7 @@ from collections import Counter
 from datetime import timedelta
 
 from django.core.paginator import Paginator
-from django.db.models import Count, F, Q, Sum
+from django.db.models import Case, Count, F, Q, Sum, When
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
@@ -88,7 +88,7 @@ def discover(request):
     games = collection(user)
     active = [g for g in games if g.is_active]
     favorites = [g for g in active if g.saved]
-    ranked = sorted(active, key=lambda g: (g.live, g.activity, g.open_count, g.fans, g.pk), reverse=True)
+    ranked = sorted(active, key=lambda g: (g.activity, g.live, g.open_count, g.fans, g.pk), reverse=True)
     suggested = sorted((g for g in ranked if not g.saved and g.relevance), key=lambda g: -g.relevance)[:3]
     groups = {
         "": ("All games", games),
@@ -131,7 +131,7 @@ def discover(request):
         for team in recruiting().filter(game_id__in=ids).select_related("game").order_by("-created_at")[:4]:
             updates.append((team, team.game, "Recruiting", team.created_at))
     return {
-        "slides": ranked[:4] if not filtered else [], "favorites": favorites if not filtered else [],
+        "recent": recent(request) if not filtered else [], "slides": ranked[:4] if not filtered else [], "favorites": favorites if not filtered else [],
         "updates": updates, "suggested": suggested if not filtered else [], "scope": scope,
         "page": page(request, rows), "tabs": [(k, label, len(items)) for k, (label, items) in groups.items()],
         "filters": [(key, label, options, query.get(key)) for key, label, options in filters],
@@ -144,12 +144,12 @@ def compatibility(profile, team):
 
     rules = []
     if profile.preferred_mode_id:
-        rules.append(("Mode", 20, profile.preferred_mode.team_size == team.capacity))
+        rules.append(("Mode", 15, profile.preferred_mode.team_size == team.capacity))
     wanted = {role.pk for role in team.wanted_roles.all()}
     roles = {role.pk for role in profile.roles.all()}
     if wanted and roles:
-        rules.append(("Role", 25, bool(wanted & roles)))
-    for field, weight in (("platform", 15), ("region", 10), ("skill", 15), ("language", 5)):
+        rules.append(("Role", 30, bool(wanted & roles)))
+    for field, weight in (("skill", 25), ("goal", 10)):
         value = getattr(team, field)
         if value and getattr(profile, field):
             rules.append((field.title(), weight, getattr(profile, field).casefold() == value.casefold()))
@@ -159,7 +159,7 @@ def compatibility(profile, team):
         windows = {w.lower() for _, w in slots[0].WINDOWS if w.lower() in words or w.lower()[:-1] in words}
         days = {d.lower() for _, d in slots[0].DAYS if d.lower() in words or d.lower()+"s" in words}
         if days or windows:
-            rules.append(("Play time", 10, any((not days or s.day.lower() in days) and
+            rules.append(("Play time", 20, any((not days or s.day.lower() in days) and
                           (not windows or s.window.lower() in windows) for s in slots)))
     if not rules:
         return None, []
@@ -184,6 +184,8 @@ def hub(request, game):
                "pool": events.aggregate(total=Sum("prize_pool"))["total"] or 0,
                "events": events.filter(status__in=["open", "ongoing", "closed"])[:4],
                "teams": positions.order_by("-created_at")[:4]}
+    if tab == "overview":
+        context.update(overview(user, game, profile, positions, events))
     if tab == "teams":
         if request.GET.get("open"):
             teams = positions.order_by("-created_at")
@@ -207,7 +209,9 @@ def hub(request, game):
                            ("platform", PlayerGameProfile.PLATFORMS), ("skill", PlayerGameProfile.SKILLS),
                            ("region", PlayerGameProfile.REGIONS))])
     if tab == "tournaments":
-        context["page"] = page(request, events)
+        context["page"] = page(request, events.order_by(
+            Case(When(status="ongoing", then=0), When(status="completed", then=2), default=1),
+            Case(When(status="completed", then="start_date")).desc(), "start_date", "pk"))
     if tab == "champions":
         context["page"] = page(request, events.filter(status="completed", winner__isnull=False)
                                .select_related("winner").order_by("-start_date"))
@@ -216,3 +220,71 @@ def hub(request, game):
             wins=Count("titles", filter=Q(titles__status="completed", titles__game=game))
         ).filter(wins__gt=0).order_by("-wins", "name"))
     return context
+
+
+def recent(request):
+    keys = request.get_signed_cookie("recent_games", default="", max_age=30*86400).split("|")[:4]
+    games = Game.objects.filter(is_active=True, slug__in=keys).in_bulk(field_name="slug")
+    return [games[k] for k in keys if k in games]
+
+
+def prize_totals():
+    return dict(Tournament.objects.exclude(status__in=["draft", "cancelled"]).order_by()
+                .values("game_id").annotate(pool=Sum("prize_pool")).values_list("game_id", "pool"))
+
+
+def comparison(request, items, label, load_details=None):
+    options = {item.slug: item for item in items}
+    chosen = list(dict.fromkeys(k for k in request.GET.getlist("pick")[:2] if k in options))
+    for key in options:
+        if len(chosen) == 2:
+            break
+        if key not in chosen:
+            chosen.append(key)
+    picks = [options[key] for key in chosen]
+    if load_details and picks:
+        details = load_details([p.pk for p in picks])
+        picks = [details[p.pk] for p in picks if p.pk in details]
+    rows = []
+    if len(picks) == 2:
+        for (name, a), (_, b) in zip(picks[0].metrics, picks[1].metrics):
+            rows.append((name, a, b, max(a, b, 1)))
+    return {"title": "Compare " + label.lower(), "label": label, "options": items,
+            "picks": picks, "rows": rows}
+
+
+def overview(user, game, profile, positions, events):
+    from apps.teams.models import TournamentRoster
+    from apps.tournaments.services import eligibility
+
+    played = TournamentRoster.objects.filter(entry__status="accepted", entry__tournament__game=game,
+        entry__tournament__status__in=["ongoing", "completed"])
+    titles = played.filter(entry__tournament__status="completed",
+                           entry__tournament__winner_id=F("entry__team_id"))
+    stars = titles.filter(player__player_card__public=True, player__is_active=True).values(
+        "player__username").annotate(total=Count("entry__tournament", distinct=True)).order_by(
+            "-total", "player__username")[:3]
+    info = {"stars": stars}
+    if not user.is_authenticated:
+        return info
+    squads = list(user.teams.filter(game=game).select_related("game", "game_mode"))
+    info.update(my_teams=squads, appearances=played.filter(player=user).count(),
+                titles=titles.filter(player=user).count())
+    if profile:
+        suggestions = []
+        for team in positions.exclude(pk__in=[s.pk for s in squads]).exclude(
+                pk__in=TournamentRegistration.objects.filter(status__in=["pending", "accepted"],
+                    tournament__status__in=["open", "closed", "ongoing"]).values("team_id")):
+            if profile.preferred_mode_id and profile.preferred_mode.team_size != team.capacity:
+                continue
+            team.score, team.reasons = compatibility(profile, team)
+            if team.score:
+                suggestions.append(team)
+        info["fits"] = sorted(suggestions, key=lambda t: -t.score)[:3]
+    now = timezone.now()
+    if squads:
+        for event in events.filter(status="open", registration_start__lte=now, registration_end__gt=now):
+            for team in squads:
+                if team.capacity == event.capacity and all(ok for _, ok in eligibility(event, team)):
+                    return dict(info, eligible=event, eligible_team=team)
+    return info

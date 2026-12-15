@@ -5,4 +5,6 @@
 {% if not locked and team.vacancies %}<form class="ga-actions" method="post" action="{% url 'teams:action' team.slug %}">{% csrf_token %}
 <input type="hidden" name="next" value="{{ request.get_full_path }}"><input name="username" required placeholder="Username" aria-label="Username" maxlength="150"><button class="ga-btn" name="action" value="invite">Invite player</button></form>{% endif %}{% endif %}</section>
 {% if captain %}{% if requests %}{% include "teams/inbox.html" with page=requests %}{% endif %}
-{% if not locked and team.vacancies %}{% include "teams/players.html" %}{% endif %}{% endif %}
+{% if not locked and team.vacancies %}<details class="ga-box"><summary>How recruitment fit works</summary>
+<p>Role 30% · Skill 25% · Practice time 20% · Mode 15% · Goal 10%. Only shared preferences count. Different modes are excluded.</p></details>
+{% include "teams/players.html" %}{% endif %}{% endif %}

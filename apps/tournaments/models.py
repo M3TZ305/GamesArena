@@ -52,6 +52,8 @@ class Tournament(models.Model):
     description = models.TextField(max_length=800)
     rules = models.TextField(max_length=3000)
     max_teams = models.PositiveSmallIntegerField(choices=[(n, f"{n} teams") for n in (4, 8, 16, 32)], default=8)
+    season_key = models.CharField(max_length=80, unique=True, null=True, editable=False)
+    entry_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0, validators=[MinValueValidator(0)])
     prize_pool = models.DecimalField(max_digits=10, decimal_places=2, default=0, validators=[MinValueValidator(0)])
     registration_start = models.DateTimeField()
     registration_end = models.DateTimeField()
@@ -62,6 +64,7 @@ class Tournament(models.Model):
     class Meta:
         ordering = ["start_date", "pk"]
         constraints = [
+            models.CheckConstraint(condition=models.Q(entry_fee__gte=0), name="nonnegative_entry_fee"),
             models.CheckConstraint(condition=models.Q(prize_pool__gte=0), name="nonnegative_pool"),
             models.CheckConstraint(condition=models.Q(registration_start__lt=models.F("registration_end"),
                                                        registration_end__lte=models.F("start_date")),
@@ -130,12 +133,17 @@ class TournamentRegistration(models.Model):
     status = models.CharField(max_length=10, choices=Status, default=Status.PENDING)
     checked_in_at = models.DateTimeField(null=True, blank=True)
     offer_until = models.DateTimeField(null=True, blank=True)
+    placement = models.PositiveSmallIntegerField(null=True, blank=True, editable=False)
     registered_at = models.DateTimeField(auto_now_add=True)
     reviewed_at = models.DateTimeField(null=True)
     rejection_reason = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["tournament", "team"], name="one_team_per_event")]
+        constraints = [
+            models.UniqueConstraint(fields=["tournament", "team"], name="one_team_per_event"),
+            models.UniqueConstraint(fields=["tournament", "placement"], name="one_team_per_place"),
+            models.CheckConstraint(condition=models.Q(placement__gte=1), name="positive_placement"),
+        ]
 
 
 class TournamentAnnouncement(models.Model):
@@ -164,3 +172,15 @@ class TournamentBookmark(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["tournament", "user"], name="unique_event_bookmark")]
+
+
+class TournamentRating(models.Model):
+    tournament = models.ForeignKey(Tournament, related_name="ratings", on_delete=models.CASCADE)
+    player = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    score = models.PositiveSmallIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["tournament", "player"], name="one_event_rating"),
+            models.CheckConstraint(condition=models.Q(score__range=(1, 5)), name="valid_event_rating"),
+        ]

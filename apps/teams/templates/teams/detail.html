@@ -2,6 +2,8 @@
 {% block hub %}
 <a class="th-back" href="{% url 'teams:list' %}">&larr; Teams</a>
 {% include "teams/hero.html" %}
+<div class="ga-actions"><a href="{% url 'teams:compare_teams' %}?pick={{ team.slug }}">Compare teams</a>
+<a href="{% url 'tournaments:calendar' %}?team={{ team.slug }}">Team calendar</a></div>
 {% if personal %}{% include "teams/inbox.html" with page=personal_list %}{% endif %}
 <nav class="th-tabs" aria-label="Team sections">{% for key,label in tabs %}<a href="?tab={{ key }}" {% if tab == key %}aria-current="page"{% endif %}>{{ label }}{% if key == "recruit" and waiting %} <b>{{ waiting }}</b>{% endif %}</a>{% endfor %}</nav>
 {% if tab == "overview" %}
@@ -23,6 +25,7 @@
 {% elif tab == "events" %}{% include "teams/events.html" %}
 {% elif tab == "trophies" %}{% include "teams/achievements.html" %}
 {% elif tab == "recruit" %}{% include "teams/recruitment.html" %}
+{% elif tab == "friendlies" %}{% include "teams/friendlies.html" %}
 {% elif tab == "manage" %}{% include "teams/management.html" %}
 {% elif tab == "activity" %}
 <section class="ga-box"><h2>Team activity</h2>

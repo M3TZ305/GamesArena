@@ -31,11 +31,11 @@ class CommunityTests(TestCase):
         self.assertContains(self.client.get(self.team.get_absolute_url()), self.card.get_absolute_url())
         for tab in ("overview", "games", "teams", "events", "badges", "activity"):
             response = self.client.get(self.card.get_absolute_url(), {"tab": tab})
-            self.assertContains(response, "RakanX")
+            self.assertContains(response, self.card.user.profile.gaming_name)
             self.assertNotContains(response, "@example.invalid")
         self.client.force_login(self.owner)
         self.assertContains(self.client.get(reverse("teams:compare"), {
-            "player": ["arena_rakanx", "arena_noxx"]}), "NoxX")
+            "player": [self.card.user.username, PlayerCard.objects.get(demo_index=2).user.username]}), "Omar")
 
     def test_opt_in(self):
         path = reverse("teams:player", args=[self.owner.username])
@@ -60,6 +60,72 @@ class CommunityTests(TestCase):
         self.assertTrue(player.career.filter(action="left").exists())
 
 
+    def test_names_and_legacy_links(self):
+        self.assertFalse(PlayerCard.objects.filter(user__username__startswith="arena_").exists())
+        user = self.card.user
+        old = "arena_rakanx"
+        user.username = old
+        user.email = old + "@example.invalid"
+        user.save()
+        call_command("refresh_demo_names")
+        call_command("refresh_demo_names")
+        user.refresh_from_db()
+        self.assertEqual(user.username, "g-rakan")
+        self.assertRedirects(self.client.get(reverse("teams:player", args=[old])), self.card.get_absolute_url())
+        self.assertEqual(user.appearances.count(), 1)
+
+    def test_calendar_comparisons_and_recent(self):
+        game = self.team.game
+        self.client.force_login(self.card.user)
+        self.assertContains(self.client.get(game.get_absolute_url()), "Your arena")
+        self.assertContains(self.client.get(reverse("games:list")), "Recently viewed")
+        for route in ("games:compare", "teams:compare_teams"):
+            self.assertContains(self.client.get(reverse(route)), "duel-bars")
+        event = self.team.titles.get()
+        for view in ("month", "week"):
+            response = self.client.get(reverse("tournaments:calendar"), {
+                "team": self.team.slug, "view": view, "date": event.start_date.date().isoformat()})
+            self.assertContains(response, event.title)
+        self.assertContains(self.client.get(reverse("tournaments:list"), {"scope": "completed"}), self.team.name)
+
+    def test_watch_privacy_and_passport(self):
+        event = self.team.titles.get()
+        url = reverse("tournaments:rate", args=[event.slug])
+        self.client.force_login(self.owner)
+        self.client.post(reverse("teams:watch", args=[self.card.user.username]), {"watch": "yes"})
+        self.assertContains(self.client.get(reverse("teams:community"), {"watching": 1}), self.card.user.username)
+        self.assertNotContains(self.client.get(event.get_absolute_url()), "Tournament passport")
+        self.assertEqual(self.client.post(url, {"score": 5}).status_code, 404)
+        self.client.force_login(self.card.user)
+        self.assertContains(self.client.get(event.get_absolute_url()), "Tournament passport")
+        for score in (3, 5, 9):
+            self.client.post(url, {"score": score})
+        self.assertEqual(event.ratings.get().score, 5)
+        self.assertContains(self.client.get(event.get_absolute_url()), "5.0 / 5")
+
+    def test_friendly_requires_both_captains(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        rival = Team.objects.get(tag="RVN")
+        url = reverse("teams:friendly", args=[self.team.slug])
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.post(url).status_code, 404)
+        self.client.force_login(self.team.captain)
+        starts = timezone.localtime() + timedelta(days=2)
+        self.client.post(url, {"action": "send", "guest": rival.slug, "starts": starts.strftime("%Y-%m-%dT%H:%M")})
+        row = self.team.outgoing_friendlies.get()
+        self.client.post(url, {"action": "accept", "id": row.pk})
+        row.refresh_from_db()
+        self.assertEqual(row.status, "pending")
+        self.client.force_login(rival.captain)
+        self.assertContains(self.client.get(rival.get_absolute_url(), {"tab": "friendlies"}), "Accept")
+        self.client.post(reverse("teams:friendly", args=[rival.slug]), {"action": "accept", "id": row.pk})
+        query = {"team": rival.slug, "date": starts.date().isoformat()}
+        self.assertContains(self.client.get(reverse("tournaments:calendar"), query), "vs Vortex Five")
+        self.client.logout()
+        self.assertNotContains(self.client.get(reverse("tournaments:calendar"), query), "vs Vortex Five")
+
+
 class RecruitmentTests(TestCase):
     def test_vacancies_and_invites(self):
         call_command("seed_community", mode="recruitment")
@@ -69,4 +135,4 @@ class RecruitmentTests(TestCase):
         self.client.force_login(team.captain)
         target = team.requests.get(kind="invite").user
         response = self.client.get(reverse("teams:compare"), {"player": target.username, "team": team.slug})
-        self.assertContains(response, "Invite to STRIKE")
+        self.assertContains(response, "Invite to Strike Force")

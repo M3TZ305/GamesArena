@@ -1,0 +1,8 @@
+<div class="ga-overline">Season draw · Riyadh time</div>
+{% for stage,starts,a,b,winner in draw %}
+<div class="ga-row">
+<div><b>{{ stage }}</b><br><small>{{ starts|date:"j M, H:i" }}</small></div>
+{% if a %}<div><a href="{{ a.get_absolute_url }}">{{ a }}</a> vs <a href="{{ b.get_absolute_url }}">{{ b }}</a></div>
+{% else %}<small>Decided after the semifinals</small>{% endif %}
+{% if winner %}<strong>{{ winner }} won</strong>{% elif starts <= now %}<em>In progress</em>{% else %}<small>Scheduled</small>{% endif %}
+</div>{% endfor %}

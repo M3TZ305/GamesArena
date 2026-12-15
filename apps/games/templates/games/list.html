@@ -2,6 +2,8 @@
 {% block arena %}
 <div class="gx">
 <header class="gx-heading"><h1>Games<em>.</em></h1>{% if perms.games.add_game %}<a class="ga-btn" href="{% url 'games:create' %}">+ Add game</a>{% endif %}</header>
+<div class="ga-actions"><a href="{% url 'games:compare' %}"><i class="bi bi-bar-chart"></i> Compare games</a>
+{% if recent %}<small>Recently viewed</small>{% for g in recent %}<a href="{{ g.get_absolute_url }}">{{ g }}</a>{% endfor %}{% endif %}</div>
 {% if slides %}
 <section class="gx-reel" aria-label="Featured games">
 {% for game in slides %}{% include "games/banner.html" with directory=True %}{% endfor %}
