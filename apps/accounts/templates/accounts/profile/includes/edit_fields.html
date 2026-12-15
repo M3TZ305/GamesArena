@@ -1,0 +1,467 @@
+{% if form.non_field_errors %}
+    <div class="alert alert-danger">
+        {{ form.non_field_errors }}
+    </div>
+{% endif %}
+
+<ul class="nav profile-tabs edit-tabs"
+    id="editProfileTabs"
+    role="tablist">
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active"
+                id="edit-personal-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#edit-personal-pane"
+                type="button"
+                role="tab"
+                aria-controls="edit-personal-pane"
+                aria-selected="true">
+
+            <i class="bi bi-person me-1"></i>
+            Personal
+
+        </button>
+    </li>
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link"
+                id="edit-gaming-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#edit-gaming-pane"
+                type="button"
+                role="tab"
+                aria-controls="edit-gaming-pane"
+                aria-selected="false">
+
+            <i class="bi bi-controller me-1"></i>
+            Gaming
+
+        </button>
+    </li>
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link"
+                id="edit-images-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#edit-images-pane"
+                type="button"
+                role="tab"
+                aria-controls="edit-images-pane"
+                aria-selected="false">
+
+            <i class="bi bi-images me-1"></i>
+            Images
+
+        </button>
+    </li>
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link"
+                id="edit-privacy-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#edit-privacy-pane"
+                type="button"
+                role="tab"
+                aria-controls="edit-privacy-pane"
+                aria-selected="false">
+
+            <i class="bi bi-shield-lock me-1"></i>
+            Privacy
+
+        </button>
+    </li>
+
+</ul>
+
+<div class="tab-content">
+
+    <div class="tab-pane fade show active"
+         id="edit-personal-pane"
+         role="tabpanel"
+         aria-labelledby="edit-personal-tab">
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+
+                <label class="form-label"
+                       for="{{ form.first_name.id_for_label }}">
+                    First Name
+                </label>
+
+                {{ form.first_name }}
+
+                <div class="profile-field-error"
+                     data-error-for="first_name">
+                    {{ form.first_name.errors }}
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label class="form-label"
+                       for="{{ form.last_name.id_for_label }}">
+                    Last Name
+                </label>
+
+                {{ form.last_name }}
+
+                <div class="profile-field-error"
+                     data-error-for="last_name">
+                    {{ form.last_name.errors }}
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label class="form-label">Username</label>
+
+                <input type="text"
+                       class="form-control"
+                       value="{{ person.username }}"
+                       disabled>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label class="form-label">Email Address</label>
+
+                <input type="email"
+                       class="form-control"
+                       value="{{ person.email }}"
+                       disabled>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label class="form-label">Date of Birth</label>
+
+                <input type="text"
+                       class="form-control"
+                       value="{{ profile.date_of_birth|date:'d F Y' }}"
+                       disabled>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label class="form-label"
+                       for="{{ form.country.id_for_label }}">
+                    Country
+                </label>
+
+                {{ form.country }}
+
+                <div class="profile-field-error"
+                     data-error-for="country">
+                    {{ form.country.errors }}
+                </div>
+
+            </div>
+
+            <div class="col-12">
+
+                <label class="form-label"
+                       for="{{ form.bio.id_for_label }}">
+                    Biography
+                </label>
+
+                {{ form.bio }}
+
+                <div class="profile-field-meta">
+                    <span>Tell other players about yourself.</span>
+                    <span id="profileBioCounter">0 / 500</span>
+                </div>
+
+                <div class="profile-field-error"
+                     data-error-for="bio">
+                    {{ form.bio.errors }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="tab-pane fade"
+         id="edit-gaming-pane"
+         role="tabpanel"
+         aria-labelledby="edit-gaming-tab">
+
+        <div class="row g-3">
+
+            <div class="col-12">
+
+                <label class="form-label"
+                       for="{{ form.gaming_name.id_for_label }}">
+
+                    <i class="bi bi-controller me-1"></i>
+                    Gaming Name
+
+                </label>
+
+                {{ form.gaming_name }}
+
+                <div class="profile-field-error"
+                     data-error-for="gaming_name">
+                    {{ form.gaming_name.errors }}
+                </div>
+
+            </div>
+
+            <div class="col-12">
+
+                <label class="form-label"
+                       for="{{ form.discord_username.id_for_label }}">
+
+                    <i class="bi bi-discord me-1"></i>
+                    Discord Username
+
+                </label>
+
+                {{ form.discord_username }}
+
+                <div class="profile-field-error"
+                     data-error-for="discord_username">
+                    {{ form.discord_username.errors }}
+                </div>
+
+            </div>
+
+            <div class="col-12">
+
+                <label class="form-label"
+                       for="{{ form.steam_profile.id_for_label }}">
+
+                    <i class="bi bi-steam me-1"></i>
+                    Steam Profile
+
+                </label>
+
+                {{ form.steam_profile }}
+
+                <div class="profile-field-meta">
+                    Enter a valid Steam Community profile URL.
+                </div>
+
+                <div class="profile-field-error"
+                     data-error-for="steam_profile">
+                    {{ form.steam_profile.errors }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="tab-pane fade"
+         id="edit-images-pane"
+         role="tabpanel"
+         aria-labelledby="edit-images-tab">
+
+        <div class="profile-image-editor">
+
+            <h3>Profile Picture</h3>
+
+            <div class="profile-avatar-editor">
+
+                <div class="profile-avatar-preview"
+                     data-image-preview="avatar"
+                     data-original="{% if profile.avatar %}{{ profile.avatar.url }}{% endif %}">
+
+                    <img alt="Avatar preview"
+                         {% if profile.avatar %}
+                             src="{{ profile.avatar.url }}"
+                         {% else %}
+                             hidden
+                         {% endif %}>
+
+                    <i class="bi bi-person-fill"
+                       data-image-placeholder
+                       {% if profile.avatar %}hidden{% endif %}>
+                    </i>
+
+                </div>
+
+                <div class="flex-grow-1">
+
+                    <label class="form-label"
+                           for="{{ form.avatar.id_for_label }}">
+                        Upload Avatar
+                    </label>
+
+                    {{ form.avatar }}
+
+                    <div class="profile-field-meta">
+                        JPG, PNG or WebP. Maximum 2 MB.
+                    </div>
+
+                    <div class="profile-field-error"
+                         data-error-for="avatar">
+                        {{ form.avatar.errors }}
+                    </div>
+
+                    {% if profile.avatar %}
+
+                        <div class="form-check mt-2">
+
+                            {{ form.remove_avatar }}
+
+                            <label class="form-check-label"
+                                   for="{{ form.remove_avatar.id_for_label }}">
+                                Remove current avatar
+                            </label>
+
+                        </div>
+
+                    {% endif %}
+
+                    <div class="profile-field-error"
+                         data-error-for="remove_avatar">
+                        {{ form.remove_avatar.errors }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="profile-image-editor mt-4">
+
+            <h3>Cover Image</h3>
+
+            <div class="profile-cover-preview"
+                 data-image-preview="cover_image"
+                 data-original="{% if profile.cover_image %}{{ profile.cover_image.url }}{% endif %}">
+
+                <img alt="Cover preview"
+                     {% if profile.cover_image %}
+                         src="{{ profile.cover_image.url }}"
+                     {% else %}
+                         hidden
+                     {% endif %}>
+
+                <div data-image-placeholder
+                     {% if profile.cover_image %}hidden{% endif %}>
+
+                    <i class="bi bi-image"></i>
+                    <span>No cover image selected</span>
+
+                </div>
+
+            </div>
+
+            <label class="form-label mt-3"
+                   for="{{ form.cover_image.id_for_label }}">
+                Upload Cover Image
+            </label>
+
+            {{ form.cover_image }}
+
+            <div class="profile-field-meta">
+                JPG, PNG or WebP. Maximum 5 MB.
+            </div>
+
+            <div class="profile-field-error"
+                 data-error-for="cover_image">
+                {{ form.cover_image.errors }}
+            </div>
+
+            {% if profile.cover_image %}
+
+                <div class="form-check mt-2">
+
+                    {{ form.remove_cover }}
+
+                    <label class="form-check-label"
+                           for="{{ form.remove_cover.id_for_label }}">
+                        Remove current cover image
+                    </label>
+
+                </div>
+
+            {% endif %}
+
+            <div class="profile-field-error"
+                 data-error-for="remove_cover">
+                {{ form.remove_cover.errors }}
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="tab-pane fade"
+         id="edit-privacy-pane"
+         role="tabpanel"
+         aria-labelledby="edit-privacy-tab">
+
+        <div class="profile-privacy-card">
+
+            <div class="profile-security-icon">
+                <i class="bi bi-globe"></i>
+            </div>
+
+            <div class="flex-grow-1">
+
+                <h3>Public Player Profile</h3>
+
+                <p class="profile-muted mb-0">
+                    Allow other players to discover your public player card,
+                    gaming statistics and competitive history.
+                </p>
+
+            </div>
+
+            <div class="form-check form-switch">
+
+                {{ form.public_profile }}
+
+                <label class="visually-hidden"
+                       for="{{ form.public_profile.id_for_label }}">
+                    Make my player profile public
+                </label>
+
+            </div>
+
+        </div>
+
+        <div class="profile-field-error"
+             data-error-for="public_profile">
+            {{ form.public_profile.errors }}
+        </div>
+
+        <div class="profile-privacy-note mt-3">
+
+            <i class="bi bi-shield-check"></i>
+
+            <div>
+
+                <strong>Your private information</strong>
+
+                <p class="profile-muted mb-0">
+                    Your email address, real name and date of birth
+                    are not displayed on your public player card.
+                </p>
+
+                <p class="profile-muted mt-2 mb-0">
+                    Hiding your player card does not remove your
+                    participation information from team rosters
+                    or tournament pages.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

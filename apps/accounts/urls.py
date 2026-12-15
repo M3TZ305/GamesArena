@@ -1,6 +1,11 @@
 from django.urls import path
 
-from . import auth_views, registration_views, views
+from . import (
+    auth_views,
+    profile_views,
+    registration_views,
+    views,
+)
 from .rate_limits import rate_limit
 
 app_name = "accounts"
@@ -119,6 +124,22 @@ urlpatterns = [
             methods=("GET",),
         )(registration_views.check_username),
         name="check_username",
+    ),
+
+    path(
+        "profile/",
+        profile_views.my_profile,
+        name="profile",
+    ),
+
+    path(
+        "profile/edit/",
+        rate_limit(
+            "profile_edit",
+            30,
+            900,
+        )(profile_views.edit_profile),
+        name="edit_profile",
     ),
 
     path(

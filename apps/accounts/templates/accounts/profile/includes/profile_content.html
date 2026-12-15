@@ -1,0 +1,614 @@
+<div class="profile-hero">
+
+    <div class="profile-cover">
+
+        {% if profile.cover_image %}
+            <img src="{{ profile.cover_image.url }}"
+                 alt="Profile cover">
+        {% else %}
+            <div class="profile-cover-default">
+                GAMEARENA
+            </div>
+        {% endif %}
+
+    </div>
+
+    <div class="profile-identity">
+
+        <div class="profile-avatar">
+
+            {% if profile.avatar %}
+                <img src="{{ profile.avatar.url }}"
+                     alt="Profile picture">
+            {% else %}
+                <i class="bi bi-person-fill"></i>
+            {% endif %}
+
+        </div>
+
+        <div class="profile-identity-info">
+
+            <h2>{{ profile.gaming_name|default:person.username }}</h2>
+
+            <p>@{{ person.username }}</p>
+
+            <span class="profile-role">
+                {{ role }}
+            </span>
+
+            {% if profile.country %}
+                <span class="profile-location">
+                    <i class="bi bi-geo-alt"></i>
+                    {{ profile.country }}
+                </span>
+            {% endif %}
+
+        </div>
+
+        <div class="profile-actions">
+
+            <button type="button"
+                    class="btn btn-primary"
+                    data-bs-toggle="modal"
+                    data-bs-target="#editProfileModal">
+
+                <i class="bi bi-pencil-square me-1"></i>
+                Edit Profile
+
+            </button>
+
+            {% if player_card.public %}
+                <a href="{% url 'teams:player' person.username %}"
+                   class="btn btn-outline-secondary">
+
+                    <i class="bi bi-box-arrow-up-right me-1"></i>
+                    Public Profile
+
+                </a>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <div class="profile-stats">
+
+        <div class="profile-stat">
+            <i class="bi bi-people"></i>
+            <strong>{{ stats.teams }}</strong>
+            <span>Teams</span>
+        </div>
+
+        <div class="profile-stat">
+            <i class="bi bi-controller"></i>
+            <strong>{{ stats.games }}</strong>
+            <span>Games</span>
+        </div>
+
+        <div class="profile-stat">
+            <i class="bi bi-calendar-event"></i>
+            <strong>{{ stats.tournaments }}</strong>
+            <span>Tournaments</span>
+        </div>
+
+        <div class="profile-stat">
+            <i class="bi bi-trophy"></i>
+            <strong>{{ stats.titles }}</strong>
+            <span>Titles Won</span>
+        </div>
+
+    </div>
+
+</div>
+
+<ul class="nav profile-tabs"
+    id="profileTabs"
+    role="tablist">
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active"
+                id="overview-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#overview-pane"
+                data-profile-tab
+                type="button"
+                role="tab"
+                aria-controls="overview-pane"
+                aria-selected="true">
+
+            <i class="bi bi-grid me-1"></i>
+            Overview
+
+        </button>
+    </li>
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link"
+                id="personal-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#personal-pane"
+                data-profile-tab
+                type="button"
+                role="tab"
+                aria-controls="personal-pane"
+                aria-selected="false">
+
+            <i class="bi bi-person me-1"></i>
+            Personal
+
+        </button>
+    </li>
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link"
+                id="gaming-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#gaming-pane"
+                data-profile-tab
+                type="button"
+                role="tab"
+                aria-controls="gaming-pane"
+                aria-selected="false">
+
+            <i class="bi bi-controller me-1"></i>
+            Gaming
+
+        </button>
+    </li>
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link"
+                id="security-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#security-pane"
+                data-profile-tab
+                type="button"
+                role="tab"
+                aria-controls="security-pane"
+                aria-selected="false">
+
+            <i class="bi bi-shield-lock me-1"></i>
+            Security
+
+        </button>
+    </li>
+
+</ul>
+
+<div class="tab-content">
+
+    <div class="tab-pane fade show active"
+         id="overview-pane"
+         role="tabpanel"
+         aria-labelledby="overview-tab">
+
+        <div class="row g-4">
+
+            <div class="col-lg-8">
+
+                <div class="profile-card mb-4">
+
+                    <h3>
+                        <i class="bi bi-person-lines-fill"></i>
+                        About Me
+                    </h3>
+
+                    {% if profile.bio %}
+                        <p class="profile-bio">{{ profile.bio }}</p>
+                    {% else %}
+                        <p class="profile-muted">
+                            You haven't added a biography yet.
+                        </p>
+                    {% endif %}
+
+                </div>
+
+                {% if role == "Player" %}
+
+                    <div class="profile-card">
+
+                        <h3>
+                            <i class="bi bi-trophy"></i>
+                            Organizer Requirements
+                        </h3>
+
+                        <p class="profile-muted">
+                            Complete these requirements to become an organizer.
+                        </p>
+
+                        <div class="profile-requirements">
+
+                            {% for requirement in organizer_requirements %}
+
+                                <div class="profile-requirement">
+
+                                    {% if requirement.completed %}
+
+                                        <i class="bi bi-check-circle-fill profile-success"></i>
+
+                                    {% else %}
+
+                                        <i class="bi bi-circle profile-muted"></i>
+
+                                    {% endif %}
+
+                                    <span>{{ requirement.label }}</span>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <a href="{% url 'accounts:organizer_overview' %}"
+                           class="btn btn-outline-primary mt-3">
+
+                            Become an Organizer
+                            <i class="bi bi-arrow-right ms-1"></i>
+
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <div class="profile-card mb-4">
+
+                    <h3>Profile Completion</h3>
+
+                    <div class="profile-completion-value">
+                        {{ completion.percentage }}%
+                    </div>
+
+                    <div class="progress profile-progress"
+                         role="progressbar"
+                         aria-label="Profile completion"
+                         aria-valuenow="{{ completion.percentage }}"
+                         aria-valuemin="0"
+                         aria-valuemax="100">
+
+                        <div class="progress-bar"
+                             style="width: {{ completion.percentage }}%">
+                        </div>
+
+                    </div>
+
+                    {% if completion.missing %}
+
+                        <p class="profile-muted mt-3">
+                            Missing information:
+                        </p>
+
+                        <ul class="profile-missing">
+
+                            {% for item in completion.missing %}
+                                <li>{{ item }}</li>
+                            {% endfor %}
+
+                        </ul>
+
+                    {% else %}
+
+                        <p class="profile-success mt-3 mb-0">
+                            <i class="bi bi-check-circle-fill"></i>
+                            Your profile is complete.
+                        </p>
+
+                    {% endif %}
+
+                    <button class="btn btn-outline-primary w-100 mt-3"
+                            type="button"
+                            data-bs-toggle="modal"
+                            data-bs-target="#editProfileModal">
+
+                        Edit Profile
+
+                    </button>
+
+                </div>
+
+                <div class="profile-card">
+
+                    <h3>Account Status</h3>
+
+                    <div class="profile-detail">
+                        <span>Role</span>
+                        <strong>{{ role }}</strong>
+                    </div>
+
+                    <div class="profile-detail">
+                        <span>Member since</span>
+                        <strong>{{ person.date_joined|date:"M Y" }}</strong>
+                    </div>
+
+                    <div class="profile-detail">
+
+                        <span>Email</span>
+
+                        {% if email_verified %}
+                            <strong class="profile-success">Verified</strong>
+                        {% else %}
+                            <strong class="profile-muted">Not verified</strong>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="profile-detail">
+
+                        <span>Player card</span>
+
+                        {% if player_card.public %}
+                            <strong class="profile-success">Public</strong>
+                        {% else %}
+                            <strong>Private</strong>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="tab-pane fade"
+         id="personal-pane"
+         role="tabpanel"
+         aria-labelledby="personal-tab">
+
+        <div class="profile-card">
+
+            <h3>
+                <i class="bi bi-person-vcard"></i>
+                Personal Information
+            </h3>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <div class="profile-information">
+                        <span>First Name</span>
+                        <strong>{{ person.first_name|default:"Not provided" }}</strong>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="profile-information">
+                        <span>Last Name</span>
+                        <strong>{{ person.last_name|default:"Not provided" }}</strong>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="profile-information">
+                        <span>Username</span>
+                        <strong>{{ person.username }}</strong>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="profile-information">
+                        <span>Email Address</span>
+                        <strong>{{ person.email }}</strong>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="profile-information">
+                        <span>Date of Birth</span>
+
+                        <strong>
+                            {{ profile.date_of_birth|date:"d F Y"|default:"Not provided" }}
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="profile-information">
+                        <span>Country</span>
+                        <strong>{{ profile.country|default:"Not provided" }}</strong>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="tab-pane fade"
+         id="gaming-pane"
+         role="tabpanel"
+         aria-labelledby="gaming-tab">
+
+        <div class="profile-card mb-4">
+
+            <h3>
+                <i class="bi bi-controller"></i>
+                Gaming Identity
+            </h3>
+
+            <div class="profile-detail">
+
+                <span>Gaming name</span>
+
+                <strong>
+                    {{ profile.gaming_name|default:"Not provided" }}
+                </strong>
+
+            </div>
+
+            <div class="profile-detail">
+
+                <span>
+                    <i class="bi bi-discord me-1"></i>
+                    Discord
+                </span>
+
+                <strong>
+                    {{ profile.discord_username|default:"Not connected" }}
+                </strong>
+
+            </div>
+
+            <div class="profile-detail">
+
+                <span>
+                    <i class="bi bi-steam me-1"></i>
+                    Steam
+                </span>
+
+                {% if profile.steam_profile %}
+                    <a href="{{ profile.steam_profile }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+
+                        View Steam Profile
+                        <i class="bi bi-box-arrow-up-right"></i>
+
+                    </a>
+                {% else %}
+                    <strong>Not connected</strong>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="profile-card">
+
+            <h3>Competitive Profile</h3>
+
+            {% if player_card.public %}
+
+                <p class="profile-muted">
+                    Your player card is visible in the community.
+                </p>
+
+                <a href="{% url 'teams:player' person.username %}"
+                   class="btn btn-outline-primary">
+
+                    View Public Profile
+
+                </a>
+
+            {% else %}
+
+                <p class="profile-muted">
+                    Your player card is currently private.
+                    You can publish it through Edit Profile.
+                </p>
+
+            {% endif %}
+
+            <a href="{% url 'teams:list' %}"
+               class="btn btn-outline-secondary">
+
+                Explore Teams
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="tab-pane fade"
+         id="security-pane"
+         role="tabpanel"
+         aria-labelledby="security-tab">
+
+        <div class="profile-card">
+
+            <h3>
+                <i class="bi bi-shield-lock"></i>
+                Account Security
+            </h3>
+
+            <div class="profile-security-row">
+
+                <div class="profile-security-icon">
+                    <i class="bi bi-envelope-check"></i>
+                </div>
+
+                <div class="flex-grow-1">
+
+                    <strong>Email Verification</strong>
+
+                    <p class="profile-muted mb-0">
+                        {{ person.email }}
+                    </p>
+
+                </div>
+
+                {% if email_verified %}
+                    <span class="profile-success">Verified</span>
+                {% else %}
+                    <span class="profile-muted">Not verified</span>
+                {% endif %}
+
+            </div>
+
+            <div class="profile-security-row">
+
+                <div class="profile-security-icon">
+                    <i class="bi bi-key"></i>
+                </div>
+
+                <div class="flex-grow-1">
+
+                    <strong>Password</strong>
+
+                    <p class="profile-muted mb-0">
+                        Update your account password.
+                    </p>
+
+                </div>
+
+                <a href="{% url 'accounts:password_change' %}"
+                   class="btn btn-outline-primary btn-sm">
+
+                    Change Password
+
+                </a>
+
+            </div>
+
+            <div class="profile-security-row">
+
+                <div class="profile-security-icon">
+                    <i class="bi bi-eye"></i>
+                </div>
+
+                <div class="flex-grow-1">
+
+                    <strong>Profile Visibility</strong>
+
+                    <p class="profile-muted mb-0">
+                        Manage the visibility of your player card.
+                    </p>
+
+                </div>
+
+                <button type="button"
+                        class="btn btn-outline-primary btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editProfileModal"
+                        data-edit-tab="edit-privacy-tab">
+
+                    Manage
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
