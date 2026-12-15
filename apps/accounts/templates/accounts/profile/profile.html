@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Profile | GameArena{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="profile-page">
+
+    <div class="container profile-container">
+
+        <div class="profile-page-heading">
+
+            <div>
+                <span class="profile-eyebrow">
+                    YOUR GAMING IDENTITY
+                </span>
+
+                <h1>My Profile</h1>
+
+                <p>
+                    Manage your personal information and gaming identity.
+                </p>
+            </div>
+
+        </div>
+
+        <div id="profileNotification"
+             role="status"
+             aria-live="polite"
+             class="alert d-none">
+        </div>
+
+        <div id="profileContent">
+
+            {% include "accounts/profile/includes/profile_content.html" %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% include "accounts/profile/includes/edit_modal.html" %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'accounts/js/profile.js' %}"></script>
+{% endblock %}

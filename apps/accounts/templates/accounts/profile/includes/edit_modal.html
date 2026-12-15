@@ -1,0 +1,87 @@
+<div class="modal fade profile-modal"
+     id="editProfileModal"
+     tabindex="-1"
+     aria-labelledby="editProfileTitle"
+     aria-hidden="true"
+     data-open-on-load="{{ open_edit|yesno:'true,false,false' }}">
+
+    <div class="modal-dialog modal-xl
+                modal-dialog-centered modal-dialog-scrollable
+                modal-fullscreen-sm-down">
+
+        <form id="editProfileForm"
+              class="modal-content"
+              method="post"
+              action="{% url 'accounts:edit_profile' %}"
+              enctype="multipart/form-data"
+              novalidate>
+
+            {% csrf_token %}
+
+            <div class="modal-header">
+
+                <div>
+
+                    <h2 class="modal-title fs-5"
+                        id="editProfileTitle">
+
+                        <i class="bi bi-pencil-square me-2"></i>
+                        Edit Profile
+
+                    </h2>
+
+                    <p class="profile-muted mb-0 mt-1">
+                        Manage your personal information and gaming identity.
+                    </p>
+
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <div id="profileFormAlert"
+                     class="alert alert-danger d-none"
+                     role="alert">
+                </div>
+
+                <div id="editProfileFields">
+
+                    {% include "accounts/profile/includes/edit_fields.html" %}
+
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">
+
+                    Cancel
+
+                </button>
+
+                <button type="submit"
+                        id="saveProfileButton"
+                        class="btn btn-primary">
+
+                    <i class="bi bi-check-lg me-1"></i>
+                    Save Changes
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
