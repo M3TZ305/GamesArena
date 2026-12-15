@@ -134,7 +134,7 @@ def compare(request):
     return render(request, "teams/compare.html", {
         "title": "Compare players", "picks": picks, "choices": choices[:2], "teams": led, "target": team,
         "options": PlayerCard.objects.filter(public=True, user__is_active=True).select_related(
-            "user").order_by("user__username"),
+            "user__profile").order_by("user__username"),
     })
 
 

@@ -33,7 +33,7 @@
 {% if tab == "games" or tab == "overview" %}
 {% if favorites %}<div class="th-pills">Favorites {% for game in favorites %}<a href="{{ game.get_absolute_url }}">{{ game }}</a>{% endfor %}</div>{% endif %}
 {% for p in card.games %}<section class="ga-box"><div class="ga-overline">Game identity</div>
-<h2><a href="{{ p.game.get_absolute_url }}">{{ p.game }}</a> &middot; {{ p.alias }}</h2>
+<h2><a href="{{ p.game.get_absolute_url }}">{{ p.game }}</a> &middot; {{ card.identity|default:p.alias }}</h2>
 <p>{{ p.preferred_mode.name|default:"Any mode" }} &middot; {{ p.skill }} &middot; {{ p.platform }}</p>
 <div class="th-pills">{% for role in p.roles.all %}<b>{{ role }}</b>{% endfor %}</div>
 {% if p in card.open_profiles %}<em>Looking for a team</em><p>{{ p.language }} &middot; {{ p.region }} &middot; {{ p.availability }}</p>

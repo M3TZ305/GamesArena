@@ -1,1 +1,8 @@
-{% load identity %}{% if player.player_card.public %}<a class="th-avatar" href="{{ player.player_card.get_absolute_url }}" aria-label="{{ player.username }}" title="{{ player.username }}">{% else %}<span class="th-avatar" title="{{ player.username }}">{% endif %}{% if player.profile.avatar %}<img src="{{ player.profile.avatar.url }}" alt="{{ player.username }}" loading="lazy">{% elif player.player_card.demo_index %}{% portrait player.player_card.demo_index %}{% else %}{{ player.username|slice:":2"|upper }}{% endif %}{% if player.player_card.public %}</a>{% else %}</span>{% endif %}
+{% load identity %}{% player_name player fallback_alias as display_name %}
+{% if player.player_card.public %}<a class="th-avatar" href="{{ player.player_card.get_absolute_url }}" aria-label="{{ display_name }}" title="{{ display_name }}">
+{% else %}<span class="th-avatar" title="{{ display_name }}">{% endif %}
+{% if player.profile.avatar and player.player_card.public or player.profile.avatar and player == user %}
+<img src="{{ player.profile.avatar.url }}" alt="{{ display_name }}" loading="lazy">
+{% elif player.player_card.demo_index and player.player_card.public %}{% portrait player.player_card.demo_index %}
+{% else %}{{ display_name|slice:":2"|upper }}{% endif %}
+{% if player.player_card.public %}</a>{% else %}</span>{% endif %}

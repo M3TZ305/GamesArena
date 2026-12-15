@@ -8,7 +8,7 @@
 <div class="cup-kicker">{{ event.phase }} &middot; {{ game }} &middot; {{ event.device }} &middot; {{ event.format_label }}</div>
 <h1>{{ event }}</h1>
 <div>{% include "tournaments/fee.html" %}{% if event.season_key %} · Local simulation · Virtual prizes only{% elif event.entry_fee %} · No payments collected here{% endif %}</div>
-<div>{{ event.get_region_display }} &middot; {{ event.get_mode_display }} {{ event.venue }} &middot; Hosted by {{ event.organizer }}</div>
+<div>{{ event.get_region_display }} &middot; {{ event.get_mode_display }} {{ event.venue }} &middot; Hosted by {% include "teams/identity.html" with player=event.organizer %}</div>
 <div class="cup-facts"><div><small>Prize pool</small><b>{{ event.prize_pool|floatformat:"-2g" }} SAR</b></div><div><small>Teams</small><b>{{ confirmed|length }}/{{ event.max_teams }}</b></div>
 <div>{% if event.checking_in %}<small>Check-in closes in</small><b data-clock="{{ event.check_in_end|date:'c' }}"></b>{% elif event.accepting %}<small>Registration closes in</small><b data-clock="{{ event.registration_end|date:'c' }}"></b>{% elif event.status == 'open' and event.registration_start > now %}<small>Registration opens in</small><b data-clock="{{ event.registration_start|date:'c' }}"></b>
 {% elif event.check_in_start > now and event.status != 'cancelled' %}<small>Check-in opens in</small><b data-clock="{{ event.check_in_start|date:'c' }}"></b>
@@ -40,7 +40,10 @@
 </ol></div></div></section>
 <section data-panel id="participants" class="ga-box"><h2>Confirmed teams</h2>
 <progress value="{{ confirmed|length }}" max="{{ event.max_teams }}" aria-label="Confirmed teams"></progress>
-{% for row in confirmed %}<a class="ga-row" href="{{ row.team.get_absolute_url }}">{{ row.team }} <small>{{ row.team.tag }} &nearr;</small></a>{% empty %}<p>Approved teams will appear here.</p>{% endfor %}</section>
+{% for row in confirmed %}<div class="ga-row"><a href="{{ row.team.get_absolute_url }}">{{ row.team }} · {{ row.team.tag }} &nearr;</a></div>
+<div class="ga-lineup">{% for seat in row.lineup.all %}{% if seat.player.player_card.public or seat.player == user %}
+<div>{% include "teams/identity.html" with player=seat.player %}<small>{% if seat.captain %}Captain · {% endif %}{{ seat.role|default:"Flex" }}</small></div>
+{% else %}<span>Private player</span>{% endif %}{% endfor %}</div>{% empty %}<p>Approved teams will appear here.</p>{% endfor %}</section>
 <section data-panel id="players" class="ga-box"><h2>Looking for players</h2>
 {% if event.accepting %}
 {% for opt in options %}{% if opt.short and opt.team.is_recruiting %}<form class="ga-row" action="{% url 'tournaments:action' event.slug %}" method="post">{% csrf_token %}<input type="hidden" name="team" value="{{ opt.team.pk }}"><input type="hidden" name="panel" value="players">{{ opt.team }}

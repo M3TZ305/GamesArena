@@ -1,10 +1,10 @@
-<div class="ga-line"><h2>Free agents</h2><span></span>{{ players.paginator.count }} players</div>
+{% load identity %}<div class="ga-line"><h2>Free agents</h2><span></span>{{ players.paginator.count }} players</div>
 <form class="ga-actions">
 {% if team %}<input type="hidden" name="tab" value="recruit"><select aria-label="Role" name="role"><option value="">All roles</option>{% for r in roles %}<option value="{{ r.pk }}" {% if request.GET.role == r.pk|stringformat:"s" %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
 {% else %}<input type="hidden" name="scope" value="players"><select aria-label="Game" name="game"><option value="">All games</option>{% for g in games %}<option value="{{ g.slug }}" {% if request.GET.game == g.slug %}selected{% endif %}>{{ g }}</option>{% endfor %}</select>{% endif %}
 <input name="q" placeholder="Gaming name" aria-label="Gaming name" value="{{ request.GET.q }}"><button class="ga-btn">Find players</button></form>
 <div class="th-grid">{% for p in players %}<article class="ga-box">
-<div class="th-row">{% include "teams/avatar.html" with player=p.user %}<b>{{ p.alias }}</b>{% if p.score != None %}<em>{{ p.score }}% fit</em>{% endif %}</div>
+<div class="th-row">{% include "teams/identity.html" with player=p.user fallback_alias=p.alias %}{% if p.score != None %}<em>{{ p.score }}% fit</em>{% endif %}</div>
 <h3>{{ p.game }} &middot; {{ p.preferred_mode.name|default:"Any mode" }}</h3>
 <p>{{ p.platform }} &middot; {{ p.region }} &middot; {{ p.skill }}<br>{{ p.language }} &middot; {{ p.availability }}</p>
 <div class="th-pills">{% for r in p.roles.all %}<b>{{ r }}</b>{% endfor %}</div>
@@ -12,7 +12,7 @@
 {% if p.sent %}Pending{% else %}<form action="{% url 'games:invite' game.slug %}" method="post">{% csrf_token %}<input name="team" type="hidden" value="{{ team.pk }}"><input type="hidden" name="origin" value="roster"><input name="profile" type="hidden" value="{{ p.pk }}"><button class="ga-btn">Invite player</button></form>{% endif %}
 {% elif p.options %}<form action="{% url 'games:invite' p.game.slug %}" method="post" class="ga-actions">{% csrf_token %}
 <input name="profile" type="hidden" value="{{ p.pk }}"><input type="hidden" name="origin" value="agents">
-<select required aria-label="Team inviting {{ p.alias }}" name="team">{% for t in p.options %}<option value="{{ t.pk }}">{{ t }} / {{ t.format_label }}</option>{% endfor %}</select>
+<select required aria-label="Team inviting {% player_name p.user p.alias %}" name="team">{% for t in p.options %}<option value="{{ t.pk }}">{{ t }} / {{ t.format_label }}</option>{% endfor %}</select>
 <button class="ga-btn">Invite player</button></form>
 {% else %}<a href="{% url 'teams:create' %}?game={{ p.game.slug }}">Create a team &rarr;</a>{% endif %}</article>
 {% empty %}<p>No matching players. {% if team %}<a href="?tab=recruit">Clear filters</a>{% endif %} <a href="{% url 'games:list' %}">Set up your game profile</a></p>{% endfor %}</div>

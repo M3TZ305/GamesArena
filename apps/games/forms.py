@@ -77,6 +77,16 @@ class PlayerForm(forms.ModelForm):
 
     def __init__(self, *args, game, **kwargs):
         super().__init__(*args, **kwargs)
+        account = self.instance.user
+        if getattr(getattr(account, "profile", None), "gaming_name", "") and getattr(
+                getattr(account, "player_card", None), "public", False):
+            # Keep the private in-game alias as a fallback, never overwrite it on a display-name change.
+            self.fields.pop("alias")
+            if not self.instance.alias:
+                self.instance.alias = account.username[:40]
+        else:
+            self.fields["alias"].label = "In-game alias"
+            self.fields["alias"].help_text = "Shown in recruitment when your public gaming name is unavailable."
         self.fields["platform"].choices = [(d, d) for d in game.devices]
         self.fields["roles"].queryset = game.roles.all()
         self.fields["preferred_mode"].queryset = game.modes.filter(is_active=True)

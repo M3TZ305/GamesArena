@@ -52,3 +52,15 @@ def crest(index):
 def portrait(index):
     return {"color": COLORS[index * 7 % 32], "visor": 5 + index % 6, "tilt": (index % 9 - 4) * 3,
             "ears": index % 2, "band": index % 3}
+
+
+
+@register.simple_tag(takes_context=True)
+def player_name(context, person, alias=""):
+    """Use account branding only for the owner or a published card."""
+    viewer = context.get("user")
+    if person == viewer or getattr(getattr(person, "player_card", None), "public", False):
+        name = getattr(getattr(person, "profile", None), "gaming_name", "")
+        if name:
+            return name
+    return alias or person.username

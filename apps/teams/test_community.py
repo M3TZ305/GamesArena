@@ -1,4 +1,9 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 from django.contrib.auth import get_user_model
+from django.contrib.staticfiles import finders
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
@@ -13,6 +18,88 @@ class CommunityTests(TestCase):
         call_command("seed_community")
         cls.team = Team.objects.get(tag="VTX")
         cls.card = cls.team.captain.player_card
+
+    def test_shared_identity_and_privacy(self):
+        user = self.card.user
+        game = self.team.game
+        listing = user.game_profiles.get(game=game)
+        listing.looking = True
+        listing.alias = "PrivateGameAlias"
+        listing.save()
+        self.client.force_login(user)
+        url = reverse("accounts:edit_profile")
+        data = {"first_name": "FirstPrivate", "last_name": "LastPrivate", "gaming_name": "NewCaptain",
+                "public_profile": "on", "discord_username": "private.contact"}
+        with TemporaryDirectory() as directory, self.settings(MEDIA_ROOT=directory):
+            image = SimpleUploadedFile("player.jpeg", Path(finders.find(game.art)).read_bytes(), "image/jpeg")
+            response = self.client.post(url, dict(data, avatar=image), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(response.json()["success"])
+            user.refresh_from_db()
+            photo = user.profile.avatar.url
+            self.assertContains(self.client.get(reverse("accounts:profile")), photo)
+            self.assertContains(self.client.get(reverse("games:profile", args=[game.slug])), photo)
+            self.client.force_login(self.owner)
+            self.assertNotContains(self.client.get(reverse("accounts:profile")), "NewCaptain")
+            paths = [self.card.get_absolute_url(), self.team.get_absolute_url()+"?tab=roster",
+                     self.team.titles.get().get_absolute_url(), game.get_absolute_url()+"?tab=players",
+                     reverse("teams:community")+"?q=NewCaptain"]
+            for path in paths:
+                response = self.client.get(path)
+                self.assertContains(response, "NewCaptain")
+                self.assertContains(response, photo)
+                self.assertNotContains(response, "LastPrivate")
+                self.assertNotContains(response, "private.contact")
+                self.assertNotContains(response, "PrivateGameAlias")
+            self.client.force_login(user)
+            data.pop("public_profile")
+            self.client.post(url, data)
+            self.client.force_login(self.owner)
+            self.assertEqual(self.client.get(paths[0]).status_code, 404)
+            for path in paths[1:4]:
+                response = self.client.get(path)
+                self.assertNotContains(response, "NewCaptain")
+                self.assertNotContains(response, photo)
+
+    def test_profile_seed_is_repeatable(self):
+        from apps.accounts.profile_views import get_profile_completion
+
+        with TemporaryDirectory() as directory, self.settings(MEDIA_ROOT=directory, DEBUG=True):
+            call_command("seed_player_profiles")
+            call_command("seed_player_profiles")
+            self.assertFalse(PlayerCard.objects.filter(user=self.owner).exists())
+            for card in PlayerCard.objects.select_related("user__profile"):
+                person = card.user
+                self.assertFalse(person.has_usable_password())
+                self.assertEqual(get_profile_completion(person, person.profile)["percentage"], 100)
+                self.assertTrue(Path(person.profile.avatar.path).exists())
+                self.assertTrue(Path(person.profile.cover_image.path).exists())
+
+    def test_local_player_access(self):
+        from secrets import token_hex
+        from unittest.mock import patch
+        from django.core.management import CommandError
+        from apps.accounts.models import EmailVerification
+
+        secret = token_hex(10)
+        target = "apps.teams.management.commands.setup_season_players.getpass"
+        with self.settings(DEBUG=False), self.assertRaises(CommandError):
+            call_command("setup_season_players")
+        with TemporaryDirectory() as directory, self.settings(
+            MEDIA_ROOT=directory, DEBUG=True, PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"]
+        ), patch(target, side_effect=[secret, secret]):
+            call_command("setup_season_players")
+            hashes = dict(get_user_model().objects.filter(player_card__demo_index__isnull=False)
+                          .values_list("pk", "password"))
+            self.assertEqual(len(set(hashes.values())), 136)
+            call_command("setup_season_players")
+            self.assertEqual(hashes, dict(get_user_model().objects.filter(pk__in=hashes).values_list("pk", "password")))
+            self.assertEqual(EmailVerification.objects.filter(verified_at__isnull=False).count(), 136)
+            self.assertFalse(EmailVerification.objects.filter(user=self.owner).exists())
+            self.owner.refresh_from_db()
+            self.assertFalse(self.owner.has_usable_password())
+            self.assertTrue(self.client.login(username="g-rakan", password=secret))
+            self.assertContains(self.client.get(reverse("accounts:profile")), ">Verified<")
 
     def test_safe_repeat(self):
         call_command("seed_community", mode="recruitment")

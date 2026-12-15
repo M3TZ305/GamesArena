@@ -14,7 +14,7 @@
 <section class="ga-box">
 <div class="ga-overline">{{ game.live }} live &middot; {{ game.activity }} new teams, entries &amp; events in 7 days</div>
 {% if user.is_authenticated %}
-<div class="ga-row"><h2>Your arena</h2><a href="{% url 'games:profile' game.slug %}">{% if profile %}Edit{% else %}Create{% endif %} game profile</a></div>
+<div class="ga-row"><h2>Your arena</h2>{% include "teams/identity.html" with player=user fallback_alias=profile.alias %}<a href="{% url 'games:profile' game.slug %}">{% if profile %}Edit{% else %}Create{% endif %} game profile</a></div>
 <div class="ga-actions">{% if profile %}<b>{{ profile.skill }} &middot; {{ profile.preferred_mode.name|default:"Any mode" }}</b>{% endif %}
 {{ appearances }} tournaments &middot; {{ titles }} titles
 {% for squad in my_teams %}<a href="{{ squad.get_absolute_url }}">{{ squad }}</a>{% endfor %}</div>
@@ -22,7 +22,7 @@
 {% elif my_teams %}<p>No open competitions match your roster yet.</p>{% endif %}
 {% for fit in fits %}<a class="ga-row" href="{{ fit.get_absolute_url }}">{{ fit }} &middot; {{ fit.reasons|join:", " }}<b>{{ fit.score }}% fit</b></a>{% endfor %}
 {% endif %}
-{% if stars %}<div class="ga-actions"><strong>Featured champions</strong>{% for star in stars %}<a href="{% url 'teams:player' star.player__username %}">{{ star.player__username }} &middot; {{ star.total }} <i class="bi bi-trophy"></i></a>{% endfor %}</div>{% endif %}
+{% if stars %}<div class="ga-actions"><strong>Featured champions</strong>{% for star in stars %}<span>{% include "teams/identity.html" with player=star.user %} · {{ star.total }} <i class="bi bi-trophy"></i></span>{% endfor %}</div>{% endif %}
 </section>
 <div class="ga-columns">
 <section class="ga-box"><h2>Upcoming &amp; live</h2>

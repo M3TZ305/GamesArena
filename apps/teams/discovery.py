@@ -44,7 +44,7 @@ class Filters(forms.Form):
 def teams():
     active = TournamentRegistration.objects.filter(team_id=OuterRef("pk"), status__in=["pending", "accepted"],
                                                    tournament__status__in=["open", "closed", "ongoing"])
-    return Team.objects.select_related("captain", "game", "game_mode").annotate(
+    return Team.objects.select_related("captain__profile", "captain__player_card", "game", "game_mode").annotate(
         size=Count("roster", distinct=True), wins=Count("titles", distinct=True),
         frozen=Exists(active), playing=Exists(active.filter(status="accepted", tournament__status="ongoing")),
         vacancies=Coalesce("game_mode__team_size", "game__team_size") - F("size")
@@ -64,7 +64,7 @@ def decorate(team, user):
 
 def requests_for(user):
     return TeamRequest.objects.filter(Q(user=user) | Q(team__captain=user)).select_related(
-        "team__game", "user").order_by("-created_at", "-pk")
+        "team__game", "user__profile", "user__player_card").order_by("-created_at", "-pk")
 
 
 def inbox(request, rows):
@@ -190,7 +190,9 @@ def agents(request, team=None):
     if request.GET.get("role", "").isdigit() and len(request.GET["role"]) < 10 and request.GET["role"].isascii():
         players = players.filter(roles=request.GET["role"])
     if request.GET.get("q"):
-        players = players.filter(alias__icontains=request.GET["q"][:80])
+        query = request.GET["q"][:80]
+        players = players.filter(Q(alias__icontains=query) | Q(user__username__icontains=query) |
+                                 Q(user__player_card__public=True, user__profile__gaming_name__icontains=query))
     players = players.order_by("-updated_at")
     if team:
         players = list(players)

@@ -1,13 +1,13 @@
-<section class="ga-box">
+{% load identity %}<section class="ga-box">
   <h2>{% if box == "history" %}Decision history{% else %}Pending requests{% endif %} &middot; {% if page.paginator %}{{ page.paginator.count }}{% else %}{{ page|length }}{% endif %}</h2>
   {% for entry in page %}
     <div class="ga-row">
       <div>
         <a href="{{ entry.team.get_absolute_url }}">{{ entry.team }}</a>
         <small> / {{ entry.team.game }}</small>
-        <p>{% if entry.kind == "invite" %}
-          {% if entry.user_id == user.pk %}You were invited{% else %}Invitation sent to {{ entry.user }}{% endif %}
-        {% elif entry.user_id == user.pk %}You requested to join{% else %}{{ entry.user }} requested to join{% endif %}
+        <p>{% if entry.user_id != user.pk %}{% include "teams/avatar.html" with player=entry.user %} {% endif %}{% if entry.kind == "invite" %}
+          {% if entry.user_id == user.pk %}You were invited{% else %}Invitation sent to {% player_name entry.user %}{% endif %}
+        {% elif entry.user_id == user.pk %}You requested to join{% else %}{% player_name entry.user %} requested to join{% endif %}
         &middot; {{ entry.created_at|date:"j M" }}</p>
       </div>
       {% if entry.status == "pending" %}<form class="ga-actions" method="post" action="{% url 'teams:action' entry.team.slug %}">

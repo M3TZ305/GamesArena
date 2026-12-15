@@ -11,7 +11,7 @@
 <div class="ga-columns">{% for item in picks %}<div><small>Side {{ forloop.counter }}</small>
 <h2><a href="{{ item.get_absolute_url }}">{{ item }}</a></h2>
 {% if item.game %}{{ item.game }} &middot; {{ item.format_label }} &middot; {{ item.skill }}
-<p>{% for seat in item.roster.all %}{{ seat.user }} ({{ seat.role|default:"Flex" }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>
+<p>{% for seat in item.roster.all %}{% include "teams/identity.html" with player=seat.user %} ({{ seat.role|default:"Flex" }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>
 {% else %}{{ item.get_category_display }} &middot; {{ item.get_platform_display }}{% endif %}</div>{% endfor %}</div>
 {% for name,a,b,maximum in rows %}
 <div class="ga-row"><b>{{ a }}</b>{{ name }}<b>{{ b }}</b></div>

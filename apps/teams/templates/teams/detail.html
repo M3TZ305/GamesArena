@@ -9,7 +9,7 @@
 {% if tab == "overview" %}
 <div class="th-split"><section class="ga-box"><div class="ga-overline">Team profile</div>
 <h2>{{ team.get_goal_display|default:"Open play" }}</h2><p>{{ team.description|default:"No bio yet." }}</p>
-<div class="ga-row">Captain <b>{{ team.captain }}</b></div>
+<div class="ga-row">Captain <b>{% include "teams/identity.html" with player=team.captain %}</b></div>
 <div class="ga-row">Founded <b>{{ team.created_at|date:"j M Y" }}</b></div>
 <div class="ga-row">Game <a href="{{ game.get_absolute_url }}">{{ game }} &middot; {{ team.format_label }}</a></div>
 <div class="ga-row">Platform <b>{{ team.platform|default:game.get_platform_display }}</b></div>

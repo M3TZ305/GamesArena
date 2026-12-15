@@ -2,7 +2,7 @@
 <a href="{% url 'teams:community' %}">&larr; Players</a><h1>Compare players<em>.</em></h1>
 <form class="th-search">
 {% for num in "12" %}<label>Player {{ num }}<select name="player"><option value="">Choose player</option>
-{% for choice in options %}<option value="{{ choice.user.username }}" {% if num == "1" and choice.user.username == choices.0 or num == "2" and choice.user.username == choices.1 %}selected{% endif %}>{{ choice.user.username }}</option>{% endfor %}</select></label>{% endfor %}
+{% for choice in options %}<option value="{{ choice.user.username }}" {% if num == "1" and choice.user.username == choices.0 or num == "2" and choice.user.username == choices.1 %}selected{% endif %}>{{ choice.user.profile.gaming_name|default:choice.user.username }} (@{{ choice.user.username }})</option>{% endfor %}</select></label>{% endfor %}
 {% if teams %}<label>My team<select name="team">{% for t in teams %}<option value="{{ t.slug }}" {% if t.pk == target.pk %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>{% endif %}
 <button class="ga-btn">Compare</button></form>
 <p>Choose two players. Fit scores use shared preferences for an open roster you lead.</p>

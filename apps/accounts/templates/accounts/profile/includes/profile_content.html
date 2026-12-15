@@ -464,7 +464,9 @@
                     Steam
                 </span>
 
-                {% if profile.steam_profile %}
+                {% if player_card.demo_index and profile.steam_profile %}
+                    <strong>Local season · {{ person.username }}</strong>
+                {% elif profile.steam_profile %}
                     <a href="{{ profile.steam_profile }}"
                        target="_blank"
                        rel="noopener noreferrer">

@@ -5,7 +5,7 @@
 {% for key,choices,current in options %}<select name="{{ key }}" aria-label="{{ key }}"><option value="">{{ key|title }}</option>{% for value,label in choices %}<option {% if value == current %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% endfor %}
 <button class="ga-btn">Filter</button><a href="?tab=players#game-hub">Clear</a></form>
 <div class="ga-columns">{% for player in page %}<article class="ga-box">
-<small>Available · {{ player.preferred_mode.name|default:"Any mode" }}</small><h2>{{ player.alias }}</h2>
+<small>Available · {{ player.preferred_mode.name|default:"Any mode" }}</small><h2>{% include "teams/identity.html" with player=player.user fallback_alias=player.alias %}</h2>
 <b>{{ player.roles.all|join:" · "|default:"Flexible" }}</b>
 <p>{{ player.skill }} · {{ player.platform }} · {{ player.region }}<br>{{ player.language }} · {{ player.availability }}</p>
 {% if led %}<form class="ga-actions" method="post" action="{% url 'games:invite' game.slug %}">{% csrf_token %}<input type="hidden" name="profile" value="{{ player.pk }}">

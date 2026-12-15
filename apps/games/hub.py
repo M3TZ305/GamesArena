@@ -198,7 +198,7 @@ def hub(request, game):
         context["page"] = page(request, teams)
     if tab == "players" and user.is_authenticated:
         players = game.players.filter(looking=True, user__is_active=True).exclude(user=user).prefetch_related(
-            "roles").select_related("preferred_mode", "user").order_by("-updated_at")
+            "roles").select_related("preferred_mode", "user__profile", "user__player_card").order_by("-updated_at")
         for key in ("platform", "skill", "region"):
             if value := request.GET.get(key):
                 players = players.filter(**{key: value})
@@ -261,9 +261,11 @@ def overview(user, game, profile, positions, events):
         entry__tournament__status__in=["ongoing", "completed"])
     titles = played.filter(entry__tournament__status="completed",
                            entry__tournament__winner_id=F("entry__team_id"))
-    stars = titles.filter(player__player_card__public=True, player__is_active=True).values(
-        "player__username").annotate(total=Count("entry__tournament", distinct=True)).order_by(
-            "-total", "player__username")[:3]
+    from apps.teams.models import PlayerCard
+    stars = PlayerCard.objects.filter(public=True, user__is_active=True,
+        user__appearances__in=titles).select_related("user__profile").annotate(
+            total=Count("user__appearances__entry__tournament", distinct=True)
+        ).order_by("-total", "user__username")[:3]
     info = {"stars": stars}
     if not user.is_authenticated:
         return info

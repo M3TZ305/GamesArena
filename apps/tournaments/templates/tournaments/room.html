@@ -7,11 +7,11 @@
 <div class="ga-row">Entry <em>{{ row.get_status_display }}</em></div>
 {% if event.check_in_start %}<div class="ga-row">Check-in <a href="#entry">{% if row.checked_in_at %}Confirmed{% else %}{{ event.check_in_start|date:"j M H:i" }} – {{ event.check_in_end|date:"H:i" }}{% endif %}</a></div>{% endif %}
 <h3>Approved lineup</h3>
-{% for seat in row.lineup.all %}<div class="ga-row">{{ seat.player }}{% if seat.captain %} ★{% endif %}<small>{{ seat.role|default:"Flex" }}</small></div>{% endfor %}
+{% for seat in row.lineup.all %}<div class="ga-row">{% include "teams/identity.html" with player=seat.player %}{% if seat.captain %} ★{% endif %}<small>{{ seat.role|default:"Flex" }}</small></div>{% endfor %}
 </section>
 <section class="ga-box"><h2>Team readiness</h2>
 {% if row.active_check %}<b>{{ row.active_check.count }}/{{ row.active_check.total }} ready</b>
-{% for answer in row.active_check.answers.all %}<div class="ga-row">{{ answer.player }} <b>{{ answer.get_answer_display }}</b></div>{% endfor %}
+{% for answer in row.active_check.answers.all %}<div class="ga-row">{% include "teams/identity.html" with player=answer.player %} <b>{{ answer.get_answer_display }}</b></div>{% endfor %}
 {% else %}<p>No active readiness check.</p>{% endif %}
 <a href="{{ row.team.get_absolute_url }}?tab=events">Team availability &rarr;</a>
 <h3>Organizer briefing</h3><p>{{ event.announcements.first.body|default:"No updates yet." }}</p>

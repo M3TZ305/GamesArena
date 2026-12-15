@@ -5,7 +5,7 @@
 {% if check %}
 <h3>Ready check &middot; {{ check.count }}/{{ check.total }}</h3>
 <progress value="{{ check.count }}" max="{{ check.total }}" aria-label="Players ready"></progress>
-{% for a in check.answers.all %}<div class="ga-row">{{ a.player }}<b class="th-{{ a.answer }}">{{ a.get_answer_display }}</b></div>{% endfor %}
+{% for a in check.answers.all %}<div class="ga-row">{% include "teams/identity.html" with player=a.player %}<b class="th-{{ a.answer }}">{{ a.get_answer_display }}</b></div>{% endfor %}
 <input type="hidden" name="round" value="{{ check.pk }}"><input type="hidden" name="action" value="answer">
 <div class="ga-actions"><button name="answer" value="ready" class="ga-btn" aria-pressed="{% if check.mine.answer == 'ready' %}true{% else %}false{% endif %}">I'm ready</button>
 <button name="answer" value="unavailable" aria-pressed="{% if check.mine.answer == 'unavailable' %}true{% else %}false{% endif %}">Unavailable</button></div>
@@ -13,4 +13,4 @@
 {% if captain or check %}<p>Internal attendance only. Tournament check-in is separate.</p>{% endif %}
 </form>{% endwith %}{% endif %}
 {% for old in entry.past %}<details><summary>Previous check &middot; {{ old.starts|date:"j M Y H:i" }} &middot; {{ old.count }}/{{ old.total }}</summary>
-{% for a in old.answers.all %}<div class="th-row">{{ a.player }} <b>{{ a.get_answer_display }}</b></div>{% endfor %}</details>{% endfor %}
+{% for a in old.answers.all %}<div class="th-row">{% include "teams/identity.html" with player=a.player %} <b>{{ a.get_answer_display }}</b></div>{% endfor %}</details>{% endfor %}

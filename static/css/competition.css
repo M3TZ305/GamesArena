@@ -178,3 +178,12 @@
     .ga .ga-loading-art { animation:arena-loading 1.5s linear infinite }
     @keyframes arena-loading { to { background-position: -240% 0 } }
 }
+
+
+.ga .ga-player {display:inline-flex;align-items:center;gap:9px;vertical-align:middle;max-width:100%;font-weight:650;overflow-wrap:anywhere}
+.ga .ga-player .th-avatar {display:inline-grid;place-items:center;flex:0 0 32px;width:32px;height:32px;overflow:hidden;border-radius:50%;background:var(--surface);color:var(--tone);font-size:.78rem;border:var(--rule)}
+.ga .ga-player .th-avatar :is(img,svg) {display:block;width:100%;height:100%;object-fit:cover}
+.ga .ga-player a:not(.th-avatar) {color:inherit}
+.ga .ga-player a:hover {color:var(--tone)}
+.ga .ga-lineup {padding:12px 0;display:flex;gap:12px 22px;flex-wrap:wrap}
+.ga .ga-lineup small {display:block;margin:2px 0 0 41px}

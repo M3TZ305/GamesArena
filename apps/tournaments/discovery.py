@@ -48,7 +48,8 @@ def discover(request, queryset):
     term = params.get("q", "").strip()
     if term:
         results = results.filter(Q(title__icontains=term) | Q(game__name__icontains=term) |
-                                 Q(organizer__username__icontains=term))
+                                 Q(organizer__username__icontains=term) |
+                                 Q(organizer__player_card__public=True, organizer__profile__gaming_name__icontains=term))
     for key, field in [("game", "game__slug"), ("region", "region"), ("mode", "mode")]:
         if value := params.get(key):
             results = results.filter(**{field: value})

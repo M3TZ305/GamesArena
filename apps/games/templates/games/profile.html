@@ -1,6 +1,8 @@
 {% extends "games/base.html" %}
 {% block arena %}<div class="gx ga-editor"><a href="{{ game.get_absolute_url }}">← {{ game }}</a>
 <h1>Game profile<em>.</em></h1>
+<div class="ga-box ga-row">{% include "teams/identity.html" with player=user fallback_alias=profile.alias %}
+<a href="{% url 'accounts:profile' %}">Edit name &amp; photo</a></div>
 <form method="post" class="ga-box ga-fields">{% csrf_token %}{{ form.non_field_errors }}
 {% for field in form %}<div class="ga-field {% if field.name == 'looking' %}gx-check{% endif %}">{{ field.label_tag }}{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>{% endfor %}
 <button class="ga-btn">Save profile</button></form>

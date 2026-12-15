@@ -1,0 +1,2 @@
+{% load identity %}<span class="ga-player">{% include "teams/avatar.html" %}
+{% if player.player_card.public %}<a href="{{ player.player_card.get_absolute_url }}">{% player_name player fallback_alias %}</a>{% else %}{% player_name player fallback_alias %}{% endif %}</span>

@@ -17,7 +17,7 @@ Existing demo databases can run `python manage.py refresh_demo_names` after migr
 - Competition creates four complete squads per game, 120 members and 16 free agents. Each game has a completed demo tournament with a historical lineup. Fortnite uses Squad, Overwatch uses 5v5, Rocket League uses 3v3 and EA SPORTS FC uses 2v2.
 - For recruitment testing on a separate fresh database, run `python manage.py seed_community --mode recruitment` instead. One player leaves the fourth team in each multiplayer game after the sample tournament. This leaves seven vacancies, seven pending invitations and seven join requests. Solo teams remain intact.
 
-Both modes create 136 sample users with unusable passwords and reserved email addresses. No OTP is sent. Use a normal registered account to create a team, compare players and send invitations. The demo accounts cannot sign in or respond to requests. Use a second real test account to accept an invitation. Demo results count in local platform statistics. Use a development database only.
+Both modes create 136 sample users with unusable passwords and reserved email addresses. No OTP is sent. Use a normal registered account to create a team, compare players and send invitations. By default, the demo accounts cannot sign in or respond to requests. Use a second real test account to accept an invitation. Demo results count in local platform statistics. Use a development database only.
 
 Running the command again skips an existing demo dataset, including when changing modes. A conflicting username, email, team name or tag stops the initial import and rolls back its database changes. The database stays local.
 
@@ -37,3 +37,29 @@ Use `python manage.py seed_season --watch` alongside the server for five-minute 
 up after a break. The simulation skips results with real participants and does not manage user-created events.
 All entry fees and awards are illustrative SAR values. No payment is taken. Podium splits are 55/30/15,
 with equal virtual shares for the players on each recorded tournament lineup.
+
+
+## Local player login
+
+For a private development checkout, activate the virtual environment and run:
+
+```sh
+python manage.py migrate
+python manage.py setup_season_players
+```
+
+The command prepares the community and profiles, then enables the 136 fictional players and marks
+their reserved emails verified locally. Enter the agreed test password twice at the hidden prompts.
+Each player gets a separate salted Django hash. Existing passwords are preserved on repeat runs.
+Sign in with the username shown on a player card, for example `g-rakan`.
+Keep this database on your own machine and never use it for deployment.
+For the tournament history on a new database, run `python manage.py seed_season` afterwards.
+
+## Private player profiles
+
+After seeding the community, run `python manage.py seed_player_profiles` in local development.
+It completes only season accounts with reserved emails and unusable passwords. The command reuses the
+existing roster icons and game covers under local media, and creates fictional personal details and
+unlinked contact placeholders. Run it again to restore missing season media. No credentials are created.
+Public identities use the account gaming name and avatar. Private players keep their public card hidden.
+An explicit recruitment listing can still display its separate in-game alias.

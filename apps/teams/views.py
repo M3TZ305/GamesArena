@@ -41,7 +41,7 @@ def detail(request, slug):
     tab = request.GET.get("tab", "overview")
     if tab not in dict(tabs):
         tab = "overview"
-    pending = team.requests.filter(status="pending").select_related("user", "team__game")
+    pending = team.requests.filter(status="pending").select_related("user__profile", "user__player_card", "team__game")
     team.saved = user.is_authenticated and team.saved_by.filter(pk=user.pk).exists()
     personal = pending.filter(user_id=user.pk).first()
     context = {"team": team, "roles": list(team.game.roles.all()), "personal_list": [personal],
@@ -83,7 +83,7 @@ def detail(request, slug):
         rows = entries if captain else accepted
         if team.mine:
             rows = rows.prefetch_related(Prefetch("ready_checks__answers",
-                queryset=Attendance.objects.select_related("player").order_by("pk")))
+                queryset=Attendance.objects.select_related("player__profile", "player__player_card").order_by("pk")))
         if tab != "events":
             rows = rows.filter(status="accepted", tournament__status__in=["open","closed","ongoing"]
                                ).order_by("tournament__start_date")[:3]

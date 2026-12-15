@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Avg, Count, F, Prefetch, Q
 from django.db.models.functions import Coalesce
-from apps.teams.models import Attendance
+from apps.teams.models import Attendance, TournamentRoster
 from django.http import HttpResponse
 import csv
 from django.shortcuts import get_object_or_404, redirect, render
@@ -20,7 +20,7 @@ from .models import Tournament, TournamentRegistration, TournamentRating
 
 
 def visible(user):
-    events = Tournament.objects.select_related("game", "game_mode", "organizer", "organizer__profile")
+    events = Tournament.objects.select_related("game", "game_mode", "organizer__player_card", "organizer__profile")
     if user.has_perm("tournaments.add_tournament"):
         return events.filter(~Q(status="draft") | Q(organizer_id=user.pk))
     return events.exclude(status="draft")
@@ -60,6 +60,8 @@ def detail(request, slug):
     event = get_object_or_404(visible(request.user), slug=slug)
     owner = event.organizer_id == request.user.pk and request.user.has_perm("tournaments.add_tournament")
     entries = event.registrations.select_related("team")
+    lineup = Prefetch("lineup", queryset=TournamentRoster.objects.select_related(
+        "player__profile", "player__player_card").order_by("-captain", "pk"))
     options = []
     now = timezone.now()
     offers = services.offers(event)
@@ -94,7 +96,7 @@ def detail(request, slug):
     if request.user.is_authenticated:
         room = entries.filter(status="accepted", lineup__player=request.user,
             team__members=request.user).prefetch_related(
-                "lineup__player", Prefetch("ready_checks__answers", queryset=Attendance.objects.select_related("player")))
+                lineup, Prefetch("ready_checks__answers", queryset=Attendance.objects.select_related("player__profile", "player__player_card")))
         from apps.teams.readiness import attendance
         for row in room:
             row.tournament = event
@@ -113,7 +115,7 @@ def detail(request, slug):
     event.saved = request.user.is_authenticated and event.bookmarks.filter(user=request.user).exists()
     return render(request, "tournaments/detail.html", {
         "event": event, "game": event.game, "owner": owner, "options": options, "personal": personal,
-        "confirmed": entries.filter(status="accepted"), "recruiting": roster,
+        "confirmed": entries.filter(status="accepted").prefetch_related(lineup), "recruiting": roster,
         "pending": entries.filter(status="pending") if owner and event.status in ("open", "closed") else [],
         "checklist": services.checklist(event) if owner else [],
         "can_release": event.check_in_end and event.check_in_end <= now < event.start_date,
