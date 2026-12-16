@@ -1,0 +1,114 @@
+{% extends "main/pages/base.html" %}
+
+{% block information %}
+
+<section class="main-information-section">
+
+    <h2>Your Arena. Your Victory.</h2>
+
+    <p>
+        {{ platform_settings.platform_name }} is a competitive
+        gaming platform that connects players, teams and
+        tournament organizers in one place.
+    </p>
+
+    <p>
+        Discover your favorite games, build competitive teams,
+        participate in tournaments and celebrate your achievements.
+    </p>
+
+</section>
+
+<section class="main-information-section">
+
+    <h2>Our Mission</h2>
+
+    <p>
+        Our mission is to make competitive gaming more accessible,
+        organized and enjoyable while promoting fair play
+        and a respectful gaming community.
+    </p>
+
+</section>
+
+<section class="main-information-section">
+
+    <h2>What We Offer</h2>
+
+    <div class="main-feature-grid">
+
+        <div class="main-feature-card">
+
+            <i class="bi bi-controller"></i>
+
+            <h3>Discover Games</h3>
+
+            <p>Explore games and find new competitions.</p>
+
+        </div>
+
+        <div class="main-feature-card">
+
+            <i class="bi bi-people"></i>
+
+            <h3>Build Your Team</h3>
+
+            <p>Connect with players and form competitive teams.</p>
+
+        </div>
+
+        <div class="main-feature-card">
+
+            <i class="bi bi-trophy"></i>
+
+            <h3>Compete</h3>
+
+            <p>Enter tournaments and earn achievements.</p>
+
+        </div>
+
+        <div class="main-feature-card">
+
+            <i class="bi bi-calendar-event"></i>
+
+            <h3>Organize Events</h3>
+
+            <p>Create and manage gaming competitions.</p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="main-information-section">
+
+    <h2>Join Our Community</h2>
+
+    <div class="main-information-actions">
+
+        {% if not user.is_authenticated %}
+
+            <a href="{% url 'accounts:register' %}"
+               class="home-card-button">
+
+                Create Account
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+        {% endif %}
+
+        <a href="{% url 'tournaments:list' %}"
+           class="home-card-button">
+
+            Explore Tournaments
+            <i class="bi bi-arrow-right"></i>
+
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

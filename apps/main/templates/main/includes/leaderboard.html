@@ -1,0 +1,106 @@
+<section class="home-content-section">
+
+    <div class="home-section-header">
+
+        <div>
+
+            <h2>Leaderboard</h2>
+
+            <p>Discover the top competitors on the platform.</p>
+
+        </div>
+
+        <a href="{% url 'matches:leaderboard' %}"
+           class="home-section-link">
+
+            View Leaderboard
+
+            <i class="bi bi-arrow-right"></i>
+
+        </a>
+
+    </div>
+
+    <div class="row row-cols-1 row-cols-lg-2 g-3">
+
+        {% for section in leaderboard_sections %}
+
+            <div class="col">
+
+                <article class="leaderboard-preview-card">
+
+                    <div class="leaderboard-preview-header">
+
+                        <h3>
+
+                            {% if section.category == "players" %}
+
+                                <i class="bi bi-person"></i>
+
+                            {% else %}
+
+                                <i class="bi bi-people"></i>
+
+                            {% endif %}
+
+                            {{ section.title }}
+
+                        </h3>
+
+                        <a href="{% url 'matches:leaderboard' %}?category={{ section.category }}">
+
+                            <i class="bi bi-arrow-right"></i>
+
+                        </a>
+
+                    </div>
+
+                    {% for row in section.rows %}
+
+                        <div class="leaderboard-preview-row">
+
+                            <span class="leaderboard-rank">
+                                #{{ row.rank }}
+                            </span>
+
+                            {% include "matches/includes/identity.html" with entry=row.entry category=section.category only %}
+
+                            <strong class="leaderboard-points">
+
+                                {{ row.points }}
+
+                                <small>PTS</small>
+
+                            </strong>
+
+                        </div>
+
+                    {% empty %}
+
+                        <div class="leaderboard-preview-empty">
+
+                            <i class="bi bi-trophy"></i>
+
+                            {% if section.ready %}
+
+                                No rankings available yet.
+
+                            {% else %}
+
+                                Rankings coming soon.
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </article>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>

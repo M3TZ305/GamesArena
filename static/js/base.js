@@ -89,4 +89,18 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    const searchModal = document.getElementById(
+        "globalSearchModal"
+    );
+
+    const searchInput = document.getElementById(
+        "globalSearchInput"
+    );
+
+    if (searchModal && searchInput) {
+        searchModal.addEventListener("shown.bs.modal", () => {
+            searchInput.focus();
+        });
+    }
+
 });

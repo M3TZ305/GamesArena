@@ -193,7 +193,33 @@ DEFAULT_FROM_EMAIL = os.getenv(
     "GameArena <noreply@example.com>",
 )
 
-SUPPORT_EMAIL = os.getenv("SUPPORT_EMAIL", "")
+SUPPORT_EMAIL = (
+    os.getenv("SUPPORT_EMAIL", "").strip()
+    or "gamearena0500@gmail.com"
+)
+
+SOCIAL_LINKS = [
+    {
+        "name": "Discord",
+        "icon": "bi-discord",
+        "url": os.getenv("SOCIAL_DISCORD_URL", "").strip(),
+    },
+    {
+        "name": "YouTube",
+        "icon": "bi-youtube",
+        "url": os.getenv("SOCIAL_YOUTUBE_URL", "").strip(),
+    },
+    {
+        "name": "X",
+        "icon": "bi-twitter-x",
+        "url": os.getenv("SOCIAL_X_URL", "").strip(),
+    },
+    {
+        "name": "Instagram",
+        "icon": "bi-instagram",
+        "url": os.getenv("SOCIAL_INSTAGRAM_URL", "").strip(),
+    },
+]
 
 EMAIL_TIMEOUT = 15
 

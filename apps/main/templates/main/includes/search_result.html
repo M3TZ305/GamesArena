@@ -1,0 +1,105 @@
+<a href="{{ item.get_absolute_url }}"
+   class="main-search-result">
+
+    <div class="main-search-result-image">
+
+        {% if kind == "games" %}
+
+            {% if item.cover or item.art %}
+
+                {% include "arena/art.html" with game=item only %}
+
+            {% else %}
+
+                <i class="bi bi-controller"></i>
+
+            {% endif %}
+
+        {% elif kind == "tournaments" %}
+
+            {% if item.banner or item.game.cover or item.game.art %}
+
+                {% include "arena/art.html" with banner=item.banner game=item.game only %}
+
+            {% else %}
+
+                <i class="bi bi-trophy"></i>
+
+            {% endif %}
+
+        {% elif kind == "teams" %}
+
+            {% if item.logo %}
+
+                <img src="{{ item.logo.url }}"
+                     alt=""
+                     loading="lazy">
+
+            {% else %}
+
+                <i class="bi bi-shield"></i>
+
+            {% endif %}
+
+        {% elif kind == "players" %}
+
+            {% if item.user.profile.avatar %}
+
+                <img src="{{ item.user.profile.avatar.url }}"
+                     alt=""
+                     loading="lazy">
+
+            {% else %}
+
+                <i class="bi bi-person"></i>
+
+            {% endif %}
+
+        {% endif %}
+
+    </div>
+
+    <div class="main-search-result-content">
+
+        {% if kind == "games" %}
+
+            <h3>{{ item.name }}</h3>
+
+            <span>
+                {{ item.get_category_display }}
+                · {{ item.get_platform_display }}
+            </span>
+
+        {% elif kind == "tournaments" %}
+
+            <h3>{{ item.title }}</h3>
+
+            <span>
+                {{ item.game.name }}
+                · {{ item.phase }}
+                · {{ item.start_date|date:"d M Y" }}
+            </span>
+
+        {% elif kind == "teams" %}
+
+            <h3>{{ item.name }}</h3>
+
+            <span>
+                {{ item.tag }} · {{ item.game.name }}
+            </span>
+
+        {% elif kind == "players" %}
+
+            <h3>
+                {{ item.user.profile.gaming_name|default:item.user.username }}
+            </h3>
+
+            <span>@{{ item.user.username }}</span>
+
+        {% endif %}
+
+    </div>
+
+    <i class="bi bi-chevron-right main-search-arrow"></i>
+
+</a>

@@ -1,0 +1,51 @@
+<section class="home-content-section">
+
+    <div class="home-section-header">
+
+        <div>
+
+            <h2>Find Your Team</h2>
+
+            <p>Join a team and compete together.</p>
+
+        </div>
+
+        <a href="{% url 'teams:list' %}?scope=open"
+           class="home-section-link">
+
+            Browse Recruiting Teams
+            <i class="bi bi-arrow-right"></i>
+
+        </a>
+
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+
+        {% for team in recruiting_teams %}
+
+            <div class="col">
+
+                {% include "main/includes/cards/team.html" with team=team only %}
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-12 w-100">
+
+                <div class="home-empty">
+
+                    <i class="bi bi-people"></i>
+
+                    No recruiting teams at the moment.
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>

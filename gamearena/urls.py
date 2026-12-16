@@ -22,6 +22,7 @@ urlpatterns = [
     path("games/", include("apps.games.urls")),
     path("teams/", include("apps.teams.urls")),
     path("tournaments/", include("apps.tournaments.urls")),
+    path("matches/", include("apps.matches.urls")),
     path("accounts/", include("apps.accounts.urls")),
     path("notifications/", include("apps.notifications.urls")),
     path("dashboard/", include("apps.dashboard.urls")),

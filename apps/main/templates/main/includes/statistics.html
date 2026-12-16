@@ -1,0 +1,38 @@
+<section class="home-statistics"
+         aria-label="Platform statistics">
+
+    <div class="row row-cols-2 row-cols-lg-4 g-3">
+
+        {% for statistic in platform_statistics %}
+
+            <div class="col">
+
+                <div class="home-stat-card">
+
+                    <div class="home-stat-icon">
+
+                        <i class="bi {{ statistic.icon }}"></i>
+
+                    </div>
+
+                    <div class="home-stat-content">
+
+                        <strong class="home-stat-number">
+                            {{ statistic.value }}
+                        </strong>
+
+                        <span class="home-stat-label">
+                            {{ statistic.label }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>

@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    Search | {{ platform_settings.platform_name }}
+{% endblock %}
+
+{% block extra_css %}
+
+    <link rel="stylesheet"
+          href="{% static 'main/css/main.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="arena-container main-search-page">
+
+    <header class="main-page-heading">
+
+        <h1>
+            Search
+            <span class="home-accent">
+                {{ platform_settings.platform_name }}
+            </span>
+        </h1>
+
+    </header>
+
+    <form action="{% url 'main:search' %}"
+          method="get"
+          class="main-search-form"
+          role="search">
+
+        <i class="bi bi-search"></i>
+
+        <input type="search"
+               name="q"
+               value="{{ query }}"
+               placeholder="Search games, teams, tournaments and players..."
+               aria-label="Search the platform"
+               minlength="2"
+               maxlength="100"
+               required>
+
+        <button type="submit">
+            Search
+        </button>
+
+    </form>
+
+    {% if valid_query %}
+
+        <nav class="main-search-tabs"
+             aria-label="Search categories">
+
+            {% for tab in tabs %}
+
+                <a href="{% url 'main:search' %}?q={{ query|urlencode }}&amp;category={{ tab.key }}"
+                   class="{% if category == tab.key %}active{% endif %}"
+                   {% if category == tab.key %}
+                       aria-current="page"
+                   {% endif %}>
+
+                    {{ tab.label }}
+
+                    <span>{{ tab.count }}</span>
+
+                </a>
+
+            {% endfor %}
+
+        </nav>
+
+        <p class="main-search-count">
+
+            {{ result_count }}
+            result{{ result_count|pluralize }}
+            for "{{ query }}"
+
+        </p>
+
+        {% for group in groups %}
+
+            <section class="main-search-group">
+
+                <div class="home-section-header">
+
+                    <h2>
+
+                        <i class="bi {{ group.icon }} home-accent"></i>
+
+                        {{ group.label }}
+
+                    </h2>
+
+                    {% if category == "all" and group.count > 4 %}
+
+                        <a href="{% url 'main:search' %}?q={{ query|urlencode }}&amp;category={{ group.key }}"
+                           class="home-section-link">
+
+                            View All {{ group.count }}
+                            <i class="bi bi-arrow-right"></i>
+
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="main-search-results">
+
+                    {% for item in group.items %}
+
+                        {% include "main/includes/search_result.html" with item=item kind=group.key only %}
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        {% empty %}
+
+            <div class="home-empty">
+
+                <i class="bi bi-search"></i>
+
+                <h3>No results found</h3>
+
+                <p>Try a different search term.</p>
+
+            </div>
+
+        {% endfor %}
+
+        {% if page_obj.has_other_pages %}
+
+            <nav class="main-search-pagination"
+                 aria-label="Search result pages">
+
+                {% if page_obj.has_previous %}
+
+                    <a href="?q={{ query|urlencode }}&amp;category={{ category }}&amp;page={{ page_obj.previous_page_number }}">
+
+                        <i class="bi bi-chevron-left"></i>
+                        Previous
+
+                    </a>
+
+                {% endif %}
+
+                <span>
+
+                    {{ page_obj.number }}
+                    of
+                    {{ page_obj.paginator.num_pages }}
+
+                </span>
+
+                {% if page_obj.has_next %}
+
+                    <a href="?q={{ query|urlencode }}&amp;category={{ category }}&amp;page={{ page_obj.next_page_number }}">
+
+                        Next
+                        <i class="bi bi-chevron-right"></i>
+
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+        {% endif %}
+
+    {% elif query %}
+
+        <div class="home-empty">
+            Enter at least two characters to search.
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

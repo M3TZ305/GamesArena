@@ -1,0 +1,60 @@
+<a href="{{ entry.get_absolute_url }}"
+   class="leaderboard-identity">
+
+    <div class="leaderboard-avatar">
+
+        {% if category == "teams" %}
+
+            {% if entry.logo %}
+
+                <img src="{{ entry.logo.url }}"
+                     alt=""
+                     loading="lazy">
+
+            {% else %}
+
+                <i class="bi bi-shield"></i>
+
+            {% endif %}
+
+        {% else %}
+
+            {% if entry.user.profile.avatar %}
+
+                <img src="{{ entry.user.profile.avatar.url }}"
+                     alt=""
+                     loading="lazy">
+
+            {% else %}
+
+                <i class="bi bi-person"></i>
+
+            {% endif %}
+
+        {% endif %}
+
+    </div>
+
+    <div class="leaderboard-identity-content">
+
+        {% if category == "teams" %}
+
+            <strong>{{ entry.name }}</strong>
+
+            <small>
+                {{ entry.tag }} · {{ entry.game.name }}
+            </small>
+
+        {% else %}
+
+            <strong>
+                {{ entry.user.profile.gaming_name|default:entry.user.username }}
+            </strong>
+
+            <small>@{{ entry.user.username }}</small>
+
+        {% endif %}
+
+    </div>
+
+</a>

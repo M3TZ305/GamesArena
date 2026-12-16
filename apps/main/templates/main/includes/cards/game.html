@@ -1,0 +1,37 @@
+<a href="{{ game.get_absolute_url }}"
+   class="home-game-card">
+
+    <div class="home-game-art">
+
+        {% if game.cover or game.art %}
+
+            {% include "arena/art.html" with game=game only %}
+
+        {% else %}
+
+            <i class="bi bi-controller"></i>
+
+        {% endif %}
+
+    </div>
+
+    <div class="home-game-content">
+
+        <span class="home-game-category">
+            {{ game.get_category_display }}
+        </span>
+
+        <h3>{{ game.name }}</h3>
+
+        <div class="home-game-meta">
+
+            <i class="bi bi-trophy"></i>
+
+            {{ game.active_tournament_count }}
+            Active Tournament{{ game.active_tournament_count|pluralize }}
+
+        </div>
+
+    </div>
+
+</a>

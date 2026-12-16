@@ -1,0 +1,74 @@
+<article class="home-team-card">
+
+    <div class="home-team-logo">
+
+        {% if team.logo %}
+
+            <img src="{{ team.logo.url }}"
+                 alt="{{ team.name }} logo"
+                 loading="lazy">
+
+        {% else %}
+
+            <i class="bi bi-shield"></i>
+
+        {% endif %}
+
+    </div>
+
+    <div class="home-team-content">
+
+        <h3>
+
+            <a href="{{ team.get_absolute_url }}">
+                {{ team.name }}
+            </a>
+
+        </h3>
+
+        <span class="home-card-label">
+            {{ team.game.name }} · {{ team.tag }}
+        </span>
+
+        <div class="home-card-meta">
+
+            <span>
+
+                <i class="bi bi-people"></i>
+
+                {{ team.size }}/{{ team.roster_limit }}
+
+            </span>
+
+            <span class="home-team-vacancies">
+
+                {{ team.vacancies }}
+                Open Position{{ team.vacancies|pluralize }}
+
+            </span>
+
+        </div>
+
+        {% if show_fit and team.home_fit != None %}
+
+            <span class="home-team-match">
+
+                <i class="bi bi-stars"></i>
+
+                {{ team.home_fit }}% Match
+
+            </span>
+
+        {% endif %}
+
+        <a href="{{ team.get_absolute_url }}"
+           class="home-team-link">
+
+            View Team
+            <i class="bi bi-arrow-right"></i>
+
+        </a>
+
+    </div>
+
+</article>

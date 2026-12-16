@@ -1,0 +1,51 @@
+<section class="home-content-section">
+
+    <div class="home-section-header">
+
+        <div>
+
+            <h2>Live & Upcoming Tournaments</h2>
+
+            <p>Compete against other players and teams.</p>
+
+        </div>
+
+        <a href="{% url 'tournaments:list' %}"
+           class="home-section-link">
+
+            View All Tournaments
+            <i class="bi bi-arrow-right"></i>
+
+        </a>
+
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+
+        {% for event in upcoming_tournaments %}
+
+            <div class="col">
+
+                {% include "main/includes/cards/tournament.html" with event=event platform_settings=platform_settings only %}
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-12 w-100">
+
+                <div class="home-empty">
+
+                    <i class="bi bi-trophy"></i>
+
+                    No upcoming tournaments at the moment.
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>

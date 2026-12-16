@@ -253,13 +253,26 @@
                                class="form-check-label">
 
                             I agree to the
-                            <span class="auth-accent">
-                                Terms and Conditions
-                            </span>
+
+                            <a href="{% url 'main:terms' %}"
+                               class="auth-accent"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                Terms of Service
+
+                            </a>
+
                             and
-                            <span class="auth-accent">
+
+                            <a href="{% url 'main:privacy' %}"
+                               class="auth-accent"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
                                 Privacy Policy.
-                            </span>
+
+                            </a>
 
                         </label>
 

@@ -1,0 +1,196 @@
+<section class="home-hero">
+
+    {% if featured_tournaments %}
+
+        <div id="homeHeroCarousel"
+             class="carousel slide">
+
+            <div class="carousel-inner">
+
+                {% for tournament in featured_tournaments %}
+
+                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
+
+                        <div class="home-hero-slide">
+
+                            <div class="home-hero-media">
+
+                                {% include "arena/art.html" with banner=tournament.banner game=tournament.game only %}
+
+                            </div>
+
+                            <div class="home-hero-content">
+
+                                <div class="home-hero-featured">
+
+                                    <i class="bi bi-trophy"></i>
+
+                                    {% if tournament.featured %}
+                                        Featured Tournament
+                                    {% else %}
+                                        Upcoming Tournament
+                                    {% endif %}
+
+                                </div>
+
+                                <p class="home-hero-event">
+                                    {{ tournament.title }}
+                                </p>
+
+                                <div class="home-hero-brand">
+
+                                    {% include "includes/brand.html" only %}
+
+                                </div>
+
+                                <h2 class="home-hero-title">
+                                    Your Arena.
+                                    <span>Your Victory.</span>
+                                </h2>
+
+                                <p class="home-hero-description">
+                                    Discover tournaments,
+                                    build your team and compete.
+                                </p>
+
+                                <div class="home-hero-meta">
+
+                                    <span>
+                                        <i class="bi bi-controller"></i>
+                                        {{ tournament.game.name }}
+                                    </span>
+
+                                    <span>
+                                        <i class="bi bi-calendar-event"></i>
+                                        {{ tournament.start_date|date:"d M Y" }}
+                                    </span>
+
+                                    <span>
+                                        <i class="bi bi-people"></i>
+                                        {{ tournament.max_teams }} Teams
+                                    </span>
+
+                                </div>
+
+                                <div class="home-hero-actions">
+
+                                    <a href="{{ tournament.get_absolute_url }}"
+                                       class="home-btn-primary">
+
+                                        {% if tournament.accepting and platform_settings.tournament_registration_enabled %}
+                                            View Registration
+                                        {% else %}
+                                            View Tournament
+                                        {% endif %}
+
+                                        <i class="bi bi-arrow-right"></i>
+
+                                    </a>
+
+                                    <a href="{% url 'teams:list' %}"
+                                       class="home-btn-outline">
+
+                                        <i class="bi bi-people"></i>
+                                        Find a Team
+
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% if featured_tournaments|length > 1 %}
+
+                <div class="home-hero-controls">
+
+                    <div class="carousel-indicators">
+
+                        {% for tournament in featured_tournaments %}
+
+                            <button type="button"
+                                    data-bs-target="#homeHeroCarousel"
+                                    data-bs-slide-to="{{ forloop.counter0 }}"
+                                    {% if forloop.first %}
+                                        class="active"
+                                        aria-current="true"
+                                    {% endif %}
+                                    aria-label="Tournament {{ forloop.counter }}">
+                            </button>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <button type="button"
+                            id="homeHeroToggle"
+                            class="home-hero-toggle"
+                            aria-label="Pause carousel"
+                            hidden>
+
+                        <i class="bi bi-pause-fill"></i>
+
+                    </button>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    {% else %}
+
+        <div class="home-hero-slide">
+
+            <div class="home-hero-content">
+
+                <div class="home-hero-brand">
+
+                    {% include "includes/brand.html" only %}
+
+                </div>
+
+                <h2 class="home-hero-title">
+                    Your Arena.
+                    <span>Your Victory.</span>
+                </h2>
+
+                <p class="home-hero-description">
+                    Discover your next competition,
+                    connect with players and build your team.
+                </p>
+
+                <div class="home-hero-actions">
+
+                    <a href="{% url 'tournaments:list' %}"
+                       class="home-btn-primary">
+
+                        Explore Tournaments
+                        <i class="bi bi-arrow-right"></i>
+
+                    </a>
+
+                    <a href="{% url 'teams:list' %}"
+                       class="home-btn-outline">
+
+                        <i class="bi bi-people"></i>
+                        Find a Team
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</section>

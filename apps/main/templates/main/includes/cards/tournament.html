@@ -1,0 +1,110 @@
+<article class="home-tournament-card">
+
+    <a href="{{ event.get_absolute_url }}"
+       class="home-tournament-art"
+       aria-label="View {{ event.title }}">
+
+        {% include "arena/art.html" with banner=event.banner game=event.game only %}
+
+        {% if event.status == "ongoing" %}
+
+            <span class="home-status home-status-live">
+
+                <i class="bi bi-broadcast"></i>
+                Live Now
+
+            </span>
+
+        {% elif event.accepting and platform_settings.tournament_registration_enabled %}
+
+            <span class="home-status home-status-open">
+
+                {% if event.filled_count >= event.max_teams %}
+                    Full
+                {% else %}
+                    Registration Open
+                {% endif %}
+
+            </span>
+
+        {% else %}
+
+            <span class="home-status home-status-upcoming">
+                Upcoming
+            </span>
+
+        {% endif %}
+
+    </a>
+
+    <div class="home-tournament-content">
+
+        <span class="home-card-label">
+            {{ event.game.name }}
+        </span>
+
+        <h3>
+
+            <a href="{{ event.get_absolute_url }}">
+                {{ event.title }}
+            </a>
+
+        </h3>
+
+        <div class="home-card-meta">
+
+            <span>
+
+                <i class="bi bi-calendar-event"></i>
+
+                {{ event.start_date|date:"d M Y" }}
+
+            </span>
+
+            <span>
+
+                <i class="bi bi-people"></i>
+
+                {{ event.filled_count }}/{{ event.max_teams }}
+                Teams
+
+            </span>
+
+        </div>
+
+        {% if event.prize_pool > 0 %}
+
+            <div class="home-prize">
+
+                <i class="bi bi-trophy"></i>
+
+                {{ event.prize_pool|floatformat:"-2g" }} SAR
+
+            </div>
+
+        {% endif %}
+
+        <a href="{{ event.get_absolute_url }}"
+           class="home-card-button">
+
+            {% if event.status == "ongoing" %}
+
+                View Competition
+
+            {% elif event.accepting and platform_settings.tournament_registration_enabled %}
+
+                View Registration
+
+            {% else %}
+
+                View Tournament
+
+            {% endif %}
+
+            <i class="bi bi-arrow-right"></i>
+
+        </a>
+
+    </div>
+
+</article>
