@@ -29,13 +29,22 @@
     padding: 10px 12px 30px;
 }
 
-.dashboard-brand a {
-    display: flex;
-    align-items: center;
+.dashboard-brand > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.dashboard-brand .arena-brand {
+    width: 190px;
+    max-width: 100%;
+}
+
+.dashboard-brand {
     gap: 10px;
-    color: var(--arena-primary);
-    font-size: 23px;
-    font-weight: 800;
+}
+
+.dashboard-brand .btn-close {
+    flex-shrink: 0;
 }
 
 .dashboard-brand span {

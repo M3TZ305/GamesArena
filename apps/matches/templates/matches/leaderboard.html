@@ -1,0 +1,355 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    Leaderboard | {{ platform_settings.platform_name }}
+{% endblock %}
+
+{% block extra_css %}
+
+    <link rel="stylesheet"
+          href="{% static 'matches/css/leaderboard.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="arena-container leaderboard-page">
+
+    <header class="leaderboard-header">
+
+        <div class="leaderboard-heading-icon">
+
+            <i class="bi bi-trophy"></i>
+
+        </div>
+
+        <div>
+
+            <h1>Leaderboard</h1>
+
+            <p>
+                Discover competitive players and teams.
+            </p>
+
+        </div>
+
+    </header>
+
+    <nav class="leaderboard-tabs"
+         aria-label="Leaderboard categories">
+
+        <a href="?category=players&amp;game={{ selected_game.slug|default:'' }}&amp;period={{ period }}"
+           class="{% if category == 'players' %}active{% endif %}">
+
+            <i class="bi bi-person"></i>
+
+            Players
+
+        </a>
+
+        <a href="?category=teams&amp;game={{ selected_game.slug|default:'' }}&amp;period={{ period }}"
+           class="{% if category == 'teams' %}active{% endif %}">
+
+            <i class="bi bi-people"></i>
+
+            Teams
+
+        </a>
+
+    </nav>
+
+    <form method="get"
+          class="leaderboard-filters">
+
+        <input type="hidden"
+               name="category"
+               value="{{ category }}">
+
+        <div class="leaderboard-search">
+
+            <i class="bi bi-search"></i>
+
+            <input type="search"
+                   name="q"
+                   value="{{ query }}"
+                   aria-label="Search leaderboard"
+                   maxlength="80"
+                   placeholder="Search {{ category }}...">
+
+        </div>
+
+        <select name="game"
+                aria-label="Filter by game">
+
+            <option value="">
+                All Games
+            </option>
+
+            {% for game in games %}
+
+                <option value="{{ game.slug }}"
+                        {% if selected_game.pk == game.pk %}
+                            selected
+                        {% endif %}>
+
+                    {{ game.name }}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <select name="period"
+                aria-label="Ranking period"
+                {% if not rankings_ready %}disabled{% endif %}>
+
+            {% for value, label in periods %}
+
+                <option value="{{ value }}"
+                        {% if period == value %}
+                            selected
+                        {% endif %}>
+
+                    {{ label }}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button type="submit"
+                class="btn btn-primary">
+
+            Apply Filters
+
+        </button>
+
+        <a href="?category={{ category }}"
+           class="leaderboard-reset">
+
+            Reset
+
+        </a>
+
+    </form>
+
+    {% if not rankings_ready %}
+
+        <div class="leaderboard-notice">
+
+            <i class="bi bi-info-circle"></i>
+
+            <span>
+                Rankings are coming soon. Entries are currently
+                displayed without ranking points.
+            </span>
+
+        </div>
+
+    {% endif %}
+
+    {% if podium %}
+
+        <div class="leaderboard-podium">
+
+            {% for row in podium %}
+
+                <article class="leaderboard-podium-card rank-{{ row.rank }}">
+
+                    <i class="bi bi-trophy podium-trophy"></i>
+
+                    <span class="podium-position">
+                        #{{ row.rank }}
+                    </span>
+
+                    {% include "matches/includes/identity.html" with entry=row.entry category=category only %}
+
+                    <strong class="podium-points">
+
+                        {{ row.points }}
+                        <small>PTS</small>
+
+                    </strong>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+    <section class="leaderboard-panel">
+
+        <div class="leaderboard-panel-header">
+
+            <h2>
+
+                {% if category == "players" %}
+                    Player Standings
+                {% else %}
+                    Team Standings
+                {% endif %}
+
+            </h2>
+
+            <span>
+
+                {{ page_obj.paginator.count }}
+
+                {% if category == "players" %}
+                    Players
+                {% else %}
+                    Teams
+                {% endif %}
+
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table leaderboard-table align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th scope="col">Rank</th>
+
+                        <th scope="col">
+                            {% if category == "players" %}
+                                Player
+                            {% else %}
+                                Team
+                            {% endif %}
+                        </th>
+
+                        <th scope="col">Played</th>
+                        <th scope="col">Wins</th>
+                        <th scope="col">Losses</th>
+                        <th scope="col">Win Rate</th>
+                        <th scope="col">Points</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for row in rows %}
+
+                        <tr>
+
+                            <td class="leaderboard-rank">
+                                {{ row.rank|default_if_none:"—" }}
+                            </td>
+
+                            <td>
+
+                                {% include "matches/includes/identity.html" with entry=row.entry category=category only %}
+
+                            </td>
+
+                            <td>
+                                {{ row.played|default_if_none:"—" }}
+                            </td>
+
+                            <td class="leaderboard-wins">
+                                {{ row.wins|default_if_none:"—" }}
+                            </td>
+
+                            <td class="leaderboard-losses">
+                                {{ row.losses|default_if_none:"—" }}
+                            </td>
+
+                            <td>
+
+                                {% if row.win_rate != None %}
+
+                                    {{ row.win_rate }}%
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </td>
+
+                            <td class="leaderboard-points">
+                                {{ row.points|default_if_none:"—" }}
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="7"
+                                class="leaderboard-empty">
+
+                                No {{ category }} found.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% if page_obj.has_other_pages %}
+
+            <nav class="leaderboard-pagination"
+                 aria-label="Leaderboard pages">
+
+                {% if page_obj.has_previous %}
+
+                    <a href="{% querystring page=page_obj.previous_page_number %}">
+
+                        <i class="bi bi-chevron-left"></i>
+
+                        Previous
+
+                    </a>
+
+                {% endif %}
+
+                <span>
+
+                    {{ page_obj.number }}
+                    of
+                    {{ page_obj.paginator.num_pages }}
+
+                </span>
+
+                {% if page_obj.has_next %}
+
+                    <a href="{% querystring page=page_obj.next_page_number %}">
+
+                        Next
+
+                        <i class="bi bi-chevron-right"></i>
+
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

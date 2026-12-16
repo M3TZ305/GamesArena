@@ -1,34 +1,48 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Home | GameArena{% endblock %}
+{% block title %}
+    Home | {{ platform_settings.platform_name }}
+{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet"
-      href="{% static 'main/css/main.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'main/css/main.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'matches/css/leaderboard.css' %}">
+
 {% endblock %}
 
 {% block content %}
 
-<section class="arena-section">
+    <div class="arena-container home-page">
 
-    <div class="arena-container">
-
-        <h1 class="page-title">
-            Welcome to
-            <span class="text-arena">GameArena</span>
+        <h1 class="visually-hidden">
+            {{ platform_settings.platform_name }}
         </h1>
 
-        <p class="text-arena-muted">
-            Play. Compete. Win.
-        </p>
+        {% include "main/includes/hero.html" %}
+
+        {% include "main/includes/statistics.html" %}
+
+        {% include "main/includes/games.html" %}
+
+        {% include "main/includes/tournaments.html" %}
+
+        {% include "main/includes/teams.html" %}
+
+        {% include "main/includes/recommendations.html" %}
+
+        {% include "main/includes/leaderboard.html" %}
 
     </div>
-
-</section>
 
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'main/js/main.js' %}"></script>
+
+    <script src="{% static 'main/js/main.js' %}"></script>
+
 {% endblock %}

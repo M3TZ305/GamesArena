@@ -1,0 +1,156 @@
+{% extends "main/pages/base.html" %}
+
+{% block information %}
+
+<section class="main-information-section">
+
+    <h2>How Can We Help?</h2>
+
+    <p>
+        Contact our support team for assistance with your
+        account, teams, tournaments or platform-related issues.
+    </p>
+
+    {% if support_email %}
+
+        <a href="mailto:{{ support_email }}"
+           class="main-support-email">
+
+            <i class="bi bi-envelope"></i>
+
+            {{ support_email }}
+
+        </a>
+
+    {% else %}
+
+        <div class="home-empty">
+            The support email is currently unavailable.
+        </div>
+
+    {% endif %}
+
+</section>
+
+<div class="main-feature-grid">
+
+    <div class="main-feature-card">
+
+        <i class="bi bi-headset"></i>
+
+        <h3>General Support</h3>
+
+        <p>
+            Contact us for platform and account-related assistance.
+        </p>
+
+        {% if support_email %}
+
+            <a href="mailto:{{ support_email }}?subject=General%20Support"
+               class="home-section-link">
+
+                Contact Support
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    <div class="main-feature-card">
+
+        <i class="bi bi-flag"></i>
+
+        <h3>Report a Violation</h3>
+
+        <p>
+            Include the relevant username, team or tournament
+            and a description of the incident.
+        </p>
+
+        {% if support_email %}
+
+            <a href="mailto:{{ support_email }}?subject=Platform%20Report"
+               class="home-section-link">
+
+                Submit Report by Email
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    <div class="main-feature-card">
+
+        <i class="bi bi-shield-check"></i>
+
+        <h3>Ban Appeal</h3>
+
+        <p>
+            Include your ban reference number, username or
+            team name, and the reason for your appeal.
+        </p>
+
+        {% if support_email %}
+
+            <a href="mailto:{{ support_email }}?subject=Ban%20Appeal"
+               class="home-section-link">
+
+                Submit Appeal by Email
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    <div class="main-feature-card">
+
+        <i class="bi bi-lock"></i>
+
+        <h3>Account & Privacy</h3>
+
+        <p>
+            Contact support for account information
+            and privacy-related requests.
+        </p>
+
+        {% if support_email %}
+
+            <a href="mailto:{{ support_email }}?subject=Account%20and%20Privacy"
+               class="home-section-link">
+
+                Contact Support
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<section class="main-information-section">
+
+    <h2>Before Contacting Us</h2>
+
+    <ul>
+
+        <li>Provide your username and relevant reference number.</li>
+
+        <li>Describe the issue clearly.</li>
+
+        <li>Include relevant screenshots if necessary.</li>
+
+        <li>Never share your password or verification codes.</li>
+
+    </ul>
+
+</section>
+
+{% endblock %}

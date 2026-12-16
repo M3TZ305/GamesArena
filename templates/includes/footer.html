@@ -1,67 +1,129 @@
-{% url 'main:home' as home_url %}
-{% url 'main:about' as about_url %}
-{% url 'main:contact' as contact_url %}
-{% url 'main:support' as support_url %}
-{% url 'main:terms' as terms_url %}
-{% url 'main:privacy' as privacy_url %}
+{% url 'matches:leaderboard' as leaderboard_url %}
 
 <footer class="arena-footer">
 
     <div class="arena-container footer-content">
 
-        <!-- Logo -->
-        {% include "includes/brand.html" only %}
+        <div class="footer-main">
 
-        <div class="footer-divider"></div>
+            <div class="footer-brand">
 
-        <!-- Description -->
-        <p class="footer-description">
-            The Ultimate Gaming Platform
-        </p>
+                {% include "includes/brand.html" only %}
 
-        <!-- Footer Links -->
-        <div class="footer-links">
+                <p class="footer-description">
+                    Your Arena. Your Victory.
+                </p>
 
-            <a href="{{ about_url|default:'/about/' }}">
-                About
-            </a>
+                {% if social_links %}
 
-            <a href="{{ support_url|default:'/support/' }}">
-                Support
-            </a>
+                    <div class="footer-socials">
 
-            <a href="{{ terms_url|default:'/terms/' }}">
-                Terms of Service
-            </a>
+                        {% for social in social_links %}
 
-            <a href="{{ privacy_url|default:'/privacy/' }}">
-                Privacy Policy
-            </a>
+                            <a href="{{ social.url }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               aria-label="{{ social.name }}"
+                               title="{{ social.name }}">
 
-            <a href="{{ contact_url|default:'/contact/' }}">
-                Contact
-            </a>
+                                <i class="bi {{ social.icon }}"></i>
+
+                            </a>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <div class="footer-column">
+
+                <h2>Explore</h2>
+
+                <a href="{% url 'main:home' %}">
+                    Home
+                </a>
+
+                <a href="{% url 'games:list' %}">
+                    Games
+                </a>
+
+                <a href="{% url 'tournaments:list' %}">
+                    Tournaments
+                </a>
+
+                {% if leaderboard_url %}
+
+                    <a href="{{ leaderboard_url }}">
+                        Leaderboard
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+            <div class="footer-column">
+
+                <h2>Community</h2>
+
+                <a href="{% url 'teams:list' %}">
+                    Teams
+                </a>
+
+                <a href="{% url 'teams:community' %}">
+                    Players
+                </a>
+
+                {% if platform_settings.organizer_applications_enabled %}
+
+                    <a href="{% url 'accounts:organizer_overview' %}">
+                        Become an Organizer
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+            <div class="footer-column">
+
+                <h2>Support</h2>
+
+                <a href="{% url 'main:about' %}">
+                    About Us
+                </a>
+
+                <a href="{% url 'main:contact' %}">
+                    Contact & Support
+                </a>
+
+            </div>
 
         </div>
 
-        <!-- Social Media -->
-        <div class="footer-socials">
+        <div class="footer-bottom">
 
-            <span title="Discord">
-                <i class="bi bi-discord"></i>
-            </span>
+            <p class="footer-copyright">
 
-            <span title="YouTube">
-                <i class="bi bi-youtube"></i>
-            </span>
+                &copy; {% now "Y" %}
+                {{ platform_settings.platform_name }}.
+                All rights reserved.
 
-            <span title="X">
-                <i class="bi bi-twitter-x"></i>
-            </span>
+            </p>
 
-            <span title="Instagram">
-                <i class="bi bi-instagram"></i>
-            </span>
+            <nav class="footer-legal"
+                 aria-label="Legal information">
+
+                <a href="{% url 'main:terms' %}">
+                    Terms of Service
+                </a>
+
+                <a href="{% url 'main:privacy' %}">
+                    Privacy Policy
+                </a>
+
+            </nav>
 
         </div>
 

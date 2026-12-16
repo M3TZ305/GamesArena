@@ -34,6 +34,9 @@
     restore();
     document.addEventListener("DOMContentLoaded", () => {
         restore();
+        document.getElementById("globalSearchModal")?.addEventListener("shown.bs.modal", () => {
+            document.getElementById("globalSearchInput")?.focus();
+        });
         document.getElementById("themeToggle")?.addEventListener("click", () => {
             const theme = root.dataset.bsTheme === "dark" ? "light" : "dark";
             applyTheme(theme);

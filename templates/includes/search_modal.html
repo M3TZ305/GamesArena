@@ -1,0 +1,72 @@
+{% url 'main:search' as global_search_url %}
+
+{% if global_search_url %}
+
+<div class="modal fade"
+     id="globalSearchModal"
+     tabindex="-1"
+     aria-labelledby="globalSearchTitle"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content global-search-modal">
+
+            <div class="modal-header">
+
+                <h2 class="modal-title"
+                    id="globalSearchTitle">
+
+                    Search GameArena
+
+                </h2>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <form action="{{ global_search_url }}"
+                      method="get"
+                      class="global-search-form"
+                      role="search">
+
+                    <div class="global-search-input">
+
+                        <i class="bi bi-search"></i>
+
+                        <input type="search"
+                               name="q"
+                               id="globalSearchInput"
+                               placeholder="Search games, teams, tournaments..."
+                               aria-label="Search GameArena"
+                               minlength="2"
+                               maxlength="100"
+                               required>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+
+                        Search
+                        <i class="bi bi-arrow-right"></i>
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}

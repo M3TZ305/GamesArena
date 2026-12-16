@@ -1,0 +1,47 @@
+<section class="home-content-section">
+
+    <div class="home-section-header">
+
+        <div>
+
+            <h2>Explore Games</h2>
+
+            <p>Discover your next competition.</p>
+
+        </div>
+
+        <a href="{% url 'games:list' %}"
+           class="home-section-link">
+
+            View All Games
+            <i class="bi bi-arrow-right"></i>
+
+        </a>
+
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+
+        {% for game in featured_games %}
+
+            <div class="col">
+
+                {% include "main/includes/cards/game.html" with game=game only %}
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-12 w-100">
+
+                <div class="home-empty">
+                    No games available yet.
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>

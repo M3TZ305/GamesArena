@@ -1,0 +1,136 @@
+{% extends "main/pages/base.html" %}
+
+{% block information %}
+
+<section class="main-information-section">
+
+    <h2>1. Acceptance of Terms</h2>
+
+    <p>
+        By registering for and using
+        {{ platform_settings.platform_name }},
+        you agree to follow these terms and the
+        rules of competitions you participate in.
+    </p>
+
+</section>
+
+<section class="main-information-section">
+
+    <h2>2. User Accounts</h2>
+
+    <p>
+        Users must provide accurate registration information,
+        protect their account credentials and avoid
+        impersonating other players.
+    </p>
+
+    <p>
+        Attempting to access another user's account without
+        permission is prohibited.
+    </p>
+
+</section>
+
+<section class="main-information-section">
+
+    <h2>3. Community Conduct</h2>
+
+    <p>The following activities are prohibited:</p>
+
+    <ul>
+
+        <li>Cheating and manipulation of match results.</li>
+
+        <li>Harassment, discrimination and abusive behavior.</li>
+
+        <li>Fraudulent registrations and impersonation.</li>
+
+        <li>Abuse of platform features or vulnerabilities.</li>
+
+        <li>Publishing inappropriate or unauthorized content.</li>
+
+    </ul>
+
+</section>
+
+<section class="main-information-section">
+
+    <h2>4. Teams and Competitions</h2>
+
+    <p>
+        Players and teams must follow tournament eligibility
+        requirements, registration deadlines, match schedules
+        and competition rules.
+    </p>
+
+    <p>
+        Participants must submit accurate match results
+        and cooperate with dispute resolution.
+    </p>
+
+</section>
+
+<section class="main-information-section">
+
+    <h2>5. Tournament Organizers</h2>
+
+    <p>
+        Organizers must meet the platform's eligibility
+        requirements, publish clear competition rules
+        and manage tournaments fairly.
+    </p>
+
+    <p>
+        Organizer privileges may be suspended or revoked
+        if platform rules are violated.
+    </p>
+
+</section>
+
+<section class="main-information-section">
+
+    <h2>6. Moderation</h2>
+
+    <p>
+        Administrators may issue warnings, temporary bans,
+        permanent bans or tournament suspensions in
+        response to violations.
+    </p>
+
+    <p>
+        Affected users may contact support to appeal
+        moderation decisions.
+    </p>
+
+</section>
+
+<section class="main-information-section">
+
+    <h2>7. Historical Records</h2>
+
+    <p>
+        Competition results, achievements and moderation
+        records may be retained to preserve the integrity
+        and history of the platform.
+    </p>
+
+</section>
+
+<section class="main-information-section">
+
+    <h2>8. Contact</h2>
+
+    <p>
+
+        For questions about these terms, visit our
+
+        <a href="{% url 'main:contact' %}">
+            Contact & Support page.
+        </a>
+
+    </p>
+
+</section>
+
+{% endblock %}

@@ -81,27 +81,17 @@
             <div class="navbar-actions">
 
                 <!-- Search -->
-                <form class="arena-search"
-                      action="{{ search_url }}"
-                      method="get"
-                      role="search">
+                <button type="button"
+                        class="icon-button"
+                        data-bs-toggle="modal"
+                        data-bs-target="#globalSearchModal"
+                        aria-label="Search GameArena"
+                        title="Search"
+                        {% if not search_url %}disabled{% endif %}>
 
-                    <button type="submit"
-                            aria-label="Search"
-                            {% if not search_url %}disabled{% endif %}>
+                    <i class="bi bi-search"></i>
 
-                        <i class="bi bi-search"></i>
-
-                    </button>
-
-                    <input type="search"
-                           name="q"
-                           aria-label="Search GameArena"
-                           placeholder="Search games, teams, tournaments..."
-                           value="{{ request.GET.q|default:'' }}"
-                           {% if not search_url %}disabled{% endif %}>
-
-                </form>
+                </button>
 
 
 
