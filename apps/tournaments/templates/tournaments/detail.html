@@ -6,17 +6,17 @@
 {% include "arena/art.html" with banner=event.banner %}
 {% include "tournaments/save.html" %}
 <div class="cup-kicker">{{ event.phase }} &middot; {{ game }} &middot; {{ event.device }} &middot; {{ event.format_label }}</div>
-<h1>{{ event }}</h1>
+<h1 title="{{ event }}">{{ event.display_title }}</h1>
 <div>{% include "tournaments/fee.html" %}{% if event.season_key %} · Local simulation · Virtual prizes only{% elif event.entry_fee %} · No payments collected here{% endif %}</div>
 <div>{{ event.get_region_display }} &middot; {{ event.get_mode_display }} {{ event.venue }} &middot; Hosted by {% include "teams/identity.html" with player=event.organizer %}</div>
-<div class="cup-facts"><div><small>Prize pool</small><b>{{ event.prize_pool|floatformat:"-2g" }} SAR</b></div><div><small>Teams</small><b>{{ confirmed|length }}/{{ event.max_teams }}</b></div>
+<div class="cup-facts"><div><small>{% if event.season_key %}Virtual {% endif %}Prize pool</small><b>{{ event.prize_pool|floatformat:"-2g" }} SAR</b></div><div><small>Teams</small><b>{{ confirmed|length }}/{{ event.max_teams }}</b></div>
 <div>{% if event.checking_in %}<small>Check-in closes in</small><b data-clock="{{ event.check_in_end|date:'c' }}"></b>{% elif event.accepting %}<small>Registration closes in</small><b data-clock="{{ event.registration_end|date:'c' }}"></b>{% elif event.status == 'open' and event.registration_start > now %}<small>Registration opens in</small><b data-clock="{{ event.registration_start|date:'c' }}"></b>
 {% elif event.check_in_start > now and event.status != 'cancelled' %}<small>Check-in opens in</small><b data-clock="{{ event.check_in_start|date:'c' }}"></b>
 {% elif event.start_date > now and event.status != 'cancelled' %}<small>Starts in</small><b data-clock="{{ event.start_date|date:'c' }}"></b>
 {% else %}<small>Start / Riyadh</small><b>{{ event.start_date|date:"j M, H:i" }}</b>{% endif %}</div></div>
 <div class="ga-actions">
-{% if event.status == 'completed' %}<a class="ga-btn" href="#bracket">View results</a>
-{% elif event.status == 'ongoing' %}<a class="ga-btn" href="#bracket">{% if room %}Go to match{% else %}View competition{% endif %}</a>
+{% if event.status == 'completed' %}<a class="ga-btn" href="#bracket">View final standings</a>
+{% elif event.status == 'ongoing' %}<a class="ga-btn" href="#bracket">{% if room %}Go to match{% elif event.season_key %}View draw{% else %}View live scores{% endif %}</a>
 {% elif owner %}<a class="ga-btn" href="#manage">Manage tournament</a>
 {% elif event.accepting and not user.is_authenticated %}<a class="ga-btn" href="{% url 'accounts:login' %}?next={{ request.path }}%23entry">Sign in to join</a>
 {% elif personal %}<a class="ga-btn" href="#entry">{% if event.checking_in and options %}Check in{% else %}My entry{% endif %}</a>

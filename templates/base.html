@@ -16,15 +16,7 @@
           content="GamesArena - Play, Compete and Win.">
 
     <!-- Load saved theme before rendering -->
-    <script>
-        try {
-            const theme = localStorage.getItem("gamesarena-theme");
-            document.documentElement.dataset.bsTheme =
-                theme === "light" ? "light" : "dark";
-        } catch {
-            document.documentElement.dataset.bsTheme = "dark";
-        }
-    </script>
+    <script src="{% static 'js/base.js' %}?v=2"></script>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -87,9 +79,6 @@
     <!-- Bootstrap JavaScript -->
     <script src="{% static 'vendor/bootstrap/dist/js/bootstrap.bundle.min.js' %}">
     </script>
-
-    <!-- Global JavaScript -->
-    <script src="{% static 'js/base.js' %}"></script>
 
     {% if user.is_authenticated %}
 

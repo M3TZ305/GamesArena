@@ -1,0 +1,32 @@
+<nav class="notice-tabs" aria-label="Inbox">
+<a {% if not status %}aria-current="page"{% endif %} href="{% querystring status=None page=None category=None q=None %}">All · {{ total }}</a>
+<a {% if status == "unread" %}aria-current="page"{% endif %} href="{% querystring status='unread' page=None category=None q=None %}">Unread · {{ unread }}</a>
+<a {% if status == "action" %}aria-current="page"{% endif %} href="{% querystring status='action' page=None category=None q=None %}">Action required · {{ required }}</a>
+</nav>
+<form class="notice-filters">
+<input type="hidden" name="status" value="{{ status }}">
+<input type="search" name="q" aria-label="Search notifications" maxlength="150" placeholder="Search notifications" value="{{ search }}">
+<select name="category" aria-label="Category"><option value="">All categories</option>{% for key,label in categories %}<option value="{{ key }}" {% if key == category %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+<select name="sort" aria-label="Sort"><option value="newest">Newest first</option><option value="oldest" {% if sort == "oldest" %}selected{% endif %}>Oldest first</option></select>
+<button>Apply</button><a href="{% url 'notifications:list' %}">Reset</a>
+</form>
+<div class="notice-tools">
+{% if page_obj.object_list %}<label><input type="checkbox" data-page-all> Select page</label>{% endif %}
+<span>{{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }}</span>
+<form method="post" action="{% url 'notifications:action' 'read-all' %}{% querystring %}" data-notification-ajax>{% csrf_token %}<button {% if not unread %}disabled{% endif %}>Mark all as read</button></form>
+<details><summary>Manage</summary><div>
+<form id="selectedNotices" data-notification-ajax method="post" action="{% url 'notifications:action' 'delete-selected' %}{% querystring %}">{% csrf_token %}<button disabled>Delete selected</button></form>
+<form data-notification-ajax method="post" action="{% url 'notifications:action' 'delete-read' %}{% querystring %}" data-notification-confirm="Delete {{ filtered_read }} read notifications matching these filters?">{% csrf_token %}<input type="hidden" name="expected" value="{{ filtered_read }}"><button {% if not filtered_read %}disabled{% endif %}>Delete read in results ({{ filtered_read }})</button></form>
+<form data-notification-ajax method="post" action="{% url 'notifications:action' 'delete-all-read' %}{% querystring %}" data-notification-confirm="Delete all {{ all_read }} read notifications across every category and page?">{% csrf_token %}<input type="hidden" name="expected" value="{{ all_read }}"><button {% if not all_read %}disabled{% endif %}>Delete all read ({{ all_read }})</button></form>
+</div></details></div>
+{% for section,clusters in groups %}<h2>{{ section }}</h2>
+{% for cluster in clusters %}
+{% if cluster|length > 1 %}<details class="notice-group"><summary>{{ cluster|length }} join requests · {{ cluster.0.message|truncatechars:65 }}</summary>{% endif %}
+{% for n in cluster %}{% include "notifications/includes/item.html" %}{% endfor %}
+{% if cluster|length > 1 %}</details>{% endif %}
+{% endfor %}
+{% empty %}<div class="notification-empty"><i class="bi bi-bell-slash"></i><h2>{% if total %}No matching updates{% else %}You're all caught up{% endif %}</h2>{% if total %}<a href="{% url 'notifications:list' %}">Show all notifications</a>{% endif %}</div>{% endfor %}
+{% if page_obj.has_other_pages %}<nav class="notice-tools" aria-label="Pages">
+{% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}">Previous</a>{% endif %}
+Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+{% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}">Next</a>{% endif %}</nav>{% endif %}

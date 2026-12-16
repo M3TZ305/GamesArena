@@ -7,7 +7,7 @@
     const one = s => root.querySelector(s);
     const slides = all("[data-slide]");
     if (slides.length > 1) {
-        let current = 0, paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let current = 0, paused = true;
         const control = one("[data-pause]");
         function shift(step) {
             current = (current + step + slides.length) % slides.length;

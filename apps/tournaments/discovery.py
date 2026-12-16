@@ -80,8 +80,10 @@ def discover(request, queryset):
         results = [e for e in candidates if any(t.game_id == e.game_id and
                    all(ok for _, ok in services.eligibility(e, t)) for t in ready)]
     page = Paginator(results, 9).get_page(params.get("page"))
-    slides = []
+    slides, live_now, closing = [], [], []
     if not params or (scope == "" and not any(params.values())):
+        live_now = events.filter(status="ongoing").order_by("-start_date")[:3]
+        closing = groups["open"][1].order_by("registration_end")[:2]
         slides = list(events.filter(status__in=["open", "ongoing", "closed"]).order_by(
             "-entered", "-featured", "start_date", "pk")[:3])
     for event in [*page.object_list, *slides]:
@@ -91,9 +93,9 @@ def discover(request, queryset):
         if event.mine:
             event.cta, event.anchor = "Manage tournament", "#manage"
         elif event.status == "ongoing":
-            event.cta, event.anchor = "View bracket", "#bracket"
+            event.cta, event.anchor = ("View draw" if event.season_key else "View live scores"), "#bracket"
         elif event.status == "completed":
-            event.cta, event.anchor = "View results", "#bracket"
+            event.cta, event.anchor = "View final standings", "#bracket"
         elif event.entered:
             event.anchor = "#entry"
             event.cta = {"pending": "Pending approval", "waitlist": "My waitlist spot"}.get(
@@ -129,6 +131,6 @@ def discover(request, queryset):
         ("sort", "Soonest", [("latest", "Newest"), ("prize", "Highest prize"), ("closing", "Closing first")]),
     ]
     return render(request, "tournaments/list.html", {
-        "page": page, "tabs": tabs, "scope": scope, "slides": slides, "stats": stats,
+        "page": page, "tabs": tabs, "scope": scope, "slides": slides, "live_now": live_now, "closing": closing, "stats": stats,
         "filters": [(name, label, choices, params.get(name)) for name, label, choices in filters],
     })

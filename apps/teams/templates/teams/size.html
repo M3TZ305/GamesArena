@@ -1,0 +1,1 @@
+{% if team.size >= team.capacity %}{{ team.capacity }} starter{{ team.capacity|pluralize }}{% if team.reserve_slots %} · {% if team.vacancies %}{{ team.vacancies }} reserve spot{{ team.vacancies|pluralize }}{% else %}Reserves full{% endif %}{% endif %}{% else %}{{ team.size }}/{{ team.capacity }} starters{% endif %}

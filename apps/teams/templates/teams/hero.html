@@ -1,16 +1,15 @@
-<section class="th-hero th-{{ game.slug }}">
-{% include "arena/art.html" %}
+<section class="th-hero th-{{ game.slug }} club-banner {% if directory %}club-feature{% endif %}" data-club="{{ team.tag }}">
 <div class="ga-overline"><span></span>{% if team.demo_index %}Season / {% endif %}{% if directory %}{% if team.mine %}My team{% else %}Team spotlight{% endif %}{% else %}Team hub{% endif %} &nbsp; / &nbsp; {{ game }} &middot; {{ team.format_label }}</div>
-<div class="th-brand">{% include "teams/badge.html" %}<div><small>[{{ team.tag }}] &middot; {{ team.state }}</small><h2>{{ team }}</h2></div></div>
-<div class="ga-actions"><b><i class="bi bi-people"></i> {{ team.size }}/{{ team.roster_limit }} players</b>
-{% if team.vacancies %}{{ team.vacancies }} vacant{% endif %}<b><i class="bi bi-trophy"></i> {{ team.wins }} titles</b>
+<div class="th-brand">{% include "teams/badge.html" %}<div><small>[{{ team.tag }}] &middot; {{ team.state }}</small>{% if directory %}<h2>{{ team }}</h2>{% else %}<h1>{{ team }}</h1>{% endif %}</div></div>
+<div class="ga-actions"><b><i class="bi bi-people"></i> {% include "teams/size.html" %}</b>
+<b><i class="bi bi-trophy"></i> {{ team.wins }} titles</b>
 {% if waiting %}<a href="{{ team.get_absolute_url }}?tab=recruit">{{ waiting }} requests</a>{% endif %}</div>
 {% if next_entry %}<p>Next &middot; <a href="{{ next_entry.tournament.get_absolute_url }}">{{ next_entry.tournament }}</a> <b data-until="{{ next_entry.tournament.start_date|date:'c' }}">{{ next_entry.tournament.start_date|date:"j M H:i" }}</b></p>{% endif %}
 <div class="ga-actions">
 {% if user.pk == team.captain_id %}
-<a class="ga-btn" href="{{ team.get_absolute_url }}?tab=manage">Manage team</a>
-{% if team.vacancies and not team.frozen %}<a href="{{ team.get_absolute_url }}?tab=recruit">Find players &rarr;</a>{% else %}<a href="{{ team.get_absolute_url }}?tab=events">Tournaments &rarr;</a>{% endif %}
-{% elif directory %}<a class="ga-btn" href="{{ team.get_absolute_url }}">View team &rarr;</a><a href="?scope=open">Find a team</a>
+<a class="ga-btn" href="{{ team.get_absolute_url }}?tab=manage">Captain dashboard</a>
+{% if team.vacancies and not team.frozen %}<a href="{{ team.get_absolute_url }}?tab=recruit">Recruit teammates &rarr;</a>{% else %}<a href="{{ team.get_absolute_url }}?tab=events">Tournaments &rarr;</a>{% endif %}
+{% elif directory %}<a class="ga-btn" href="{{ team.get_absolute_url }}">{% if team.open and team.size >= team.capacity %}View reserve role{% else %}View team{% endif %} &rarr;</a><a href="?scope=open">Find a team</a>
 {% elif member %}<a class="ga-btn" href="?tab=events">Team schedule</a>{% if not locked and user.pk not in protected %}<form method="post" action="{% url 'teams:action' team.slug %}">{% csrf_token %}<button name="action" value="leave" data-confirm="Leave this team?">Leave team</button></form>{% endif %}
 {% elif not personal and team.open %}{% include "teams/join.html" %}{% endif %}
 {% if not directory %}{% include "teams/save.html" %}{% endif %}

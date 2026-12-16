@@ -6,7 +6,7 @@
         const buttons = [...gallery.querySelectorAll("[data-pick]")];
         const pause = gallery.querySelector("[data-pause]");
         let current = 0;
-        let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let paused = true;
         function select(index) {
             current = index;
             slides.forEach((slide, i) => {

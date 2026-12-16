@@ -121,6 +121,16 @@ class Tournament(models.Model):
     def get_absolute_url(self):
         return reverse("tournaments:detail", args=[self.slug])
 
+    @property
+    def display_title(self):
+        if not self.season_key:
+            return self.title
+        return self.title.partition(" | ")[0].split(" · ", 1)[-1]
+
+    @property
+    def slots_left(self):
+        return max(self.max_teams - self.filled, 0)
+
     def __str__(self):
         return self.title
 

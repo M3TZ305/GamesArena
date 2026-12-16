@@ -1,0 +1,29 @@
+<article class="notice-item {{ n.priority }} {% if not n.is_read %}fresh{% endif %}">
+{% if not compact %}<input form="selectedNotices" type="checkbox" name="selected" value="{{ n.pk }}" aria-label="Select {{ n.title }}">{% endif %}
+<span class="notice-symbol">
+{% if n.action_kind == "join" and n.request_row.user.player_card.public and n.request_row.user.profile.avatar %}
+<img alt="" src="{{ n.request_row.user.profile.avatar.url }}">
+{% elif n.request_row.team.logo %}<img alt="" src="{{ n.request_row.team.logo.url }}">
+{% elif n.request_row.team.demo_index %}{% load identity %}{% crest n.request_row.team.demo_index %}
+{% else %}<i class="bi bi-{{ n.icon }}"></i>{% endif %}</span>
+<div class="notice-body">
+<small>{{ n.get_category_display }}{% if n.priority != "info" %} · {{ n.get_priority_display }}{% endif %} · <time title="{{ n.created_at|date:'d M Y H:i' }}">{% if n.fresh %}Just now{% else %}{{ n.created_at|timesince }} ago{% endif %}</time>{% if not n.is_read %} · Unread{% endif %}</small>
+<form method="post" data-notification-ajax action="{% url 'notifications:item_action' n.pk 'open' %}{% querystring %}">{% csrf_token %}
+<button class="notification-title-button">{{ n.title }}</button></form>
+<p>{% if compact %}{{ n.message|truncatechars:110 }}{% else %}{{ n.message }}{% endif %}</p>
+{% if n.active %}
+{% if n.guest %}<form class="notice-decide" method="post" action="{% url 'teams:friendly' n.guest.slug %}">{% csrf_token %}<input type="hidden" name="id" value="{{ n.reference }}"><button name="action" value="accept">Accept</button><button name="action" value="decline">Decline</button></form>
+{% elif n.action_kind == "resolve" %}<a href="{{ n.url }}">Review dispute ↗</a>
+{% else %}<form method="post" class="notice-decide" data-notification-ajax action="{% url 'notifications:item_action' n.pk 'respond' %}{% querystring %}">{% csrf_token %}
+{% if n.action_kind == "score" %}<button name="decision" value="confirm" data-ask="Confirm this score and finalize the result?">Confirm score</button><a href="{{ n.url }}">View evidence</a><details><summary>Dispute</summary><input name="reason" maxlength="300" placeholder="Reason for dispute" aria-label="Dispute reason"><button name="decision" value="dispute">Send dispute</button></details>
+{% elif n.action_kind == "checkin" %}<button name="decision" value="checkin">Check in now</button>
+{% elif n.action_kind == "claim" %}<button name="decision" value="claim" data-ask="Claim the seat and confirm attendance?">Claim seat</button>
+{% else %}<button name="decision" value="accept">{% if n.action_kind == "join" %}Approve{% else %}Accept{% endif %}</button><button name="decision" value="decline">Decline</button>{% endif %}</form>{% endif %}
+{% elif n.expired and not n.handled %}<small>Expired</small>
+{% elif n.action_kind %}<small>{% if n.handled %}Completed{% else %}Closed or no longer available{% endif %}</small>{% endif %}
+</div>
+{% if not compact %}<details class="notice-options"><summary aria-label="Notification actions"><i class="bi bi-three-dots"></i></summary><div>
+{% if n.is_read %}{% url 'notifications:item_action' n.pk 'unread' as toggle %}{% else %}{% url 'notifications:item_action' n.pk 'read' as toggle %}{% endif %}
+<form data-notification-ajax method="post" action="{{ toggle }}{% querystring %}">{% csrf_token %}<button>Mark as {% if n.is_read %}un{% endif %}read</button></form>
+<form data-notification-ajax method="post" action="{% url 'notifications:item_action' n.pk 'delete' %}{% querystring %}" data-notification-confirm="Delete this notification?">{% csrf_token %}<button>Delete</button></form>
+</div></details>{% endif %}</article>

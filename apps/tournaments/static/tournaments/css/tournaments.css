@@ -124,3 +124,43 @@
  .cups .ga-tabs[data-tabs] {display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;gap:18px}
  .cups .ga-tabs[data-tabs] a {white-space:nowrap;flex:none}
 }
+
+.cups .cup-banner {padding:clamp(22px,2.6vw,36px);margin:16px 0 20px}
+.cups .cup-banner .cup-facts {margin-top:16px;gap:clamp(16px,3vw,34px)}
+.cups .cup-banner .cup-facts>div:first-child b {color:var(--gold)}
+.cups .cup-banner .ga-actions {margin-top:18px;gap:16px}
+.cups .cup-banner .cup-kicker {letter-spacing:.04em}
+.cups .cup-reel .cup-banner {margin:0}
+.cups .cup-feed {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px;margin-top:20px}
+.cups .cup-feed .ga-box {margin:0;padding:18px}
+.cups .cup-feed a {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:var(--rule)}
+.cups .cup-feed a span {color:var(--ink);font-size:15px}
+.cups .cup-feed a small {display:block;font-weight:500;margin:0}
+.cups .cup-feed a b {font-size:14px;flex:none}
+.cups .cup-feed .bi-broadcast {color:var(--live)}
+.cups .cup-feed .bi-hourglass-split {color:var(--gold)}
+.cups .cup-duel {background:var(--surface)}
+.cups .cup-duel.cup-final {background:linear-gradient(120deg,#17294c,#12374e 65%,#075052);--tone:#00e5e5;--dim:#cfdee7;--arena-primary-contrast:#07141e;color:white}
+.cups .cup-duel .ga-row {display:grid;grid-template-columns:42px 1fr auto;gap:14px;align-items:center}
+.cups .cup-duel .ga-row a {color:inherit;font-size:18px}
+.cups .cup-duel .ga-row b {font-size:28px}
+.cups .cup-duel .ga-crest {display:grid;place-items:center;background:#07141e;border-radius:10px;color:white;width:40px;height:40px;font-size:12px;overflow:hidden}
+.cups .cup-duel .ga-crest :is(svg,img) {width:90%;height:90%;object-fit:contain}
+.cups .cup-duel button[value=dispute] {color:var(--live)}
+.cups .cup-final button[value=dispute] {color:#ffb7c3}
+.cups .cup-duel .ga-actions p {flex-basis:100%}
+.cups .cup-podium a:first-child i {color:var(--gold)}
+@media(max-width:700px){
+ .cups .cup-banner>img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.38}
+ .cups .cup-banner:after {background:linear-gradient(95deg,#07141eee,#07141e75)}
+ .cups .cup-banner {padding:18px}
+ .cups .cup-reel .cup-banner {padding-top:64px}
+ .cups .cup-reel .cup-pager {top:12px;bottom:auto;right:14px}
+ .cups .cup-banner .cup-kicker {padding-right:40px}
+ .cups .cup-banner .cup-facts {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .cups .cup-banner .cup-facts>div:last-child {grid-column:span 2;display:flex;align-items:center;gap:8px}
+ .cups .ga-card .ga-cover {height:104px;aspect-ratio:auto}
+ .cups .ga-card .ga-body {padding:14px}
+ .cups .ga-card .ga-body p {margin:4px 0;font-size:14px}
+ .cups .cup-feed a b {font-size:13px;max-width:42%}
+}

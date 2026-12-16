@@ -1,0 +1,41 @@
+/* Shared competition UI. Keep navigation, account pages and footer independent. */
+.ga.arena-container {
+    --dim:#b4c4d2; --gold:#f5bf59; --positive:#45d99a; --live:#ff8898;
+    padding-top:clamp(20px,2.5vw,38px);
+    font:400 16px/1.55 Inter,"Segoe UI",sans-serif;
+}
+[data-bs-theme=light] .ga.arena-container {
+    --arena-primary-contrast:white; --dim:#476176; --tone:#006b70; --gold:#855306; --positive:#096639; --live:#aa183a;
+}
+.ga.arena-container :is(h1,h2,h3,.metric) {
+    font-family:"Space Grotesk",Inter,"Segoe UI",sans-serif;
+    font-weight:700; letter-spacing:-.035em; text-wrap:balance;
+}
+.ga.arena-container h1 {font-size:clamp(2rem,4vw,3rem);margin:0}
+.ga.arena-container h2 {font-size:clamp(1.25rem,2vw,1.5rem)}
+.ga.arena-container :is(.gx-card,.th-card,.ga-card) h2 {font-size:1.125rem}
+.ga.arena-container :is(.th-hero,.cup-banner,.gx-copy) :is(h1,h2) {font-size:clamp(1.875rem,3.6vw,2.75rem);margin:8px 0;line-height:1.08}
+.ga.arena-container :is(.cup-banner,.gx-hero,.th-hero) {--dim:#d5e2ec;--gold:#f5bf59;--tone:#00e5e5;--arena-primary-contrast:#07141e}
+.ga.arena-container :is(.ga-btn,button.ga-btn) {font-size:15px;font-weight:650;min-height:44px;border-radius:9px}
+.ga.arena-container :is(.ga-btn,.ga-card,.th-card,.gx-card){transition:background-color .18s,border-color .18s,transform .18s}
+.ga.arena-container :is(.ga-card,.th-card,.gx-card):hover {border-color:color-mix(in srgb,var(--tone) 50%,transparent)}
+.ga.arena-container :focus-visible {outline:3px solid var(--gold);outline-offset:3px}
+.ga.arena-container :is(small,.ga-line,.ga-overline,.gx-tag,.cup-kicker) {font-size:13px;letter-spacing:.02em;text-transform:none}
+.ga.arena-container :is(.ga-tabs,.th-tabs) {margin:10px 0 18px;gap:20px;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--arena-border) transparent}
+.ga.arena-container :is(.ga-tabs,.th-tabs) a {flex:none;white-space:nowrap;padding:11px 0;font-size:14px;min-height:44px}
+.ga.arena-container :is(.th-stats,.cup-facts,[data-clock],.cup-duel,.gx-data){font-variant-numeric:tabular-nums}
+.ga.arena-container :is(.ga-head,.gx-heading,.cups>header.cup-top) {margin:0 0 12px;gap:12px;flex-wrap:wrap}
+.ga.arena-container .ga-actions.utility {margin:18px 0;gap:16px;font-size:14px}
+.ga.arena-container :is(.gx-state.live,.ga-pill.state-ongoing) {color:#ffafba;background:#461729}
+.ga.arena-container .ga-note {color:var(--positive)}
+.ga.arena-container .ga-pill.state-open {color:#82fac1;background:#0b392e}
+@media(max-width:700px){
+ .ga.arena-container {font-size:15px;padding-inline:16px}
+ .ga.arena-container :is(.ga-tabs,.th-tabs) {gap:16px}
+ .ga.arena-container :is(.ga-tools,.cup-search,.th-search) {padding:12px;gap:10px}
+ .ga.arena-container :is(.ga-tools,.cup-search,.th-search) :is(input,select){font-size:16px;min-width:0}
+ .ga.arena-container :is(.ga-grid,.th-grid,.gx-grid) {grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ .ga.arena-container * {transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}

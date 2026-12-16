@@ -8,13 +8,31 @@ from apps.moderation.services import (
     ensure_team_allowed,
 )
 from .models import Contest
+from apps.notifications.services.events import notify_tournament
+
+
+def match_notice(user, game, title, message, **options):
+    notify_tournament(user, game.tournament, title, message, category="match",
+                      reference=game.pk, anchor="#bracket", **options)
+
+
+def audience(entry):
+    from django.contrib.auth import get_user_model
+    from django.db.models import Q
+    return get_user_model().objects.filter(Q(pk=entry.team.captain_id) | Q(appearances__entry=entry)).distinct()
+
 
 
 def pair(event, stage, entries):
-    Contest.objects.bulk_create([
+    games = Contest.objects.bulk_create([
         Contest(tournament=event, stage=stage, slot=i // 2, left=entries[i], right=entries[i+1])
         for i in range(0, len(entries), 2)
     ])
+    for game in games:
+        for side, opponent in ((game.left, game.right), (game.right, game.left)):
+            for user in audience(side):
+                match_notice(user, game, "Next opponent confirmed", f"{game.label} · {side.team} vs {opponent.team}",
+                             email=False, priority="important")
 
 
 def start(event):
@@ -54,6 +72,11 @@ def advance(event, stage):
         for place, entry in enumerate([champion, second, bronze, fourth], 1):
             entry.placement = place
             entry.save(update_fields=["placement"])
+            if place <= 3:
+                for user in audience(entry):
+                    notify_tournament(user, event, "Champion" if place == 1 else "Podium finish",
+                        f"#{place} · {entry.team} in {event}", priority="achievement",
+                        topic="achievement", anchor="#bracket")
         event.status = "completed"
         event.winner_id = champion.team_id
         event.save(update_fields=["status", "winner"])
@@ -108,6 +131,8 @@ def decide(event, user, data, files):
             raise ValidationError("Explain the dispute in up to 300 characters.")
         game.dispute = reason
         game.save(update_fields=["dispute"])
+        match_notice(event.organizer, game, "Score disputed", f"{game.left.team} vs {game.right.team} · {reason}",
+                     priority="critical", action_kind="resolve")
         return "Result sent to the organizer."
     if action in ("report", "resolve"):
         field = forms.IntegerField(min_value=0, max_value=999)
@@ -121,8 +146,18 @@ def decide(event, user, data, files):
             game.proof = forms.ImageField().clean(files["proof"])
         game.reporter = user
         game.save()
+        opponent = game.right if user.pk == game.left.team.captain_id else game.left
+        match_notice(opponent.team.captain, game, "Review match score",
+            f"{game.left.team} {game.left_score} – {game.right_score} {game.right.team}",
+            priority="important", action_kind="score")
         return "Score submitted for opponent confirmation."
     game.reviewer = user
     game.save()
+    for side in (game.left, game.right):
+        for member in audience(side):
+            won = (game.left_score > game.right_score) == (side == game.left)
+            title = "Advanced to the next round" if won and game.stage >= 4 else "Result confirmed"
+            match_notice(member, game, title, f"{game.left.team} {game.left_score} – {game.right_score} {game.right.team}",
+                         priority="success" if won else "info", email=False)
     advance(event, game.stage)
     return "Result confirmed."

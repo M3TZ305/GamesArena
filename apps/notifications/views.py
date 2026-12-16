@@ -1,7 +1,9 @@
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ObjectDoesNotExist, PermissionDenied, ValidationError
+from django.contrib import messages
+from django.db import transaction
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Count, Max, Q
 from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
@@ -21,16 +23,11 @@ from .services.in_app import (
     validate_notification_url,
 )
 
+from .services.inbox import actionable, prepare, respond, sections
 
-@never_cache
-@login_required
-@require_GET
-def notification_list(request):
+
+def filtered(request):
     notifications = get_notifications(request.user)
-
-    total_count = notifications.count()
-    unread_count = get_unread_count(request.user)
-
     category = request.GET.get("category", "")
     status = request.GET.get("status", "")
     search = request.GET.get("q", "").strip()[:150]
@@ -39,7 +36,7 @@ def notification_list(request):
     if category not in Notification.Category.values:
         category = ""
 
-    if status not in {"read", "unread"}:
+    if status not in {"read", "unread", "action"}:
         status = ""
 
     if sort not in {"newest", "oldest"}:
@@ -76,116 +73,97 @@ def notification_list(request):
             "-created_at", "-pk"
         )
 
-    page_obj = Paginator(
-        notifications,
-        15,
-    ).get_page(request.GET.get("page"))
+    if status == "action":
+        notifications = notifications.filter(actionable(request.user))
+    return notifications, dict(category=category, status=status, search=search, sort=sort)
 
-    return render(
-        request,
-        "notifications/notification_list.html",
-        {
-            "page_obj": page_obj,
-            "categories": Notification.Category.choices,
-            "category": category,
-            "status": status,
-            "search": search,
-            "sort": sort,
-            "total_count": total_count,
-            "unread_count": unread_count,
-            "read_count": total_count - unread_count,
-        },
-    )
+
+@never_cache
+@login_required
+@require_GET
+def notification_list(request):
+    rows, context = filtered(request)
+    page = Paginator(rows, 15).get_page(request.GET.get("page"))
+    all_rows = get_notifications(request.user)
+    context.update(page_obj=page, categories=Notification.Category.choices,
+        groups=sections(prepare(page.object_list, request.user)),
+        total=all_rows.count(), unread=get_unread_count(request.user),
+        required=all_rows.filter(actionable(request.user)).count(),
+        filtered_read=rows.filter(read_at__isnull=False).count(),
+        all_read=all_rows.filter(read_at__isnull=False).count())
+    template = "notifications/includes/results.html" if request.headers.get("X-Inbox") else "notifications/notification_list.html"
+    return render(request, template, context)
 
 
 @never_cache
 @login_required
 @require_GET
 def dropdown(request):
-    notifications = get_notifications(request.user)
-
-    if request.GET.get("status") == "unread":
-        notifications = notifications.filter(
-            read_at__isnull=True
-        )
-
-    html = render_to_string(
-        "notifications/includes/dropdown_items.html",
-        {
-            "notifications": notifications[:5],
-        },
-        request=request,
-    )
-
-    return JsonResponse({
-        "success": True,
-        "unread_count": get_unread_count(request.user),
-        "html": html,
-    })
+    rows = get_notifications(request.user)
+    counts = rows.aggregate(total=Count("pk"), newest=Max("pk"), unread=Count("pk",filter=Q(read_at=None)))
+    data = {"success":True, "unread_count":counts["unread"], "version":list(counts.values())}
+    if request.GET.get("track") == "1":
+        data["version"].append(rows.filter(actionable(request.user)).count())
+    if request.GET.get("status") != "count":
+        selected, _ = filtered(request)
+        data["html"] = render_to_string("notifications/includes/dropdown_items.html",
+            {"notifications":prepare(selected[:5], request.user)}, request=request)
+    return JsonResponse(data)
 
 
 @never_cache
 @login_required
 @csrf_protect
 @require_POST
+@transaction.atomic
 def notification_action(request, operation, pk=None):
     user = request.user
+    rows = get_notifications(user)
     destination = ""
-
-    if pk is None:
-        if operation == "read-all":
-            mark_all_as_read(user)
-
-        elif operation == "delete-read":
-            get_notifications(user).filter(
-                read_at__isnull=False
-            ).delete()
-
+    feedback = ""
+    try:
+        if pk is None:
+            if operation == "read-all":
+                mark_all_as_read(user)
+            elif operation == "delete-selected":
+                ids = request.POST.getlist("selected")
+                if not 1 <= len(ids) <= 15 or any(not x.isascii() or not x.isdigit() or len(x)>18 for x in ids):
+                    raise ValidationError("Select one or more notifications.")
+                filtered(request)[0].filter(pk__in=ids).delete()
+            elif operation in ("delete-read", "delete-all-read"):
+                chosen = rows if operation == "delete-all-read" else filtered(request)[0]
+                chosen = chosen.filter(read_at__isnull=False)
+                if str(chosen.count()) != request.POST.get("expected"):
+                    raise ValidationError("Your inbox changed. Refresh before deleting.")
+                chosen.delete()
+            else:
+                return HttpResponseBadRequest()
         else:
-            return HttpResponseBadRequest(
-                "Invalid notification action."
-            )
-
-    else:
-        notification = get_object_or_404(
-            get_notifications(user),
-            pk=pk,
-        )
-
-        if operation == "open":
-            mark_as_read(user, notification.pk)
-
-            try:
-                destination = validate_notification_url(
-                    notification.url
-                )
-            except ValidationError:
-                destination = ""
-
-        elif operation == "read":
-            mark_as_read(user, notification.pk)
-
-        elif operation == "unread":
-            mark_as_unread(user, notification.pk)
-
-        elif operation == "delete":
-            delete_notification(user, notification.pk)
-
-        else:
-            return HttpResponseBadRequest(
-                "Invalid notification action."
-            )
-
-    if (
-        request.headers.get("X-Requested-With")
-        == "XMLHttpRequest"
-    ):
-        return JsonResponse({
-            "success": True,
-            "unread_count": get_unread_count(user),
-            "redirect_to": destination,
-        })
-
-    return redirect(
-        destination or reverse("notifications:list")
-    )
+            notice = get_object_or_404(rows.select_for_update(), pk=pk)
+            if operation == "open":
+                destination = validate_notification_url(notice.url)
+                mark_as_read(user, pk)
+            elif operation == "respond":
+                feedback = respond(user, notice, request.POST)
+                rows.filter(pk=pk).update(handled=True)
+                mark_as_read(user, pk)
+            elif operation == "read":
+                mark_as_read(user, pk)
+            elif operation == "unread":
+                mark_as_unread(user, pk)
+            elif operation == "delete":
+                delete_notification(user, pk)
+            else:
+                return HttpResponseBadRequest()
+    except (ValidationError, ObjectDoesNotExist, PermissionDenied) as exc:
+        transaction.set_rollback(True)
+        error = exc.messages[0] if isinstance(exc, ValidationError) else "Action unavailable."
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return JsonResponse({"error":error}, status=409)
+        messages.error(request, error)
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return JsonResponse({"success":True, "unread_count":get_unread_count(user),
+                             "redirect_to":destination, "message":feedback})
+    if feedback:
+        messages.success(request, feedback)
+    return redirect(destination or reverse("notifications:list", query=request.GET))

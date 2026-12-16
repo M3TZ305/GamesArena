@@ -26,7 +26,8 @@
 
         <div class="notification-menu-header">
 
-            <h2>Notifications</h2>
+            <h2>Notifications <small data-new></small></h2>
+            <button type="button" class="notification-text-button" data-close-bell aria-label="Close notifications"><i class="bi bi-x-lg"></i></button>
 
             <form method="post"
                   action="{% url 'notifications:action' 'read-all' %}"
@@ -58,6 +59,7 @@
                 Unread
             </button>
 
+            <button type="button" data-notification-filter="action" aria-pressed="false">Action required</button>
         </div>
 
         <div id="notificationMenuStatus"

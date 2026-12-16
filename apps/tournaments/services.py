@@ -58,6 +58,9 @@ def offers(event, persist=False):
             if persist and not entry.offer_until:
                 entry.offer_until = until
                 entry.save(update_fields=["offer_until"])
+                notify_tournament(entry.team.captain, event, "A seat is available", f"Claim your place in {event} before the offer expires.",
+                    priority="critical", topic="reminder", action_kind="claim", reference=entry.pk,
+                    anchor="#entry", expires_at=until)
     return result
 
 

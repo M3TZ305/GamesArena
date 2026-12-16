@@ -40,6 +40,7 @@ def create_notification(
     category=Notification.Category.SYSTEM,
     url="",
     mandatory=False,
+    **metadata,
 ):
     if not recipient.is_active:
         return None
@@ -52,6 +53,7 @@ def create_notification(
 
     notification = Notification(
         recipient=recipient,
+        **metadata,
         title=title,
         message=message,
         category=category,
