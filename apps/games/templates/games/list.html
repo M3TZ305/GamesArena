@@ -2,8 +2,9 @@
 {% block arena %}
 <div class="gx">
 <header class="gx-heading"><h1>Games<em>.</em></h1>{% if perms.games.add_game %}<a class="ga-btn" href="{% url 'games:create' %}">+ Add game</a>{% endif %}</header>
-<div class="ga-actions"><a href="{% url 'games:compare' %}"><i class="bi bi-bar-chart"></i> Compare games</a>
-{% if recent %}<small>Recently viewed</small>{% for g in recent %}<a href="{{ g.get_absolute_url }}">{{ g }}</a>{% endfor %}{% endif %}</div>
+<nav class="ga-tabs" aria-label="Game library">
+{% for key,name,count in tabs %}<a href="{% if key %}?scope={{ key }}{% else %}{% url 'games:list' %}{% endif %}" {% if scope == key %}aria-current="page"{% endif %}>{{ name }} <b>{{ count }}</b></a>{% endfor %}
+</nav>
 {% if slides %}
 <section class="gx-reel" aria-label="Featured games">
 {% for game in slides %}{% include "games/banner.html" with directory=True %}{% endfor %}
@@ -12,15 +13,9 @@
 <button type="button" data-pause aria-label="Pause slideshow"><i class="bi bi-pause-fill"></i></button>
 </div>{% endif %}</section>
 {% endif %}
-{% if favorites %}<h2>My games</h2><div class="gx-strip">
-{% for game in favorites %}<a href="{{ game.get_absolute_url }}">{% include "arena/art.html" %}<div>{{ game }}<small>{{ game.member_label }} · {{ game.open_count }} open</small></div></a>{% endfor %}
-</div>{% endif %}
-<nav class="ga-tabs" aria-label="Game library">
-{% for key,name,count in tabs %}<a href="{% if key %}?scope={{ key }}{% else %}{% url 'games:list' %}{% endif %}" {% if scope == key %}aria-current="page"{% endif %}>{{ name }} <b>{{ count }}</b></a>{% endfor %}
-</nav>
 <form class="ga-tools" data-search>
 <input type="hidden" name="scope" value="{{ scope }}">
-<label class="ga-search"><i class="bi bi-search"></i><input type="search" name="q" value="{{ request.GET.q }}" aria-label="Find games" placeholder="Find a game"></label>
+<label class="ga-search"><i class="bi bi-search"></i><input type="search" name="q" value="{{ request.GET.q }}" aria-label="Find games" placeholder="Search games"></label>
 {% for key,name,choices,current in filters %}<select name="{{ key }}" aria-label="{{ name }}"><option value="">{{ name }}</option>
 {% for value,label in choices %}<option value="{{ value }}" {% if value == current %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% endfor %}
 <button class="ga-btn">Search</button>{% if request.GET %}<a href="{% url 'games:list' %}">Reset</a>{% endif %}</form>
@@ -36,12 +31,18 @@
     <small>{{ game.get_category_display }}</small><h2><a href="{{ game.get_absolute_url }}">{{ game }}</a></h2>
     <div class="gx-labels"><i class="bi {% if game.platform == 'pc' %}bi-pc-display{% elif game.platform == 'console' %}bi-controller{% else %}bi-display{% endif %}"></i> {{ game.get_platform_display }}</div>
     <div class="gx-formats">{% for mode in game.formats %}<span>{{ mode.name }}</span>{% empty %}<span>{{ game.team_size }}v{{ game.team_size }}</span>{% endfor %}</div>
+    {% if game.recruiting_count %}<a class="gx-open" href="{{ game.get_absolute_url }}?tab=teams&amp;open=1#game-hub">{{ game.recruiting_count }} team{{ game.recruiting_count|pluralize }} recruiting &rarr;</a>{% endif %}
     <div class="gx-links"><a href="{% url 'tournaments:list' %}?game={{ game.slug }}&amp;scope=open"><i class="bi bi-trophy"></i> {{ game.open_count }} open</a><a href="{{ game.get_absolute_url }}?tab=teams"><i class="bi bi-people"></i> {{ game.squads }} teams</a></div>
   </div>
 </article>
 {% empty %}<div class="ga-empty"><h2>{% if scope == "saved" %}No favorites found{% else %}No games found{% endif %}</h2><a href="{% url 'games:list' %}">Browse all games →</a></div>{% endfor %}
 </div>{% include "games/pages.html" %}
 </section>
+<div class="ga-actions utility"><a href="{% url 'games:compare' %}"><i class="bi bi-bar-chart"></i> Compare games</a>
+{% if recent %}<small>Recently viewed</small>{% for g in recent %}<a href="{{ g.get_absolute_url }}">{{ g }}</a>{% endfor %}{% endif %}</div>
+{% if favorites %}<h2>Favorites</h2><div class="gx-strip">
+{% for game in favorites %}<a href="{{ game.get_absolute_url }}">{% include "arena/art.html" %}<div>{{ game }}<small>{{ game.member_label }} · {{ game.open_count }} open</small></div></a>{% endfor %}
+</div>{% endif %}
 {% if updates or suggested %}<div class="ga-columns">
 {% if updates %}<section class="ga-box"><h2>What's new in your games</h2>
 {% for item,game,status,date in updates %}<a class="ga-row" href="{{ item.get_absolute_url }}">{{ item }} <small>{{ game }} · {{ status }} · {{ date|date:"j M" }}</small></a>{% endfor %}</section>{% endif %}

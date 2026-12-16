@@ -97,3 +97,11 @@
     </div>
 
 </div>
+<input type="hidden" name="channel_matrix" value="1">
+<table class="table align-middle">
+<thead><tr><th>Category</th><th>In-app</th><th>Email</th></tr></thead>
+<tbody>{% for label,description,app,mail in form.channel_rows %}
+<tr><th>{{ label }}<small class="d-block fw-normal">{{ description }}</small></th><td>{{ app }}</td><td>{{ mail }}</td></tr>
+{% endfor %}</tbody></table>
+<p>Channel switches above override individual choices. Required account notices stay enabled.</p>
+<button type="button" class="btn btn-outline-secondary" data-reset-channels>Restore defaults</button>

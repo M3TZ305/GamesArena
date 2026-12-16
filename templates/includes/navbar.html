@@ -20,6 +20,7 @@
 
         {% include "includes/brand.html" with navbar=True only %}
 
+        {% if user.is_authenticated %}{% include "notifications/includes/dropdown.html" %}{% endif %}
         <!-- Mobile Toggle -->
         <button class="navbar-toggler"
                 type="button"
@@ -92,10 +93,7 @@
 
                 </button>
 
-                <!-- Notifications -->
-                {% if user.is_authenticated %}
-                    {% include "notifications/includes/dropdown.html" %}
-                {% endif %}
+
 
                 <!-- Theme Toggle -->
                 <button class="icon-button"

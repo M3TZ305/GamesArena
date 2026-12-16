@@ -99,13 +99,14 @@ def act(team_id, actor, action, data):
         check_space(team, player)
         if team.requests.filter(user=player, status="pending").exists():
             raise ValidationError("There is already a pending request.")
-        team.requests.create(user=player, kind=action)
+        request_row = team.requests.create(user=player, kind=action)
         if action == "invite":
             notify_team(
                 player,
                 team,
                 "New Team Invitation",
                 f"{team.name} has invited you to join their roster.",
+                topic="invite", action_kind="invite", reference=request_row.pk, priority="important",
             )
         else:
             notify_team(
@@ -113,6 +114,7 @@ def act(team_id, actor, action, data):
                 team,
                 "New Join Request",
                 f"{player.username} has requested to join {team.name}.",
+                topic="join", action_kind="join", reference=request_row.pk, priority="important", tab="?tab=recruit",
             )
         return "Invitation sent." if action == "invite" else "Join request sent."
     if action in {"accept", "decline", "cancel"}:
@@ -156,6 +158,7 @@ def act(team_id, actor, action, data):
                     f"{entry.user.username} and {team.name} "
                     f"has been {status}."
                 ),
+                priority="success" if action == "accept" else "info", topic=entry.kind,
             )
         elif action == "cancel":
             recipient_user = (
@@ -168,6 +171,7 @@ def act(team_id, actor, action, data):
                 team,
                 "Team Request Cancelled",
                 f"A pending request involving {team.name} was cancelled.",
+                topic=entry.kind,
             )
         return f"Request {entry.get_status_display().lower()}."
     if action in {"remove", "leave", "transfer"}:

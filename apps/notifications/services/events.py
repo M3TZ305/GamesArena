@@ -127,71 +127,32 @@ def organizer_role_revoked(user):
         mandatory=True,
     )
 
-def notify_gaming_event(
-    *,
-    recipient,
-    title,
-    message,
-    category,
-    url="",
-    email=True,
-):
-    player_card = getattr(recipient, "player_card", None)
-
-    if (
-        not recipient.is_active
-        or (
-            player_card is not None
-            and player_card.demo_index is not None
-        )
-    ):
-        return None
-
-    return dispatch_notification(
-        recipient=recipient,
-        title=title,
-        message=message,
-        category=category,
-        url=url,
-        email_sender=send_event_email if email else None,
-        email_args=(recipient, title, message),
-    )
+@transaction.atomic
+def notify_gaming_event(*, recipient, title, message, category, url="", email=True,
+                        topic=None, priority="info", action_kind="", reference=None, expires_at=None):
+    from ..channels import enabled
+    if not recipient.is_active:
+        return
+    pref = get_preferences(recipient)
+    topic = topic or category
+    demo = getattr(getattr(recipient, "player_card", None), "demo_index", None) is not None
+    if not demo and email and enabled(pref, topic, "email"):
+        notify_after_commit(send_event_email, recipient, title, message)
+    if enabled(pref, topic, "app"):
+        return create_notification(recipient=recipient, title=title, message=message, category=category,
+            url=url, mandatory=True, priority=priority, action_kind=action_kind,
+            reference=reference, expires_at=expires_at)
 
 
-def notify_team(
-    recipient,
-    team,
-    title,
-    message,
-    *,
-    email=True,
-):
-    return notify_gaming_event(
-        recipient=recipient,
-        title=title,
-        message=message,
-        category=Notification.Category.TEAM,
-        url=team.get_absolute_url(),
-        email=email,
-    )
+def notify_team(recipient, team, title, message, *, email=True, **options):
+    return notify_gaming_event(recipient=recipient, title=title, message=message,
+        category="team", url=team.get_absolute_url() + options.pop("tab", ""), email=email, **options)
 
 
-def notify_tournament(
-    recipient,
-    event,
-    title,
-    message,
-    *,
-    email=True,
-):
-    return notify_gaming_event(
-        recipient=recipient,
-        title=title,
-        message=message,
-        category=Notification.Category.TOURNAMENT,
-        url=event.get_absolute_url(),
-        email=email,
-    )
+def notify_tournament(recipient, event, title, message, *, email=True, **options):
+    return notify_gaming_event(recipient=recipient, title=title, message=message,
+        category=options.pop("category", "tournament"), url=event.get_absolute_url() + options.pop("anchor", ""),
+        email=email, **options)
 
 
 def tournament_recipients(

@@ -14,18 +14,7 @@
         {% block title %}Dashboard | GameArena{% endblock %}
     </title>
 
-    <script>
-        try {
-            const theme =
-                localStorage.getItem("gamearena-theme") ||
-                localStorage.getItem("gamesarena-theme");
-
-            document.documentElement.dataset.bsTheme =
-                theme === "light" ? "light" : "dark";
-        } catch {
-            document.documentElement.dataset.bsTheme = "dark";
-        }
-    </script>
+    <script src="{% static 'js/base.js' %}?v=2"></script>
 
     <link rel="stylesheet"
           href="{% static 'vendor/bootstrap/dist/css/bootstrap.min.css' %}">
@@ -80,8 +69,6 @@
 
     <script src="{% static 'vendor/bootstrap/dist/js/bootstrap.bundle.min.js' %}">
     </script>
-
-    <script src="{% static 'js/base.js' %}"></script>
 
     <script src="{% static 'notifications/js/notifications.js' %}">
     </script>

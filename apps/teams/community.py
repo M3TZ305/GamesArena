@@ -104,7 +104,7 @@ def player(request, username):
     appearances = list(appearances.annotate(lineup_size=Count("entry__lineup")))
     record = player_record(appearances)
     tabs = [("overview", "Overview"), ("games", "Games"), ("teams", "Teams"), ("events", "Tournaments"),
-            ("badges", "Achievements"), ("activity", "Career")]
+            ("badges", "Trophy cabinet"), ("activity", "Career timeline")]
     tab = request.GET.get("tab", "overview")
     if tab not in dict(tabs):
         tab = "overview"

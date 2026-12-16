@@ -1,106 +1,55 @@
 "use strict";
 
-document.addEventListener("DOMContentLoaded", () => {
-
+(() => {
     const root = document.documentElement;
-    const themeToggle = document.getElementById("themeToggle");
-    const themeIcon = document.getElementById("themeIcon");
+    const key = "gamearena-theme";
+    const legacyKey = "gamesarena-theme";
 
-    const THEME_KEY = "gamearena-theme";
-
-
-    // Get current theme
-    function getTheme() {
-        return root.dataset.bsTheme === "light"
-            ? "light"
-            : "dark";
-    }
-
-
-    // Update theme icon
-    function updateThemeIcon(theme) {
-
-        if (!themeToggle || !themeIcon) return;
-
-        const isDark = theme === "dark";
-
-        themeIcon.className = isDark
-            ? "bi bi-sun"
-            : "bi bi-moon-stars";
-
-        themeToggle.title = isDark
-            ? "Light Mode"
-            : "Dark Mode";
-
-        themeToggle.setAttribute(
-            "aria-label",
-            isDark
-                ? "Switch to light mode"
-                : "Switch to dark mode"
-        );
-    }
-
-
-    // Change theme
-    function setTheme(theme) {
-
-        root.dataset.bsTheme = theme;
-
+    function readTheme() {
         try {
-            localStorage.setItem(THEME_KEY, theme);
+            for (const name of [key, legacyKey]) {
+                const value = localStorage.getItem(name);
+                if (value === "light" || value === "dark") return value;
+            }
+            return "dark";
         } catch {
-            // Continue without saving the preference.
+            return root.dataset.bsTheme || "dark";
         }
-
-        updateThemeIcon(theme);
     }
 
+    function applyTheme(theme) {
+        root.dataset.bsTheme = theme;
+        const button = document.getElementById("themeToggle");
+        const icon = document.getElementById("themeIcon");
+        const dark = theme === "dark";
+        if (icon) icon.className = dark ? "bi bi-sun" : "bi bi-moon-stars";
+        if (button) {
+            button.title = dark ? "Light Mode" : "Dark Mode";
+            button.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+        }
+    }
 
-    // Initialize theme
-    updateThemeIcon(getTheme());
-
-
-    // Theme toggle button
-    if (themeToggle) {
-
-        themeToggle.addEventListener("click", () => {
-
-            const newTheme = getTheme() === "dark"
-                ? "light"
-                : "dark";
-
-            setTheme(newTheme);
+    // Both layouts load this script before CSS to avoid flashing the default theme.
+    const restore = () => applyTheme(readTheme());
+    restore();
+    document.addEventListener("DOMContentLoaded", () => {
+        restore();
+        document.getElementById("globalSearchModal")?.addEventListener("shown.bs.modal", () => {
+            document.getElementById("globalSearchInput")?.focus();
         });
-    }
-
-
-    // Synchronize theme across browser tabs
-    window.addEventListener("storage", (event) => {
-
-        if (event.key === THEME_KEY) {
-
-            const theme = event.newValue === "light"
-                ? "light"
-                : "dark";
-
-            root.dataset.bsTheme = theme;
-
-            updateThemeIcon(theme);
-        }
+        document.getElementById("themeToggle")?.addEventListener("click", () => {
+            const theme = root.dataset.bsTheme === "dark" ? "light" : "dark";
+            applyTheme(theme);
+            try {
+                localStorage.setItem(key, theme);
+            } catch {
+                // The switch still works on this page when browser storage is blocked.
+            }
+        });
     });
 
-    const searchModal = document.getElementById(
-        "globalSearchModal"
-    );
-
-    const searchInput = document.getElementById(
-        "globalSearchInput"
-    );
-
-    if (searchModal && searchInput) {
-        searchModal.addEventListener("shown.bs.modal", () => {
-            searchInput.focus();
-        });
-    }
-
-});
+    window.addEventListener("pageshow", restore);
+    window.addEventListener("storage", event => {
+        if (event.key === key || event.key === legacyKey || event.key === null) restore();
+    });
+})();

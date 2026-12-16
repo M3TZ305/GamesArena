@@ -24,6 +24,13 @@ class Notification(models.Model):
         default=Category.SYSTEM,
     )
 
+    priority = models.CharField(max_length=16, default="info", choices=[
+        ("info", "Update"), ("important", "Important"), ("critical", "Urgent"),
+        ("success", "Confirmed"), ("achievement", "Achievement")])
+    action_kind = models.CharField(max_length=20, blank=True)
+    reference = models.PositiveBigIntegerField(null=True, blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    handled = models.BooleanField(default=False)
     title = models.CharField(max_length=150)
 
     message = models.TextField(max_length=1000)
@@ -80,7 +87,15 @@ class NotificationPreference(models.Model):
 
     in_app_enabled = models.BooleanField(default=True)
 
+    channels = models.JSONField(default=dict, blank=True)
     email_enabled = models.BooleanField(default=True)
 
     def __str__(self):
         return f"{self.user.username} - Notification Preferences"
+
+class ReminderDelivery(models.Model):
+    recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    token = models.CharField(max_length=150)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["recipient", "token"], name="unique_notice_delivery")]

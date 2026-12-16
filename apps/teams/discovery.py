@@ -29,7 +29,7 @@ class Filters(forms.Form):
     language = forms.CharField(required=False, max_length=32)
     spots = forms.IntegerField(required=False, min_value=1, max_value=12, label="Minimum vacancies")
     recruiting = forms.BooleanField(required=False, label="Recruiting only")
-    sort = forms.ChoiceField(required=False, choices=[("", "Newest"), ("fit", "Best match"),
+    sort = forms.ChoiceField(required=False, choices=[("", "Open spots first"), ("newest", "Newest"), ("fit", "Best match"),
         ("active", "Most active"), ("wins", "Most championships"), ("spots", "Most open spots")])
 
     def __init__(self, data):
@@ -60,7 +60,7 @@ def decorate(team, user):
     team.mine = any(m.user_id == user.pk for m in team.lineup)
     team.open = team.is_recruiting and team.vacancies > 0 and not team.frozen and team.game.is_active
     team.state = ("Recruiting reserves" if team.open and team.size >= team.capacity else
-                  "In tournament" if team.playing else "Roster locked" if team.frozen else
+                  "In tournament" if team.playing else "Competition lineup locked" if team.frozen else
                   "Full roster" if team.vacancies <= 0 else "Recruiting" if team.open else "Not recruiting")
     team.seats = range(max(0, team.vacancies))
     return team
@@ -150,7 +150,9 @@ def directory(request, scope):
             round__entry__tournament__start_date__gt=timezone.now()).select_related(
                 "round__entry__team", "round__entry__tournament")[:5]
     order = data["sort"]
-    if order == "active":
+    if not order:
+        items = items.order_by("-is_recruiting", "-vacancies", "-created_at", "-pk")
+    elif order == "active":
         items = items.annotate(last=Coalesce(Max("activity__created_at"), F("created_at"))).order_by("-last","pk")
     elif order == "wins":
         items = items.order_by("-wins", "pk")

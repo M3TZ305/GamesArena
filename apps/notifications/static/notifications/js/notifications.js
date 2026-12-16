@@ -1,247 +1,136 @@
+"use strict";
 document.addEventListener("DOMContentLoaded", () => {
-    document.addEventListener("submit", event => {
-        const message = event.target.dataset.notificationConfirm;
+    const root = document.querySelector("#arenaNotifications");
+    if (!root) return;
+    const bell = root.querySelector("#notificationBell");
+    const count = root.querySelector("#notificationCount");
+    const items = root.querySelector("#notificationMenuItems");
+    const status = root.querySelector("#notificationMenuStatus");
+    const results = document.querySelector("#noticeResults");
+    const feedback = document.querySelector("#noticeFeedback");
+    const channel = "BroadcastChannel" in window ? new BroadcastChannel("arena-inbox") : null;
+    const opened = () => bell.getAttribute("aria-expanded") === "true";
+    let filter = "all", version = "", busy = false, controller;
 
-        if (message && !window.confirm(message)) {
-            event.preventDefault();
-        }
-    });
-
-    const root = document.getElementById("arenaNotifications");
-
-    if (!root) {
-        return;
+    function message(text) {
+        status.hidden = !text;
+        status.textContent = text;
+        if (feedback) feedback.textContent = text;
     }
 
-    const bell = document.getElementById("notificationBell");
-    const count = document.getElementById("notificationCount");
-    const items = document.getElementById("notificationMenuItems");
-    const status = document.getElementById("notificationMenuStatus");
-
-    let currentFilter = "all";
-    let refreshController = null;
-    let submitting = false;
-    let sessionExpired = false;
-
-    function updateCount(value) {
-        count.textContent = value > 99 ? "99+" : value;
-        count.hidden = value === 0;
-
-        bell.setAttribute(
-            "aria-label",
-            `Notifications, ${value} unread`
-        );
+    function badge(n) {
+        count.hidden = n === 0;
+        count.textContent = n > 99 ? "99+" : n;
+        bell.setAttribute("aria-label", "Notifications, " + n + " unread");
+        root.querySelector("[data-new]").textContent = n ? n + " new" : "";
+        root.querySelector(".notification-text-button[type=submit]").disabled = !n;
     }
 
-    function showStatus(message) {
-        status.textContent = message;
-        status.hidden = !message;
-    }
-
-    async function refreshNotifications() {
-        if (
-            document.hidden
-            || submitting
-            || sessionExpired
-        ) {
-            return;
-        }
-
-        refreshController?.abort();
-
-        const controller = new AbortController();
-
-        refreshController = controller;
-
-        const url = new URL(
-            root.dataset.feedUrl,
-            window.location.origin
-        );
-
-        url.searchParams.set("status", currentFilter);
-
+    async function refresh(force = false) {
+        if (busy || document.hidden) return;
+        controller?.abort();
+        controller = new AbortController();
+        const options = {signal:controller.signal, cache:"no-store"};
         try {
-            const response = await fetch(url, {
-                method: "GET",
-                credentials: "same-origin",
-                cache: "no-store",
-                signal: controller.signal,
-                headers: {
-                    "Accept": "application/json",
-                },
-            });
-
-            if (response.redirected || response.status === 401) {
-                sessionExpired = true;
-                showStatus("Please sign in again.");
-                return;
-            }
-
-            if (!response.ok) {
-                throw new Error("Unable to load notifications.");
-            }
-
+            const url = new URL(root.dataset.feedUrl, location.origin);
+            url.searchParams.set("status", opened() ? filter : "count");
+            if (results || opened()) url.searchParams.set("track", "1");
+            const response = await fetch(url, options);
+            if (response.redirected) return message("Please sign in again.");
+            if (!response.ok) throw Error();
             const data = await response.json();
-
-            if (
-                controller.signal.aborted
-                || refreshController !== controller
-            ) {
-                return;
-            }
-
-            updateCount(data.unread_count);
-
-            if (!items.contains(document.activeElement)) {
+            badge(data.unread_count);
+            if (data.html && (force || !items.contains(document.activeElement)) &&
+                (force || !items.childElementCount || version !== JSON.stringify(data.version) ||
+                 items.dataset.filter !== filter || opened() && !items.dataset.loaded)) {
                 items.innerHTML = data.html;
+                items.dataset.filter = filter;
+                items.dataset.loaded = "yes";
             }
-
-            showStatus("");
-
-        } catch (error) {
-            if (error.name !== "AbortError") {
-                showStatus("Unable to load notifications.");
+            const next = JSON.stringify(data.version);
+            if (results && (force || (version && next !== version))) {
+                if (!force && results.querySelector(":checked:not(option),details[open],input:focus")) return;
+                const fragment = await fetch(location.href, {...options, headers:{"X-Inbox":"1"}});
+                if (!fragment.ok || fragment.redirected) throw Error();
+                results.innerHTML = await fragment.text();
             }
-
-        } finally {
-            if (refreshController === controller) {
-                refreshController = null;
-            }
+            version = next;
+        } catch (err) {
+            if (err.name !== "AbortError") message("Could not refresh notifications. Please retry.");
         }
     }
 
-    root.addEventListener("click", event => {
-        const button = event.target.closest(
-            "[data-notification-filter]"
-        );
-
-        if (!button) {
-            return;
-        }
-
-        currentFilter = button.dataset.notificationFilter;
-
-        root.querySelectorAll(
-            "[data-notification-filter]"
-        ).forEach(item => {
-            const active = item === button;
-
-            item.classList.toggle("active", active);
-            item.setAttribute("aria-pressed", String(active));
-        });
-
-        refreshNotifications();
-    });
-
-    root.addEventListener("submit", async event => {
-        const form = event.target.closest(
-            "[data-notification-ajax]"
-        );
-
-        if (!form) {
-            return;
-        }
-
-        event.preventDefault();
-
-        if (submitting || sessionExpired) {
-            return;
-        }
-
-        submitting = true;
-
-        refreshController?.abort();
-
-        const button = form.querySelector(
-            'button[type="submit"]'
-        );
-
-        button.disabled = true;
-
-        try {
-            const response = await fetch(form.action, {
-                method: "POST",
-                body: new FormData(form),
-                credentials: "same-origin",
-                headers: {
-                    "X-Requested-With": "XMLHttpRequest",
-                    "Accept": "application/json",
-                },
+    document.addEventListener("click", e => {
+        const button = e.target.closest("[data-notification-filter]");
+        if (button) {
+            filter = button.dataset.notificationFilter;
+            root.querySelectorAll("[data-notification-filter]").forEach(b => {
+                b.classList.toggle("active", b === button);
+                b.setAttribute("aria-pressed", String(b === button));
             });
+            refresh();
+        }
+        if (e.target.closest("[data-close-bell]")) {
+            bootstrap.Dropdown.getOrCreateInstance(bell).hide();
+            bell.focus();
+        }
+        if (e.target.closest("[data-reset-channels]")) {
+            document.querySelectorAll("[data-channel-default]").forEach(el => el.checked = el.dataset.channelDefault === "1");
+            document.querySelectorAll("[name=in_app_enabled],[name=email_enabled]").forEach(el => el.checked = true);
+        }
+        results?.querySelectorAll(".notice-options[open],.notice-tools details[open]").forEach(el => {
+            if (!el.contains(e.target)) el.open = false;
+        });
+    });
 
-            if (
-                response.redirected
-                || response.status === 401
-            ) {
-                sessionExpired = true;
-                showStatus("Please sign in again.");
-                return;
-            }
+    results?.addEventListener("change", e => {
+        if (!e.target.matches("[name=selected],[data-page-all]")) return;
+        const boxes = [...results.querySelectorAll("[name=selected]")];
+        const all = results.querySelector("[data-page-all]");
+        if (e.target === all) boxes.forEach(el => el.checked = all.checked);
+        const n = boxes.filter(el => el.checked).length;
+        all.checked = n === boxes.length;
+        all.indeterminate = n > 0 && !all.checked;
+        const button = results.querySelector("#selectedNotices button");
+        button.disabled = !n;
+        button.textContent = "Delete selected (" + n + ")";
+    });
 
-            if (response.status === 403) {
-                showStatus(
-                    "Your session has expired. Refresh the page."
-                );
-
-                return;
-            }
-
-            if (!response.ok) {
-                throw new Error("Notification action failed.");
-            }
-
+    document.addEventListener("submit", async e => {
+        const form = e.target;
+        if (!form.matches("[data-notification-ajax]")) return;
+        e.preventDefault();
+        if (busy) return;
+        const body = new FormData(form, e.submitter);
+        const question = form.id === "selectedNotices" ? "Delete " + body.getAll("selected").length + " selected notifications?" :
+            form.dataset.notificationConfirm || e.submitter?.dataset.ask;
+        if (question && !confirm(question)) return;
+        busy = true;
+        controller?.abort();
+        message("");
+        try {
+            const response = await fetch(form.action, {method:"POST", body, headers:{"X-Requested-With":"XMLHttpRequest"}});
+            if (response.redirected || response.status === 403) return message("Refresh the page and sign in again.");
             const data = await response.json();
-
-            updateCount(data.unread_count);
-
+            if (!response.ok) throw Error(data.error || "Update failed.");
+            badge(data.unread_count);
+            channel?.postMessage("refresh");
             if (data.redirect_to) {
-                const destination = new URL(
-                    data.redirect_to,
-                    window.location.origin
-                );
-
-                if (destination.origin === window.location.origin) {
-                    window.location.assign(destination.href);
-                    return;
-                }
+                const target = new URL(data.redirect_to, location.origin);
+                if (target.origin === location.origin) return location.assign(target.href);
             }
-
-            if (items.contains(document.activeElement)) {
-                bell.focus();
-            }
-
-            submitting = false;
-
-            await refreshNotifications();
-
-        } catch (error) {
-            showStatus(
-                "Unable to update notifications. Please try again."
-            );
-
+            message(data.message || "Inbox updated.");
+        } catch (err) {
+            message(err.message || "Update failed. Please try again.");
         } finally {
-            submitting = false;
-            button.disabled = false;
+            busy = false;
+            await refresh(true);
         }
     });
-
-    bell.addEventListener(
-        "shown.bs.dropdown",
-        refreshNotifications
-    );
-
-    document.addEventListener("visibilitychange", () => {
-        if (document.hidden) {
-            refreshController?.abort();
-        } else {
-            refreshNotifications();
-        }
-    });
-
-    refreshNotifications();
-
-    window.setInterval(
-        refreshNotifications,
-        30000
-    );
+    bell.addEventListener("shown.bs.dropdown", () => { message(""); delete items.dataset.loaded; refresh(); });
+    document.addEventListener("visibilitychange", () => document.hidden ? controller?.abort() : refresh());
+    window.addEventListener("pageshow", e => {if (e.persisted) refresh(true);});
+    if (channel) channel.onmessage = () => refresh(true);
+    refresh();
+    setInterval(() => refresh(), 30000);
 });

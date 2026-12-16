@@ -39,7 +39,7 @@ def detail(request, slug):
     if team.mine:
         tabs.append(("friendlies", "Friendlies"))
     if captain:
-        tabs.append(("manage", "Management"))
+        tabs.append(("manage", "Captain dashboard"))
     tab = request.GET.get("tab", "overview")
     if tab not in dict(tabs):
         tab = "overview"
@@ -224,7 +224,11 @@ def friendly(request, slug):
                 starts=starts, status__in=["accepted", "pending"]).exists():
             messages.error(request, "This challenge already exists.")
             return redirect(target)
-        Friendly.objects.create(host=team, guest=guest, starts=starts)
+        from apps.notifications.services.events import notify_team
+        challenge = Friendly.objects.create(host=team, guest=guest, starts=starts)
+        notify_team(guest.captain, guest, "Friendly challenge", f"{team} vs {guest} · {timezone.localtime(starts):%d %b, %H:%M} Riyadh",
+                    topic="friendly", action_kind="friendly", reference=challenge.pk,
+                    expires_at=starts, tab="?tab=friendlies", priority="important")
         messages.success(request, "Challenge sent.")
     else:
         pk = request.POST.get("id", "")
@@ -247,6 +251,10 @@ def friendly(request, slug):
             messages.error(request, "This response is unavailable.")
             return redirect(target)
         row.save(update_fields=["status"])
+        from apps.notifications.services.events import notify_team
+        rival = row.host if row.guest_id == team.pk else row.guest
+        notify_team(rival.captain, rival, "Friendly update", f"{team} · {row.get_status_display()}",
+                    topic="friendly", tab="?tab=friendlies")
         messages.success(request, row.get_status_display())
     return redirect(target)
 

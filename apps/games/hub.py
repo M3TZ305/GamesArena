@@ -184,8 +184,8 @@ def hub(request, game):
     profile = game.players.filter(user_id=user.pk).select_related("preferred_mode").prefetch_related("roles").first()
     context = {"game": game, "tab": tab, "profile": profile,
                "sections": [("overview", "Overview"), ("tournaments", "Tournaments"), ("teams", "Teams"),
-                            ("players", "Find players"), ("leaders", "Leaderboard"),
-                            ("champions", "Champions"), ("info", "Game info")],
+                            ("players", "Find teammates"), ("leaders", "Leaderboard"),
+                            ("champions", "Champions"), ("info", "About the game")],
                "pool": events.aggregate(total=Sum("prize_pool"))["total"] or 0,
                "events": events.filter(status__in=["open", "ongoing", "closed"])[:4],
                "teams": positions.order_by("-created_at")[:4]}
