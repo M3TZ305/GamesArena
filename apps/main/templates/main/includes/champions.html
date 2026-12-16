@@ -1,0 +1,20 @@
+<section class="home-content-section">
+    <div class="home-section-header"><h2>Recent Champions</h2></div>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+        {% for event in champions %}
+        <div class="col">
+            <article class="home-team-card champion">
+                <a class="home-team-logo" href="{{ event.winner.get_absolute_url }}" aria-label="{{ event.winner.name }}">
+                    {% include "main/includes/team_logo.html" with team=event.winner only %}
+                </a>
+                <div class="home-team-content">
+                    <span class="home-card-label">{{ event.game.name }} &middot; {{ event.end_date|date:"d M" }}</span>
+                    <h3><a href="{{ event.winner.get_absolute_url }}">{{ event.winner.name }}</a></h3>
+                    {% if event.first_prizes %}<div class="home-prize"><i class="bi bi-trophy-fill"></i> {{ event.first_prizes.0.amount|floatformat:"-2g" }} SAR</div>{% endif %}
+                    <a class="home-team-link" href="{{ event.get_absolute_url }}#prizes">{{ event.display_title }} &middot; View Results &rarr;</a>
+                </div>
+            </article>
+        </div>
+        {% endfor %}
+    </div>
+</section>

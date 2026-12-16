@@ -2,13 +2,7 @@
 
     <div class="home-section-header">
 
-        <div>
-
-            <h2>Find Your Team</h2>
-
-            <p>Join a team and compete together.</p>
-
-        </div>
+        <h2>Find Your Team</h2>
 
         <a href="{% url 'teams:list' %}?scope=open"
            class="home-section-link">
@@ -26,7 +20,7 @@
 
             <div class="col">
 
-                {% include "main/includes/cards/team.html" with team=team only %}
+                {% include "main/includes/cards/team.html" with team=team %}
 
             </div>
 

@@ -70,7 +70,7 @@
     position: relative;
     padding: 48px 40px 70px;
     width: 100%;
-    max-width: 760px;
+    max-width: 690px;
     color: #f5f7fa;
 }
 
@@ -90,50 +90,21 @@
 
 .home-hero-event {
     margin-bottom: 10px;
-    color: #e2e8f0;
-    font-size: 16px;
+    color: #00e5e5;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    font-size: 14px;
     font-weight: 600;
 }
 
 .home-hero-title {
     margin-bottom: 16px;
     font-weight: 800;
-    letter-spacing: -2px;
+    font-size: clamp(34px, 4.8vw, 76px);
+    letter-spacing: -.045em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
     line-height: 1.08;
-}
-
-/* Hero branding */
-
-.home-hero-brand {
-    margin-bottom: 20px;
-}
-
-.home-hero-brand .arena-brand {
-    width: 380px;
-    max-width: 100%;
-    filter: none;
-    mix-blend-mode: lighten;
-}
-
-[data-bs-theme="light"] .home-hero-brand .arena-brand {
-    filter: none;
-    mix-blend-mode: lighten;
-}
-
-.home-hero-title {
-    font-size: clamp(28px, 3.5vw, 52px);
-}
-
-.home-hero-title span {
-    display: block;
-    color: #00e5e5;
-}
-
-.home-hero-description {
-    margin-bottom: 20px;
-    color: #cbd5e1;
-    font-size: 16px;
-    line-height: 1.7;
 }
 
 .home-hero-meta {
@@ -348,9 +319,6 @@
 
 @media (max-width: 575px) {
 
-    .home-hero-brand .arena-brand {
-        width: 260px;
-    }
 
     .home-page {
         padding-top: 14px;
@@ -376,9 +344,6 @@
         letter-spacing: -1px;
     }
 
-    .home-hero-description {
-        font-size: 14px;
-    }
 
     .home-hero-actions {
         flex-direction: column;
@@ -457,7 +422,7 @@
     display: block;
     position: relative;
     isolation: isolate;
-    min-height: 210px;
+    min-height: 0;
     height: 100%;
     overflow: hidden;
     background: #10232e;
@@ -512,7 +477,7 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    min-height: 210px;
+    min-height: 0;
     height: 100%;
     padding: 18px;
 }
@@ -556,7 +521,7 @@
 .home-tournament-art {
     position: relative;
     display: block;
-    height: 170px;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
     background: linear-gradient(135deg, #17313e, #07141e);
 }
@@ -787,14 +752,7 @@
         font-size: 22px;
     }
 
-    .home-game-card,
-    .home-game-content {
-        min-height: 195px;
-    }
 
-    .home-tournament-art {
-        height: 190px;
-    }
 }
 
 /* Respect reduced-motion preferences. */
@@ -1258,4 +1216,187 @@
     .main-search-tabs a {
         padding: 8px 12px;
     }
+}
+.home-page :is(h2, h3, .home-stat-number) {
+    font-family: "Space Grotesk", Inter, sans-serif;
+    font-weight: 700;
+}
+.home-page { padding-bottom: 18px; }
+.match-rail, .game-rail {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--arena-border) transparent;
+}
+.match-rail {
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    white-space: nowrap;
+    scroll-padding-left: 82px;
+}
+.match-rail strong {
+    position: sticky;
+    left: 0;
+    background: var(--arena-bg);
+    padding: 14px 16px 14px 0;
+    text-transform: uppercase;
+    font-size: 13px;
+    color: #ff6579;
+}
+.match-rail a {
+    border-left: 1px solid var(--arena-border);
+    padding: 0 20px;
+    color: var(--arena-text);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    scroll-snap-align: start;
+}
+.match-rail small {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--arena-muted);
+    margin-bottom: 4px;
+}
+.match-rail a:hover, .match-rail span { color: var(--arena-primary); }
+.match-rail span { margin: 0 4px; }
+.home-hero-featured.is-live { background: #a41636; color: white; }
+.home-hero-meta { font-size: 14px; color: white; }
+.home-hero-meta span { white-space: nowrap; }
+.home-hero-content { text-shadow: 0 2px 12px #07141e88; }
+.home-hero-actions { text-shadow: none; }
+.home-hero-controls { gap: 10px; }
+.home-hero-controls .carousel-indicators { filter: none; }
+#homeHeroCarousel .home-hero-controls .carousel-indicators [data-bs-slide-to] {
+    filter: none;
+    background: #c3d1dd;
+    border: 0;
+    width: 10px;
+    height: 10px;
+}
+#homeHeroCarousel .home-hero-controls .carousel-indicators .active[data-bs-slide-to] {
+    border-radius: 10px;
+    width: 40px;
+    background: #00e5e5;
+}
+.home-hero-controls .carousel-indicators .active[data-bs-slide-to]::after {
+    content: "";
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: white;
+    transform-origin: left;
+    animation: hero-progress 6.5s linear forwards;
+}
+.home-hero .paused .active[data-bs-slide-to]::after { animation-play-state: paused; }
+@keyframes hero-progress { from {transform: scaleX(0)} to {transform: scaleX(1)} }
+@media (min-width: 992px) {
+    .home-hero-media { left: 26%; }
+    .home-hero-media::after { background: linear-gradient(90deg,#07141e,rgba(7,20,30,.8) 18%,transparent 73%); }
+    .home-hero-content { width: 61%; }
+}
+.home-stat-number small { font-size: .55em; }
+.home-stat-card { gap: 12px; }
+.home-stat-content:has(small) .home-stat-number { font-size: clamp(17px,1.55vw,27px); }
+.player-summary {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 24px;
+    padding: 20px;
+    background: linear-gradient(120deg,var(--arena-primary-soft),var(--arena-surface));
+    border: 1px solid var(--arena-border);
+    border-radius: var(--arena-radius);
+    font-size: 14px;
+}
+.player-summary div { margin-right: auto; overflow-wrap: anywhere; }
+.player-summary h2 { font-size: 22px; margin: 0; }
+.player-summary a:not(.home-card-button) { color: var(--arena-primary); }
+.player-summary .home-card-button { margin: 0; }
+.game-navigation, .home-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.game-navigation button, .home-filters a {
+    display: grid;
+    place-items: center;
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--arena-border);
+    background: var(--arena-surface);
+    color: var(--arena-text);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.game-navigation button:disabled { opacity: .45; }
+.game-navigation button:hover, .home-filters a:hover, .home-filters [aria-current] {
+    color: var(--arena-primary);
+    background: var(--arena-primary-soft);
+    border-color: var(--arena-primary);
+}
+.game-rail { gap: 16px; padding: 4px 0 10px; }
+.game-rail .home-game-card {
+    flex: 0 0 calc((100% - 48px)/4);
+    height: auto;
+    aspect-ratio: 16/9;
+    scroll-snap-align: start;
+}
+.game-rail .home-game-content { min-height: 0; padding: 13px; }
+.game-rail h3 { font-size: clamp(17px,1.35vw,24px); margin: 4px 0; }
+.home-game-category span + span::before { content: " / "; }
+.home-game-art::after { background: linear-gradient(transparent 4%,#06131cf5 98%); }
+#competitions { scroll-margin-top: 86px; }
+.home-filters { margin-bottom: 16px; }
+.home-filters a { padding: 6px 14px; }
+.slot-meter { color: var(--arena-muted); font-size: 12px; }
+.slot-meter span { float: right; }
+.slot-meter progress { width: 100%; display: block; height: 6px; margin: 7px 0; accent-color: var(--arena-primary); }
+.home-squad { display: flex; align-items: center; flex-wrap: wrap; margin: 5px 0; }
+.home-squad .th-avatar {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--arena-surface);
+    border-radius: 50%;
+    overflow: hidden;
+}
+.home-squad img { width: 100%; height: 100%; object-fit: cover; }
+.home-squad .th-avatar + .th-avatar { margin-left: -8px; }
+.home-squad small { margin-left: 7px; color: var(--arena-muted); font-size: 12px; }
+.home-team-content button { border: none; }
+.home-team-logo img { padding: 5px; }
+.champion { background: linear-gradient(135deg, #f2b73514, transparent 55%),var(--arena-surface); }
+@media (max-width: 1100px) {
+    .game-rail .home-game-card { flex-basis: calc((100% - 32px)/3); }
+}
+@media (max-width: 840px) {
+    .game-rail .home-game-card { flex-basis: calc((100% - 16px)/2); }
+}
+@media (max-width: 575px) {
+    .game-rail .home-game-card { flex-basis: 85%; }
+    .home-stat-card { flex-direction: column; align-items: flex-start; }
+    .home-stat-card .home-stat-icon { width: 28px; height: 28px; font-size: 15px; }
+    .home-stat-content:has(small) .home-stat-number { font-size: 16px; }
+    .home-filters a { padding: 5px 9px; font-size: 12px; }
+    .home-hero-meta { font-size: 12px; }
+    .home-hero-controls { gap: 8px; }
+
+}
+@media (prefers-reduced-motion: reduce) {
+    .home-hero-controls .carousel-indicators .active[data-bs-slide-to]::after { animation: none; }
+}
+
+.home-hero .home-hero-title { color: #fff; }
+.home-team-content { overflow-wrap: anywhere; }
+.home-team-content form { margin-top: auto; }
+.home-team-content form button { width: 100%; }
+.home-team-content small { color: var(--arena-muted); }
+.home-stat-number [data-total] { white-space: nowrap; }
+@media (max-width: 360px) {
+    .home-stat-content:has(small) .home-stat-number { font-size: 14px; }
+    .home-hero-actions a { padding-inline: 8px; }
 }

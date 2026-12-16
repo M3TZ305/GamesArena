@@ -1,0 +1,4 @@
+<span class="standing standing-{{ row.rank }}">
+    {% if row.rank <= 3 %}<i class="bi bi-award-fill"></i>{% endif %}#{{ row.rank }}
+    <small>{% if row.change == None %}New{% elif row.change > 0 %}&uarr;{{ row.change }}{% elif row.change < 0 %}&darr;{{ row.change|stringformat:"d"|cut:"-" }}{% else %}&ndash;{% endif %}</small>
+</span>

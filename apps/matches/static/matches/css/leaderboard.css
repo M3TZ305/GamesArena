@@ -428,3 +428,26 @@
         gap: 12px;
     }
 }
+.standing {
+    display: inline-grid;
+    gap: 2px;
+    grid-template-columns: auto auto;
+    align-items: center;
+    font: 700 14px "Space Grotesk", Inter, sans-serif;
+    min-width: 40px;
+}
+.standing small { grid-column: 1/-1; font: 600 11px Inter, sans-serif; color: var(--arena-muted); }
+.standing-1 i { color: #e5a21b; }
+.standing-2 i { color: #91a5bb; }
+.standing-3 i { color: #cd7945; }
+.leaderboard-preview-row .leaderboard-points { white-space: nowrap; }
+.leaderboard-avatar img[src*="/teams/"] { object-fit: contain; padding: 3px; }
+.leaderboard-page :is(h1,h2,h3), .leaderboard-preview-card h3 {
+    font-family: "Space Grotesk", Inter, sans-serif;
+}
+@media (max-width: 575px) {
+    .leaderboard-preview-row { gap: 7px; padding: 12px 9px; }
+    .leaderboard-preview-row .leaderboard-avatar { width: 32px; height: 32px; }
+    .leaderboard-preview-row .leaderboard-points { font-size: 12px; }
+    .leaderboard-preview-row .leaderboard-points small { display: none; }
+}

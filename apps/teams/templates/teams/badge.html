@@ -1,1 +1,1 @@
-{% load identity %}<span class="ga-crest{% if not team.logo %} club-shield{% endif %}" title="{{ team.tag }}">{% if team.logo %}<img src="{{ team.logo.url }}" alt="{{ team.tag }}">{% elif team.demo_index %}{% crest team.demo_index %}{% else %}{{ team.tag }}{% endif %}</span>
+{% load identity %}<span class="ga-crest{% if not team.logo and not team.demo_index %} club-shield{% endif %}" title="{{ team.tag }}">{% if team.logo %}<img src="{{ team.logo.url }}" alt="{{ team.tag }}">{% elif team.demo_index %}{% crest team.demo_index %}{% else %}{{ team.tag }}{% endif %}</span>

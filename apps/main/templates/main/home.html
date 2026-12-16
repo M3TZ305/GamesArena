@@ -23,20 +23,40 @@
             {{ platform_settings.platform_name }}
         </h1>
 
+        {% if matches %}
+        <nav class="match-rail" aria-label="Live matchups">
+            <strong><i class="bi bi-broadcast"></i> Live</strong>
+            {% for event,left,right,stage,score in matches %}
+            <a href="{{ event.get_absolute_url }}#bracket">
+                <small>{{ event.game.name }} &middot; {{ stage }}{% if score %} &middot; Final{% endif %}</small>
+                {{ left.name }} <span>{{ score|default:"vs" }}</span> {{ right.name }}
+            </a>
+            {% endfor %}
+        </nav>
+        {% endif %}
         {% include "main/includes/hero.html" %}
-
         {% include "main/includes/statistics.html" %}
-
-        {% include "main/includes/games.html" %}
-
-        {% include "main/includes/tournaments.html" %}
-
-        {% include "main/includes/teams.html" %}
-
+        {% if summary %}
+        <section class="player-summary">
+            <div>
+                <h2>Welcome back, {{ user.profile.gaming_name|default:user.username }}</h2>
+                {% if summary.friendly %}
+                <a href="{{ summary.friendly.host.get_absolute_url }}">{{ summary.friendly.host }} vs {{ summary.friendly.guest }} &middot; in {{ summary.friendly.starts|timeuntil }}</a>
+                {% elif summary.upcoming %}
+                <a href="{{ summary.upcoming.get_absolute_url }}">{{ summary.upcoming.display_title }} starts in {{ summary.upcoming.start_date|timeuntil }}</a>
+                {% endif %}
+            </div>
+            <a href="{% url 'tournaments:list' %}?scope=mine">My Matches &middot; {{ summary.count }} active tournament{{ summary.count|pluralize }}</a>
+            <a href="{% url 'teams:list' %}?scope=requests">{{ summary.invites }} invitation{{ summary.invites|pluralize }}</a>
+            <a class="home-card-button" href="{% url 'teams:list' %}?scope=mine">My Teams</a>
+        </section>
         {% include "main/includes/recommendations.html" %}
-
-        {% include "main/includes/leaderboard.html" %}
-
+        {% endif %}
+        {% if featured_games %}{% include "main/includes/games.html" %}{% endif %}
+        {% if has_events %}{% include "main/includes/tournaments.html" %}{% endif %}
+        {% if recruiting_teams %}{% include "main/includes/teams.html" %}{% endif %}
+        {% if leaderboard_sections %}{% include "main/includes/leaderboard.html" %}{% endif %}
+        {% if champions %}{% include "main/includes/champions.html" %}{% endif %}
     </div>
 
 {% endblock %}

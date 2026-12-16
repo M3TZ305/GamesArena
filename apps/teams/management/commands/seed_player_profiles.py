@@ -6,16 +6,14 @@ from random import Random
 from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.core.files import File
-from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.core.management import BaseCommand, CommandError
 from django.db import transaction
-from django.template.loader import render_to_string
 
 from apps.accounts.models import Profile
 from apps.teams.demo_names import identity
 from apps.teams.models import PlayerCard
-from apps.teams.templatetags.identity import portrait
+from .sync_season_photos import season_portrait
 
 
 FAMILIES = {
@@ -45,13 +43,9 @@ HABITS = [
 
 
 def media(profile, index, game):
-    # Reuse the same trusted portrait template and original game cover as Teams.
-    if not profile.avatar or not default_storage.exists(profile.avatar.name):
-        path = f"profiles/season/avatars/{index}.svg"
-        if not default_storage.exists(path):
-            icon = render_to_string("teams/icon.html", portrait(index))
-            path = default_storage.save(path, ContentFile(icon.encode()))
-        profile.avatar = path
+    if (not profile.avatar or profile.avatar.name == f"profiles/season/avatars/{index}.svg"
+            or not default_storage.exists(profile.avatar.name)):
+        profile.avatar = season_portrait(index)
     if not profile.cover_image or not default_storage.exists(profile.cover_image.name):
         source = finders.find(game.art) if game.art else None
         if not source:

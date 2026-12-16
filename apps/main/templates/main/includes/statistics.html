@@ -18,7 +18,7 @@
                     <div class="home-stat-content">
 
                         <strong class="home-stat-number">
-                            {{ statistic.value }}
+                            <span data-total>{{ statistic.value|floatformat:"-2g" }}</span>{% if statistic.currency %} <small>SAR</small>{% endif %}
                         </strong>
 
                         <span class="home-stat-label">

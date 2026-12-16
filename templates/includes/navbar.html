@@ -80,6 +80,9 @@
             <!-- Right Actions -->
             <div class="navbar-actions">
 
+                {% if current_role == "organizer" and perms.tournaments.add_tournament %}
+                <a class="create-event" href="{% url 'tournaments:create' %}">Create Tournament</a>
+                {% endif %}
                 <!-- Search -->
                 <button type="button"
                         class="icon-button"
@@ -114,7 +117,11 @@
                             aria-expanded="false"
                             aria-label="Account menu">
 
-                        <i class="bi bi-person-fill"></i>
+                        {% if user.is_authenticated and user.profile.avatar %}
+                            <img src="{{ user.profile.avatar.url }}" alt="" width="32" height="32" class="rounded-circle object-fit-cover">
+                        {% else %}
+                            <i class="bi bi-person-fill"></i>
+                        {% endif %}
 
                     </button>
 

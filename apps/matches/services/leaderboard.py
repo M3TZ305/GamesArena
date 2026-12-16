@@ -1,3 +1,10 @@
+from collections import defaultdict
+from datetime import timedelta
+
+from django.utils import timezone
+from django.db.models.functions import Coalesce
+from apps.tournaments.models import TournamentRegistration
+
 from django.core.paginator import Paginator
 from django.db.models import Q
 
@@ -67,20 +74,58 @@ def get_public_entries(category, game=None, query=""):
 
 
 def get_ranked_entries(category, game=None, period="all", query=""):
-    # Connect the ranking service here once it is ready.
-    return None
+    """Rank approved tournament entries, crediting the lineup at registration."""
+    teams = category == "teams"
+    public = get_public_entries(category, game)
+    by_id = {(item.pk if teams else item.user_id): item for item in public}
+    results = TournamentRegistration.objects.filter(
+        status="accepted", tournament__status="completed",
+        tournament__winner__isnull=False, tournament__game__is_active=True,
+        tournament__is_suspended=False,
+    ).annotate(finished=Coalesce("tournament__end_date", "tournament__start_date"))
+    if game:
+        results = results.filter(tournament__game=game)
+    now = timezone.now()
+    window = {"weekly": 7, "monthly": 30}.get(period)
+    previous = now - timedelta(days=window or 7)
+    if window:
+        results = results.filter(finished__gt=previous - timedelta(days=window))
+    key = "team_id" if teams else "lineup__player_id"
+    current, past = defaultdict(list), defaultdict(list)
+    for pk, team, champion, place, finished in results.values_list(
+        key, "team_id", "tournament__winner_id", "placement", "finished"
+    ):
+        if pk not in by_id:
+            continue
+        award = 100 if team == champion else {2: 60, 3: 30}.get(place, 10)
+        if not window or finished > previous:
+            current[pk].append(award)
+        if finished <= previous:
+            past[pk].append(award)
 
+    def order(scores):
+        return sorted(scores, key=lambda pk: (
+            -sum(scores[pk]), -scores[pk].count(100), len(scores[pk]), pk
+        ))
 
-def get_unranked_row(entry):
-    return {
-        "entry": entry,
-        "rank": None,
-        "played": None,
-        "wins": None,
-        "losses": None,
-        "win_rate": None,
-        "points": None,
-    }
+    old_ranks = {pk: i for i, pk in enumerate(order(past), 1)}
+    allowed = None
+    if query:
+        allowed = set(get_public_entries(category, game, query).values_list(
+            "pk" if teams else "user_id", flat=True))
+    rows = []
+    for rank, pk in enumerate(order(current), 1):
+        if allowed is not None and pk not in allowed:
+            continue
+        played = len(current[pk])
+        wins = current[pk].count(100)
+        rows.append({
+            "entry": by_id[pk], "rank": rank, "played": played, "wins": wins,
+            "losses": played - wins, "win_rate": round(100 * wins / played, 1),
+            "points": sum(current[pk]),
+            "change": old_ranks[pk] - rank if pk in old_ranks else None,
+        })
+    return rows
 
 
 def get_leaderboard_context(
@@ -114,34 +159,9 @@ def get_leaderboard_context(
         query=query,
     )
 
-    rankings_ready = ranked_entries is not None
-
-    if rankings_ready:
-        entries = ranked_entries
-    else:
-        period = "all"
-
-        entries = get_public_entries(
-            category=category,
-            game=game,
-            query=query,
-        )
-
-    paginator = Paginator(entries, 15)
-    page_obj = paginator.get_page(page_number)
-
-    if rankings_ready:
-        rows = list(page_obj.object_list)
-    else:
-        rows = [
-            get_unranked_row(entry)
-            for entry in page_obj.object_list
-        ]
-
-    podium = []
-
-    if rankings_ready and not query and page_obj.number == 1:
-        podium = list(ranked_entries[:3])
+    page_obj = Paginator(ranked_entries, 15).get_page(page_number)
+    rows = list(page_obj.object_list)
+    podium = ranked_entries[:3] if not query and page_obj.number == 1 else []
 
     return {
         "category": category,
@@ -153,7 +173,6 @@ def get_leaderboard_context(
         "rows": rows,
         "podium": podium,
         "page_obj": page_obj,
-        "rankings_ready": rankings_ready,
     }
 
 
@@ -169,11 +188,12 @@ def get_homepage_leaderboard():
             period="all",
         )
 
+        if not entries:
+            continue
         sections.append({
             "category": category,
             "title": title,
-            "ready": entries is not None,
-            "rows": list(entries[:3]) if entries is not None else [],
+            "rows": entries[:5],
         })
 
     return sections

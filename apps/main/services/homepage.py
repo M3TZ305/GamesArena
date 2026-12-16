@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.db.models import Case, Count, Q, When
+from django.db.models import Count, F, Prefetch, Q, Sum
 from django.utils import timezone
 
 from apps.games.hub import compatibility
@@ -7,8 +7,9 @@ from apps.games.models import Game
 from apps.matches.services.leaderboard import get_homepage_leaderboard
 from apps.moderation.models import TeamBan, UserBan
 from apps.teams.discovery import teams as team_collection
-from apps.teams.models import Team
-from apps.tournaments.models import Tournament, TournamentRegistration
+from apps.teams.models import Friendly, Team
+from apps.tournaments.models import Contest, Tournament, TournamentPrize, TournamentRegistration
+from apps.tournaments.results import rounds
 
 User = get_user_model()
 
@@ -21,23 +22,6 @@ def get_public_tournaments():
             Tournament.Status.ONGOING,
             Tournament.Status.COMPLETED,
         ]
-    )
-
-
-def get_featured_tournaments():
-    return (
-        get_public_tournaments()
-        .filter(
-            status__in=[
-                Tournament.Status.OPEN,
-                Tournament.Status.CLOSED,
-            ],
-            start_date__gte=timezone.now(),
-            is_suspended=False,
-            game__is_active=True,
-        )
-        .select_related("game", "game_mode")
-        .order_by("-featured", "start_date", "pk")[:3]
     )
 
 
@@ -64,28 +48,30 @@ def get_platform_statistics():
         .count()
     )
 
-    games = Game.objects.filter(is_active=True).count()
-    tournaments = get_public_tournaments().count()
+    totals = get_public_tournaments().filter(game__is_active=True, is_suspended=False).aggregate(
+        live=Count("pk", filter=Q(status="ongoing")), pool=Sum("prize_pool", default=0)
+    )
 
     return [
         {
-            "label": "Players",
+            "label": "Registered Players",
             "value": players,
             "icon": "bi-people",
         },
         {
-            "label": "Teams",
+            "label": "Active Teams",
             "value": teams,
             "icon": "bi-person-workspace",
         },
         {
-            "label": "Games",
-            "value": games,
-            "icon": "bi-controller",
+            "label": "Live Tournaments",
+            "value": totals["live"],
+            "icon": "bi-broadcast",
         },
         {
-            "label": "Tournaments",
-            "value": tournaments,
+            "label": "Total Prize Pool",
+            "value": totals["pool"],
+            "currency": True,
             "icon": "bi-trophy",
         },
     ]
@@ -117,7 +103,7 @@ def get_featured_games():
                 distinct=True,
             )
         )
-        .order_by("-active_tournament_count", "name")[:4]
+        .prefetch_related("modes").order_by("-active_tournament_count", "name")[:8]
     )
 
 
@@ -151,20 +137,6 @@ def get_active_tournaments():
     )
 
 
-def get_upcoming_tournaments():
-    return get_active_tournaments().order_by(
-        Case(
-            When(
-                status=Tournament.Status.ONGOING,
-                then=0,
-            ),
-            default=1,
-        ),
-        "start_date",
-        "pk",
-    )[:3]
-
-
 def get_recruiting_queryset(user):
     queryset = (
         team_collection()
@@ -191,8 +163,8 @@ def get_recruiting_queryset(user):
     return queryset
 
 
-def get_recruiting_teams(user):
-    return get_recruiting_queryset(user).order_by(
+def get_recruiting_teams(user, exclude=()):
+    return get_recruiting_queryset(user).exclude(pk__in=exclude).order_by(
         "-created_at",
         "-pk",
     )[:3]
@@ -256,7 +228,9 @@ def get_recommendations(user):
         .filter(
             game_id__in=preferred_games,
             status=Tournament.Status.OPEN,
+            registration_start__lte=timezone.now(),
             registration_end__gt=timezone.now(),
+            filled_count__lt=F("max_teams"),
         )
         .exclude(pk__in=existing_entries)
         .order_by("start_date", "pk")[:3]
@@ -302,21 +276,105 @@ def get_recommendations(user):
     }
 
 
-def get_homepage_context(user):
+def live_matches():
+    now = timezone.now()
+    live = get_active_tournaments().filter(status="ongoing").order_by("-featured", "start_date")
+    events = live.prefetch_related(
+        Prefetch("contests", queryset=Contest.objects.select_related("left__team", "right__team")),
+        Prefetch("registrations", queryset=TournamentRegistration.objects.filter(
+            status="accepted").select_related("team").order_by("placement", "pk"), to_attr="entrants"),
+    )
+    for event in events:
+        matches = list(event.contests.all())
+        if matches:
+            for match in matches:
+                if match.dispute:
+                    continue
+                score = None
+                if match.reviewer_id:
+                    if match.left_score is None or match.right_score is None:
+                        continue
+                    score = f"{match.left_score} - {match.right_score}"
+                yield event, match.left.team, match.right.team, match.label, score
+        elif event.season_key:
+            for label, start, left, right, winner in rounds(event, event.entrants, now):
+                if left and right and not winner and start <= now:
+                    yield event, left, right, label, None
+
+
+def player_summary(user):
+    events = get_active_tournaments().filter(
+        registrations__status="accepted", registrations__lineup__player=user
+    ).distinct()
+    upcoming = events.filter(start_date__gt=timezone.now()).order_by("start_date").first()
+    friendly = Friendly.objects.filter(
+        Q(host__members=user) | Q(guest__members=user), status="accepted", starts__gt=timezone.now()
+    ).select_related("host", "guest").first()
+    if upcoming and friendly and upcoming.start_date <= friendly.starts:
+        friendly = None
     return {
-        "featured_tournaments": list(
-            get_featured_tournaments()
-        ),
+        "count": events.count(), "upcoming": upcoming, "friendly": friendly,
+        "invites": user.team_requests.filter(kind="invite", status="pending").count(),
+    }
+
+
+def get_homepage_context(user, selection="", registration_enabled=True):
+    events = get_active_tournaments().order_by("-featured", "start_date", "pk")
+    live = events.filter(status="ongoing")
+    upcoming = events.exclude(status="ongoing")
+    now = timezone.now()
+    available = upcoming.filter(
+        status="open", registration_start__lte=now, registration_end__gt=now,
+        filled_count__lt=F("max_teams"),
+    )
+    featured = list(live[:2])
+    featured += list(upcoming[:3-len(featured)])
+    if len(featured) < 3:
+        featured += list(live.exclude(pk__in=[item.pk for item in featured])[:3-len(featured)])
+    tabs = {"all": "All", "live": "Live", "upcoming": "Upcoming"}
+    if registration_enabled:
+        tabs["open"] = "Open Registration"
+    if selection not in tabs:
+        selection = "all"
+    cards = featured if selection == "all" else list({
+        "live": live, "upcoming": upcoming, "open": available
+    }[selection][:6])
+
+    recommendations = get_recommendations(user)
+    suggested = [team.pk for team in recommendations["teams"]] if recommendations else []
+    teams = list(get_recruiting_teams(user, suggested))
+    banned = set(UserBan.objects.active().values_list("user_id", flat=True))
+    for team in teams + (recommendations["teams"] if recommendations else []):
+        team.preview = [
+            member.user for member in team.roster.all()
+            if member.user.is_active and member.user_id not in banned
+            and getattr(getattr(member.user, "player_card", None), "public", False)
+        ][:5]
+    if recommendations:
+        if not registration_enabled:
+            recommendations["events"] = []
+        recommendations["events"] = [event for event in recommendations["events"] if event not in cards]
+        pending = set(user.team_requests.filter(status="pending").values_list("team_id", flat=True))
+        eligible = user.pk not in banned
+        for team in teams + recommendations["teams"]:
+            team.can_request = eligible and team.pk not in pending
+
+    champions = list(get_public_tournaments().filter(
+        status="completed", winner__isnull=False, game__is_active=True, is_suspended=False
+    ).exclude(winner_id__in=TeamBan.objects.active().values("team_id")).select_related(
+        "winner", "game"
+    ).prefetch_related(Prefetch("prizes", queryset=TournamentPrize.objects.filter(place=1),
+                                to_attr="first_prizes")).order_by("-end_date", "-pk")[:3])
+    return {
+        "featured_tournaments": featured,
+        "matches": list(live_matches()),
         "platform_statistics": get_platform_statistics(),
-        "featured_games": list(
-            get_featured_games()
-        ),
-        "upcoming_tournaments": list(
-            get_upcoming_tournaments()
-        ),
-        "recruiting_teams": list(
-            get_recruiting_teams(user)
-        ),
-        "recommendations": get_recommendations(user),
+        "featured_games": list(get_featured_games()),
+        "upcoming_tournaments": cards, "filters": tabs, "selection": selection,
+        "has_events": bool(featured),
+        "recruiting_teams": teams,
+        "recommendations": recommendations,
+        "summary": player_summary(user) if recommendations else None,
         "leaderboard_sections": get_homepage_leaderboard(),
+        "champions": champions,
     }

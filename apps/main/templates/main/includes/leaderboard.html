@@ -6,7 +6,7 @@
 
             <h2>Leaderboard</h2>
 
-            <p>Discover the top competitors on the platform.</p>
+            <p>All-time points &middot; Movement over the last 7 days</p>
 
         </div>
 
@@ -47,7 +47,7 @@
 
                         </h3>
 
-                        <a href="{% url 'matches:leaderboard' %}?category={{ section.category }}">
+                        <a aria-label="See all {{ section.title }}" href="{% url 'matches:leaderboard' %}?category={{ section.category }}">
 
                             <i class="bi bi-arrow-right"></i>
 
@@ -60,7 +60,7 @@
                         <div class="leaderboard-preview-row">
 
                             <span class="leaderboard-rank">
-                                #{{ row.rank }}
+                                {% include "matches/includes/rank.html" %}
                             </span>
 
                             {% include "matches/includes/identity.html" with entry=row.entry category=section.category only %}
@@ -72,24 +72,6 @@
                                 <small>PTS</small>
 
                             </strong>
-
-                        </div>
-
-                    {% empty %}
-
-                        <div class="leaderboard-preview-empty">
-
-                            <i class="bi bi-trophy"></i>
-
-                            {% if section.ready %}
-
-                                No rankings available yet.
-
-                            {% else %}
-
-                                Rankings coming soon.
-
-                            {% endif %}
 
                         </div>
 

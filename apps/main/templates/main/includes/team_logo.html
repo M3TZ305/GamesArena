@@ -1,0 +1,4 @@
+{% load identity %}
+{% if team.logo %}<img src="{{ team.logo.url }}" alt="" loading="lazy">
+{% elif team.demo_index %}{% crest team.demo_index %}
+{% else %}{{ team.tag }}{% endif %}

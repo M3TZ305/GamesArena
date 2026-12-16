@@ -1,4 +1,4 @@
-{% if recommendations %}
+{% if recommendations.teams or recommendations.events %}
 
 <section class="home-content-section">
 
@@ -20,7 +20,7 @@
 
     </div>
 
-    {% if recommendations.events or recommendations.teams %}
+
 
         {% if recommendations.events %}
 
@@ -56,7 +56,7 @@
 
                     <div class="col">
 
-                        {% include "main/includes/cards/team.html" with team=team show_fit=True only %}
+                        {% include "main/includes/cards/team.html" with team=team show_fit=True %}
 
                     </div>
 
@@ -66,44 +66,5 @@
 
         {% endif %}
 
-    {% else %}
-
-        <div class="home-empty home-recommendation-empty">
-
-            <i class="bi bi-controller"></i>
-
-            {% if recommendations.has_interests %}
-
-                <h3>No new recommendations</h3>
-
-                <p>
-                    Check back when new teams and tournaments
-                    become available.
-                </p>
-
-            {% else %}
-
-                <h3>Discover Your Next Game</h3>
-
-                <p>
-                    Save games or complete your game profiles
-                    to receive personalized recommendations.
-                </p>
-
-            {% endif %}
-
-            <a href="{% url 'games:list' %}"
-               class="home-card-button">
-
-                Explore Games
-                <i class="bi bi-arrow-right"></i>
-
-            </a>
-
-        </div>
-
-    {% endif %}
-
 </section>
-
 {% endif %}

@@ -18,7 +18,7 @@
     <div class="home-game-content">
 
         <span class="home-game-category">
-            {{ game.get_category_display }}
+            {% for mode in game.modes.all %}{% if mode.is_active %}<span>{{ mode.name }}</span>{% endif %}{% endfor %}
         </span>
 
         <h3>{{ game.name }}</h3>

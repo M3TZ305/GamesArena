@@ -1,13 +1,17 @@
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET
 
+from apps.dashboard.services.platform import get_platform_settings
 from .services.homepage import get_homepage_context
 from .services.search import get_search_context
 
 
 @require_GET
 def home(request):
-    context = get_homepage_context(request.user)
+    context = get_homepage_context(
+        request.user, request.GET.get("events", "all"),
+        get_platform_settings().tournament_registration_enabled,
+    )
 
     return render(
         request,
