@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.templatetags.static import static
 from django.utils.crypto import salted_hmac
 
 
@@ -24,6 +25,21 @@ class User(AbstractUser):
 
 
 class Profile(models.Model):
+    LOGOS = (
+        ("default", "Arena helmet"), ("wolf", "Night wolf"), ("wings", "Sky blade"),
+        ("claw", "Ember claw"), ("rose", "Crimson rose"), ("mage", "Crystal mage"),
+        ("star", "Arcane star"), ("blades", "Twin blades"), ("potion", "Elixir"),
+        ("frost", "Glacier"), ("shadow", "Shadow"),
+    )
+    avatar_logo = models.CharField(max_length=12, choices=LOGOS, default="default")
+
+    @property
+    def avatar_url(self):
+        if self.avatar:
+            return self.avatar.url
+        key = self.avatar_logo if self.avatar_logo in dict(self.LOGOS) else "default"
+        return static(f"accounts/avatars/{key}.png")
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

@@ -34,7 +34,7 @@ def active_team_ban(team):
 
 def require_admin(actor, permission):
     if (
-        get_dashboard_role(actor) != "administrator"
+        get_dashboard_role(actor) not in {"administrator", "moderator"}
         or not actor.has_perm(permission)
     ):
         raise PermissionDenied
@@ -127,6 +127,7 @@ def force_logout(user):
 def ban_user(actor, user, reason, duration, custom=None):
 
     require_admin(actor, "moderation.add_userban")
+    check_duration(actor, duration)
 
     user = User.objects.select_for_update().get(pk=user.pk)
 
@@ -173,6 +174,9 @@ def ban_team(
     disbanded=False,
 ):
     require_admin(actor, "moderation.add_teamban")
+    check_duration(actor, duration)
+    if disbanded and not actor.has_perm("dashboard.disband_team"):
+        raise PermissionDenied
 
     team = Team.objects.select_for_update().get(pk=team.pk)
 
@@ -329,3 +333,9 @@ def ensure_players_allowed(player_ids):
         raise ValidationError(
             "The selected lineup contains a banned player."
         )
+
+def check_duration(actor, duration):
+    if duration == "permanent" and not actor.has_perm("dashboard.permanent_ban"):
+        raise PermissionDenied
+    if get_dashboard_role(actor) == "moderator" and duration not in {"24h", "7d"}:
+        raise PermissionDenied

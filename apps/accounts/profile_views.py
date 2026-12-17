@@ -45,7 +45,7 @@ def get_profile_completion(user, profile):
         "Gaming name": profile.gaming_name,
         "Discord username": profile.discord_username,
         "Steam profile": profile.steam_profile,
-        "Profile picture": profile.avatar,
+        "Profile picture": profile.avatar or profile.avatar_logo != "default",
         "Cover image": profile.cover_image,
     }
 

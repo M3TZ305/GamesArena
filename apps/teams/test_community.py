@@ -72,7 +72,9 @@ class CommunityTests(TestCase):
                 person = card.user
                 self.assertFalse(person.has_usable_password())
                 self.assertEqual(get_profile_completion(person, person.profile)["percentage"], 100)
-                self.assertTrue(Path(person.profile.avatar.path).exists())
+                self.assertFalse(person.profile.avatar)
+                self.assertNotEqual(person.profile.avatar_logo, "default")
+                self.assertIn(person.profile.avatar_logo, dict(person.profile.LOGOS))
                 self.assertTrue(Path(person.profile.cover_image.path).exists())
 
     def test_local_player_access(self):

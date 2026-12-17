@@ -29,31 +29,11 @@
 
         {% elif kind == "teams" %}
 
-            {% if item.logo %}
-
-                <img src="{{ item.logo.url }}"
-                     alt=""
-                     loading="lazy">
-
-            {% else %}
-
-                <i class="bi bi-shield"></i>
-
-            {% endif %}
+            {% include "main/includes/team_logo.html" with team=item only %}
 
         {% elif kind == "players" %}
 
-            {% if item.user.profile.avatar %}
-
-                <img src="{{ item.user.profile.avatar.url }}"
-                     alt=""
-                     loading="lazy">
-
-            {% else %}
-
-                <i class="bi bi-person"></i>
-
-            {% endif %}
+            <img src="{{ item.user.profile.avatar_url }}" alt="" loading="lazy">
 
         {% endif %}
 

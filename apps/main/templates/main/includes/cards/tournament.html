@@ -1,6 +1,6 @@
 <article class="home-tournament-card">
     <a class="home-tournament-art" href="{{ event.get_absolute_url }}" aria-label="{{ event.display_title }}">
-        {% include "arena/art.html" with banner=event.banner game=event.game only %}
+        {% include "games/art.html" with banner=event.banner game=event.game only %}
         {% if event.status == "ongoing" %}<span class="home-status home-status-live">Live Now</span>
         {% elif event.status == "completed" %}<span class="home-status home-status-upcoming">Finished</span>
         {% elif event.filled_count >= event.max_teams %}<span class="home-status home-status-upcoming">Full</span>

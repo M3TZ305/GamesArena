@@ -1,0 +1,4 @@
+{% regroup actions|dictsort:"danger" by danger as groups %}
+{% for group in groups %}{% if not forloop.first %}<hr class="dropdown-divider">{% endif %}
+{% for op in group.list %}<a class="dropdown-item {% if op.danger %}text-danger{% endif %}" data-management-modal href="{% url 'dashboard:management_action' section pk op.key %}">{{ op.label }}</a>{% endfor %}
+{% endfor %}

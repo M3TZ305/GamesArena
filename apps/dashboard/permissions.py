@@ -11,12 +11,18 @@ def get_dashboard_role(user):
     if user.is_superuser:
         return "administrator"
 
-    groups = set(
-        user.groups.values_list("name", flat=True)
-    )
+    if hasattr(user, "_dashboard_role"):
+        return user._dashboard_role
+
+    groups = getattr(user, "_dashboard_groups", None)
+    if groups is None:
+        groups = set(user.groups.values_list("name", flat=True))
 
     if "Administrator" in groups:
         return "administrator"
+
+    if "Moderator" in groups:
+        return "moderator"
 
     if "Organizers" in groups:
         return "organizer"
@@ -35,8 +41,17 @@ def dashboard_role_required(*allowed_roles):
         def wrapped(request, *args, **kwargs):
 
             role = get_dashboard_role(request.user)
+            request.user._dashboard_role = role
 
-            if role not in allowed_roles:
+            # Cache only for this request, never across logins or permission changes.
+            if role in {"administrator", "moderator"} and not request.user.is_superuser:
+                if not hasattr(request.user, "_dashboard_overrides"):
+                    request.user._dashboard_overrides = list(request.user.permission_overrides.values_list(
+                        "permission__content_type__app_label", "permission__codename", "effect"
+                    ))
+            from .services.spaces import spaces
+            allowed = spaces(request)
+            if not any(key in allowed for key in allowed_roles):
                 raise PermissionDenied(
                     "You do not have permission "
                     "to access this dashboard."
@@ -56,7 +71,7 @@ def require_user_management(
     allow_self=False,
 ):
 
-    if get_dashboard_role(actor) != "administrator":
+    if get_dashboard_role(actor) not in {"administrator", "moderator"}:
         raise PermissionDenied
 
     if not allow_self and actor.pk == target.pk:
@@ -67,12 +82,15 @@ def require_user_management(
     protected_target = (
         target.is_superuser
         or target.is_staff
-        or target.groups.filter(
-            name="Administrator"
-        ).exists()
+        or is_protected(target)
     )
 
     if protected_target and not actor.is_superuser:
         raise PermissionDenied(
             "Only superusers can manage administrators."
         )
+
+def is_protected(user):
+    if hasattr(user, "admin_group"):
+        return user.admin_group
+    return any(group.name in {"Administrator", "Moderator"} for group in user.groups.all())

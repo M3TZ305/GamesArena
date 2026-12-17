@@ -4,6 +4,7 @@
 {% block title %}Create Account | GameArena{% endblock %}
 
 {% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/avatars.css' %}">
 <link rel="stylesheet" href="{% static 'accounts/css/auth.css' %}">
 {% endblock %}
 
@@ -40,7 +41,7 @@
                 </div>
             {% endif %}
 
-            <form method="post"
+            <form method="post" enctype="multipart/form-data"
                   id="registerForm"
                   data-username-url="{% url 'accounts:check_username' %}">
 
@@ -241,6 +242,14 @@
                         <div class="auth-error">{{ error }}</div>
                     {% endfor %}
 
+                </div>
+
+                <div class="arena-signup-avatar">
+                    {% include "accounts/avatar_picker.html" %}
+                    <label for="{{ form.avatar.id_for_label }}">Or upload your photo</label>
+                    {{ form.avatar }}
+                    <small>JPG, PNG or WebP · Up to 2 MB</small>
+                    <div class="auth-error">{{ form.avatar.errors }}</div>
                 </div>
 
                 <div class="auth-terms">

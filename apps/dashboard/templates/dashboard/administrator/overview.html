@@ -1,228 +1,81 @@
 {% extends "dashboard/base.html" %}
-
-{% block title %}Administration | GameArena{% endblock %}
-
 {% block content %}
-
 <section class="dashboard-page-heading">
-
-    <div>
-        <span class="dashboard-eyebrow">ADMINISTRATION</span>
-
-        <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
-
-        <p>Monitor and manage the GameArena platform.</p>
+    <div><h1>{% if active_page == "analytics" %}Platform analytics{% elif dashboard_role == "moderator" %}Moderation overview{% else %}Dashboard overview{% endif %}</h1>
+    <p>{% now "l, j F Y" %}{% if active_page == "analytics" %} · Last {{ days }} days{% if new_accounts != None %} · {{ new_accounts }} new accounts{% endif %}{% else %} · {{ tasks|length }} review categor{{ tasks|length|pluralize:"y,ies" }}{% endif %}</p></div>
+    {% if active_page == "overview" %}
+    <div class="dropdown">
+        <button class="btn btn-primary" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-lg"></i> Quick actions</button>
+        <div class="dropdown-menu dropdown-menu-end">
+            <a class="dropdown-item" href="#attention">Review queue</a>
+            {% if perms.accounts.view_user and perms.accounts.add_user %}<a class="dropdown-item" data-management-modal href="{% url 'dashboard:management_action' 'users' 0 'add' %}">Add user</a>{% endif %}
+            {% if perms.games.add_game %}<a class="dropdown-item" data-management-modal href="{% url 'dashboard:game_add' %}">Add game</a>{% endif %}
+            {% if perms.notifications.view_notification and perms.notifications.add_notification %}<a class="dropdown-item" data-management-modal href="{% url 'dashboard:management_action' 'notifications' 0 'send' %}">Send announcement</a>{% endif %}
+            {% if perms.tournaments.add_tournament %}<a class="dropdown-item" href="{% url 'tournaments:create' %}">Create tournament</a>{% endif %}
+        </div>
     </div>
-
-    <a href="{% url 'main:home' %}" class="btn btn-outline-secondary">
-        <i class="bi bi-box-arrow-up-right me-1"></i>
-        View Website
-    </a>
-
+    {% endif %}
 </section>
-
-<div class="dashboard-stat-grid">
-
-    <article class="dashboard-stat-card">
-        <div class="dashboard-stat-icon">
-            <i class="bi bi-people"></i>
-        </div>
-        <span>Total Users</span>
-        <strong>{{ stats.total_users }}</strong>
-        <small>{{ stats.active_users }} active accounts</small>
-    </article>
-
-    <article class="dashboard-stat-card">
-        <div class="dashboard-stat-icon">
-            <i class="bi bi-shield-check"></i>
-        </div>
-        <span>Organizers</span>
-        <strong>{{ stats.organizers }}</strong>
-        <small>Active organizers</small>
-    </article>
-
-    <article class="dashboard-stat-card">
-        <div class="dashboard-stat-icon">
-            <i class="bi bi-people-fill"></i>
-        </div>
-        <span>Teams</span>
-        <strong>{{ stats.teams }}</strong>
-        <small>Registered teams</small>
-    </article>
-
-    <article class="dashboard-stat-card">
-        <div class="dashboard-stat-icon">
-            <i class="bi bi-trophy"></i>
-        </div>
-        <span>Tournaments</span>
-        <strong>{{ stats.tournaments }}</strong>
-        <small>{{ stats.ongoing_tournaments }} in progress</small>
-    </article>
-
-</div>
-
-<div class="row g-4 mt-1">
-
-    <div class="col-xl-8">
-
-        <section class="dashboard-card h-100">
-
-            <div class="dashboard-card-heading">
-                <div>
-                    <h2>User Registrations</h2>
-                    <p>New accounts during the last seven days.</p>
-                </div>
-
-                <span class="dashboard-period">Last 7 days</span>
-            </div>
-
-            <div class="dashboard-chart">
-
-                {% for day in user_growth %}
-
-                    <div class="dashboard-chart-column">
-
-                        <strong>{{ day.total }}</strong>
-
-                        <div class="dashboard-chart-track">
-
-                            <div class="dashboard-chart-bar"
-                                 style="height: {{ day.height }}%"
-                                 title="{{ day.date }}: {{ day.total }} registrations">
-                            </div>
-
-                        </div>
-
-                        <span>{{ day.label }}</span>
-                        <small>{{ day.date|date:"d M" }}</small>
-
-                    </div>
-
-                {% endfor %}
-
-            </div>
-
-        </section>
-
-    </div>
-
-    <div class="col-xl-4">
-
-        <section class="dashboard-card h-100">
-
-            <div class="dashboard-card-heading">
-                <div>
-                    <h2>Platform Summary</h2>
-                    <p>Current database statistics.</p>
-                </div>
-            </div>
-
-            <div class="dashboard-detail">
-                <span>Active accounts</span>
-                <strong>{{ stats.active_users }}</strong>
-            </div>
-
-            <div class="dashboard-detail">
-                <span>Inactive accounts</span>
-                <strong>{{ stats.inactive_users }}</strong>
-            </div>
-
-            <div class="dashboard-detail">
-                <span>Players</span>
-                <strong>{{ stats.players }}</strong>
-            </div>
-
-            <div class="dashboard-detail">
-                <span>Administrators</span>
-                <strong>{{ stats.administrators }}</strong>
-            </div>
-
-            <div class="dashboard-detail">
-                <span>Active games</span>
-                <strong>{{ stats.games }}</strong>
-            </div>
-
-            <div class="dashboard-detail">
-                <span>Pending applications</span>
-                <strong class="dashboard-warning">
-                    {{ stats.pending_applications }}
-                </strong>
-            </div>
-
-        </section>
-
-    </div>
-
-</div>
-
-{% if can_review %}
-
-    <section class="dashboard-card mt-4">
-
-        <div class="dashboard-card-heading">
-
-            <div>
-                <h2>Pending Organizer Applications</h2>
-                <p>Applications awaiting administrator review.</p>
-            </div>
-
-            {% if perms.accounts.view_organizerapplication %}
-                <a href="{% url 'dashboard:management_list' 'applications' %}"
-                   class="btn btn-primary btn-sm">
-
-                    Review Applications
-
-                </a>
-            {% endif %}
-
-        </div>
-
-        <div class="table-responsive">
-
-            <table class="table dashboard-table align-middle">
-
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Applicant</th>
-                        <th>Submitted</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    {% for application in applications %}
-
-                        <tr>
-                            <td>#{{ application.pk }}</td>
-                            <td>{{ application.user.username }}</td>
-                            <td>{{ application.created_at|date:"d M Y" }}</td>
-                            <td>
-                                <span class="dashboard-status pending">
-                                    Pending
-                                </span>
-                            </td>
-                        </tr>
-
-                    {% empty %}
-
-                        <tr>
-                            <td colspan="4" class="dashboard-empty">
-                                No pending applications.
-                            </td>
-                        </tr>
-
-                    {% endfor %}
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    </section>
-
+{% include "dashboard/includes/metrics.html" %}
+<div class="ws-split">
+{% if active_page == "overview" %}
+<section class="ws-panel" id="attention">
+    <h2>Needs attention</h2>
+    {% for task in tasks %}
+    <a href="{{ task.url }}" class="ws-line"><i class="bi bi-{{ task.icon }} ws-icon gold"></i>
+        <strong>{{ task.name }}</strong><span class="ws-badge">{{ task.value }}</span><i class="bi bi-chevron-right"></i></a>
+    {% empty %}<p class="ws-empty"><i class="bi bi-check-circle"></i> You're all caught up. No pending reviews.</p>{% endfor %}
+    {% for event in short %}<a href="{% url 'dashboard:record' 'tournaments' event.pk %}" data-drawer class="ws-line"><i class="bi bi-exclamation-triangle gold"></i><strong>{{ event.display_title }}</strong><small>{{ event.health }} · {{ event.filled }}/{{ event.max_teams }} · {{ event.start_date|date:"d M" }}</small></a>{% endfor %}
+</section>
 {% endif %}
-
+{% if bars %}
+<section class="ws-panel" id="trend">
+    <div class="ws-between"><h2>Team entries</h2>
+    <div class="ws-tabs">{% for value in periods %}<a href="?days={{ value }}#trend" {% if days == value %}class="active"{% endif %}>{{ value }}D</a>{% endfor %}</div></div>
+    <p><b class="ws-value">{{ total }}</b> · {{ change }} vs previous {{ days }} days ({{ previous }})</p>
+    {% include "dashboard/includes/chart.html" with chart_label="All submissions" %}
+</section>
+{% endif %}
+{% if active_page == "analytics" %}
+<section class="ws-panel" id="ranking"><h2>Entries by game</h2>
+{% for game in top %}<div class="ws-between mt-3"><b>{{ game.tournament__game__name }}</b><b>{{ game.n }}</b></div><div class="ws-bar"><div style="width:{{ game.width }}%"></div></div>
+{% empty %}<p class="ws-empty">No registrations in this period.</p>{% endfor %}</section>
+{% endif %}
+</div>
+{% if active_page == "analytics" %}
+<section class="ws-panel ws-wide"><div class="ws-between">
+    <h2>Participation</h2>
+    <span>Roster fill <b>{{ roster }}</b> · {{ filled }}/{{ slots }} slots on accepted entries</span>
+    {% if completed != None %}<span>Completed events with an end date in this period <b>{{ completed }}</b></span>{% endif %}
+</div></section>
+{% endif %}
+{% if active_page == "overview" and perms.tournaments.view_tournament %}
+<section class="ws-panel ws-wide">
+    <div class="ws-between"><h2>Live tournaments</h2><a href="{% url 'dashboard:management_list' 'tournaments' %}?status=ongoing">View all →</a></div>
+    {% for event in live %}<a class="ws-line" data-drawer href="{% url 'dashboard:record' 'tournaments' event.pk %}">
+        <div class="ws-thumb">{% include "arena/art.html" with banner=event.banner game=event.game only %}</div>
+        <strong>{{ event.display_title }}<small>{{ event.game }}</small></strong><span class="ws-badge">{{ event.health }}</span>
+        <span class="d-none d-sm-inline">{{ event.filled }}/{{ event.max_teams }} teams</span><i class="bi bi-chevron-right"></i>
+    </a>{% empty %}<p class="ws-empty">No live tournaments right now.</p>{% endfor %}
+</section>
+{% endif %}
+{% if signup_bars %}
+<div class="ws-split">
+    <section class="ws-panel"><h2>User registrations</h2>
+        {% include "dashboard/includes/chart.html" with bars=signup_bars chart_label="New accounts" %}
+    </section>
+    <section class="ws-panel"><h2>Accounts today</h2>
+        <a href="{% url 'dashboard:management_list' 'users' %}" class="ws-line"><strong>Total users</strong>{{ accounts.total }}</a>
+        <a href="{% url 'dashboard:management_list' 'users' %}?status=player" class="ws-line"><strong>Enabled players</strong>{{ accounts.players }}</a>
+        <a href="{% url 'dashboard:management_list' 'users' %}?status=organizer" class="ws-line"><strong>Enabled organizers</strong>{{ accounts.organizers }}</a>
+        <a href="{% url 'dashboard:management_list' 'users' %}?status=admin" class="ws-line"><strong>Enabled administrators</strong>{{ accounts.administrators }}</a>
+        <small>{{ accounts.inactive }} disabled accounts · Roles can overlap.</small>
+    </section>
+</div>
+{% endif %}
+{% if perms.dashboard.view_auditlog %}
+<section class="ws-panel ws-wide"><div class="ws-between"><h2>Recent activity</h2><a href="{% url 'dashboard:management_list' 'audit' %}">View log →</a></div>
+{% for log in activity %}<div class="ws-line"><i class="bi bi-clock-history"></i><strong>{{ log.label }}<small>{{ log.actor_username }} · {{ log.target_type }} #{{ log.target_id }}</small></strong><small>{{ log.created_at|timesince }} ago</small></div>
+{% empty %}<p class="ws-empty">No recent actions.</p>{% endfor %}</section>
+{% endif %}
 {% endblock %}

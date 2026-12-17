@@ -1,0 +1,37 @@
+{% if space == "administrator" %}
+<a class="dashboard-nav-link {% if active_page == 'overview' %}active{% endif %}" href="{% url 'dashboard:administrator' %}"><i class="bi bi-grid"></i><span>Overview</span></a>
+{% include "dashboard/includes/admin_navigation.html" %}
+{% elif space == "moderator" %}
+<a class="dashboard-nav-link {% if active_page == 'moderator' %}active{% endif %}" href="{% url 'dashboard:moderator' %}"><i class="bi bi-shield-check"></i><span>Overview</span></a>
+{% if perms.dashboard.view_report %}<a class="dashboard-nav-link {% if active_page == 'reports' %}active{% endif %}" href="{% url 'dashboard:management_list' 'reports' %}"><i class="bi bi-flag"></i><span>Reports</span></a>{% endif %}
+{% if perms.tournaments.view_contest %}<a class="dashboard-nav-link {% if active_page == 'matches' %}active{% endif %}" href="{% url 'dashboard:management_list' 'matches' %}?status=disputed"><i class="bi bi-diagram-3"></i><span>Match disputes</span></a>{% endif %}
+{% if perms.accounts.view_user %}<a class="dashboard-nav-link {% if active_page == 'users' %}active{% endif %}" href="{% url 'dashboard:management_list' 'users' %}"><i class="bi bi-person"></i><span>Players</span></a>{% endif %}
+{% if perms.teams.view_team %}<a class="dashboard-nav-link {% if active_page == 'teams' %}active{% endif %}" href="{% url 'dashboard:management_list' 'teams' %}"><i class="bi bi-people"></i><span>Teams</span></a>{% endif %}
+{% if perms.moderation.view_warning %}<a class="dashboard-nav-link {% if active_page == 'warnings' %}active{% endif %}" href="{% url 'dashboard:management_list' 'warnings' %}"><i class="bi bi-exclamation-triangle"></i><span>Warnings</span></a>{% endif %}
+{% if perms.moderation.view_userban or perms.moderation.view_teamban %}<a class="dashboard-nav-link {% if active_page == 'user-bans' or active_page == 'team-bans' %}active{% endif %}" href="{% if perms.moderation.view_userban %}{% url 'dashboard:management_list' 'user-bans' %}{% else %}{% url 'dashboard:management_list' 'team-bans' %}{% endif %}?status=active"><i class="bi bi-ban"></i><span>Active bans</span></a>{% endif %}
+<a class="dashboard-nav-link" href="{% url 'dashboard:moderator' %}#my-actions"><i class="bi bi-clock-history"></i><span>My actions</span></a>
+{% elif space == "captain" %}
+<a class="dashboard-nav-link active" href="{% url 'dashboard:captain' %}"><i class="bi bi-grid"></i><span>Team overview</span></a>
+{% if team %}<a class="dashboard-nav-link" href="#roster"><i class="bi bi-people"></i><span>Roster</span></a>
+<a class="dashboard-nav-link" href="#requests"><i class="bi bi-person-plus"></i><span>Requests & invites</span></a>
+<a class="dashboard-nav-link" href="#entries"><i class="bi bi-card-checklist"></i><span>Entries & check-in</span></a>
+<a class="dashboard-nav-link" href="{{ team.get_absolute_url }}?tab=manage"><i class="bi bi-activity"></i><span>Team readiness</span></a>
+<a class="dashboard-nav-link" href="{% url 'teams:edit' team.slug %}"><i class="bi bi-gear"></i><span>Team settings</span></a>{% endif %}
+{% elif space == "organizer" %}
+<a class="dashboard-nav-link {% if active_page == 'organizer' %}active{% endif %}" href="{% url 'dashboard:organizer' %}"><i class="bi bi-grid"></i><span>My tournaments</span></a>
+{% if platform_settings.tournament_creation_enabled %}<a class="dashboard-nav-link" href="{% url 'tournaments:create' %}"><i class="bi bi-plus-circle"></i><span>Create tournament</span></a>{% endif %}
+<a class="dashboard-nav-link" href="{% url 'dashboard:organizer' %}?view=pending"><i class="bi bi-card-checklist"></i><span>Pending entries</span></a>
+<a class="dashboard-nav-link" href="{% url 'dashboard:organizer' %}?view=disputed"><i class="bi bi-flag"></i><span>Disputes</span></a>
+<a class="dashboard-nav-link" href="{% url 'dashboard:organizer' %}#insights"><i class="bi bi-graph-up"></i><span>My analytics</span></a>
+{% if event %}<span class="dashboard-nav-label">Selected event</span>
+{% for anchor,label,icon in panels %}<a class="dashboard-nav-link" href="{{ event.get_absolute_url }}#{{ anchor }}"><i class="bi bi-{{ icon }}"></i><span>{{ label }}</span></a>{% endfor %}{% endif %}
+{% else %}
+<a class="dashboard-nav-link {% if active_page == 'player' %}active{% endif %}" href="{% url 'dashboard:player' %}"><i class="bi bi-grid"></i><span>Overview</span></a>
+<a class="dashboard-nav-link" href="{% url 'dashboard:player' %}#my-teams"><i class="bi bi-people"></i><span>My teams</span></a>
+<a class="dashboard-nav-link" href="{% url 'dashboard:player' %}#my-events"><i class="bi bi-trophy"></i><span>My tournaments</span></a>
+<a class="dashboard-nav-link" href="{% url 'dashboard:player' %}#matches"><i class="bi bi-controller"></i><span>My matches</span></a>
+<a class="dashboard-nav-link" href="{% url 'teams:list' %}?scope=requests"><i class="bi bi-inbox"></i><span>Invitations & requests</span></a>
+<a class="dashboard-nav-link" href="{% url 'dashboard:player' %}#progress"><i class="bi bi-award"></i><span>Stats & achievements</span></a>
+<a class="dashboard-nav-link" href="{% url 'dashboard:player' %}#saved"><i class="bi bi-bookmark"></i><span>Saved items</span></a>
+<a class="dashboard-nav-link {% if active_page == 'my-reports' %}active{% endif %}" href="{% url 'dashboard:report' %}"><i class="bi bi-chat-square-text"></i><span>My reports</span></a>
+{% endif %}

@@ -5,16 +5,15 @@ from django.utils.html import format_html
 register = template.Library()
 
 
+# Dark artwork on transparent backgrounds needs a light tile in both themes.
+DARK_CRESTS = {1, 3, 4, 7, 10, 13, 14, 20, 21, 22, 23, 25, 26, 27, 31}
+
+
 @register.simple_tag
 def crest(index):
     url = static(f"teams/season/team-{index}.png")
-    return format_html('<img src="{}" alt="" loading="lazy">', url)
-
-
-@register.simple_tag
-def portrait(index):
-    url = static(f"teams/season/player-{index}.jpg")
-    return format_html('<img src="{}" alt="" loading="lazy">', url)
+    tone = "crest-light" if index in DARK_CRESTS else "crest-dark"
+    return format_html('<img class="{}" src="{}" alt="" loading="lazy">', tone, url)
 
 
 @register.simple_tag(takes_context=True)

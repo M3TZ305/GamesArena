@@ -1,0 +1,9 @@
+<div class="ws-metrics">
+{% for card in cards %}
+<a class="ws-panel ws-tile" href="{{ card.url }}">
+    <i class="bi bi-{{ card.icon }} ws-icon {{ card.tone }}"></i>
+    <span>{{ card.name }}</span><strong>{{ card.value }}</strong>
+    {% if card.note %}<small>{{ card.note }}</small>{% endif %}
+</a>
+{% endfor %}
+</div>

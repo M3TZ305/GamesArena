@@ -1,3 +1,257 @@
+from datetime import timedelta
+from django.contrib.auth.models import Group, Permission
+from django.core.exceptions import PermissionDenied
 from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
 
-# Create your tests here.
+from apps.accounts.models import User, PermissionOverride
+from apps.games.models import Game
+from apps.moderation.services import ban_user
+from apps.teams.models import Team, TournamentRoster
+from apps.tournaments.models import Tournament, TournamentRegistration
+from .models import AuditLog, Report
+from .services.statistics import get_player_statistics
+from .views.management import MODULES
+
+
+class WorkspaceTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        def member(name, role):
+            user = User.objects.create_user(name, email=f"{name}@example.org")
+            user.groups.add(Group.objects.get_or_create(name=role)[0])
+            return user
+
+        cls.admin = member("operator", "Administrator")
+        cls.root = User.objects.create_superuser("owner", email="root@example.org")
+        cls.player = member("rookie", "Player")
+        cls.mod = member("reviewer", "Moderator")
+        cls.host = member("host", "Organizers")
+        cls.host.user_permissions.add(Permission.objects.get(codename="add_tournament"))
+        cls.admin.user_permissions.add(*Permission.objects.filter(codename__in=[
+            "view_user", "change_user", "view_team", "view_tournamentregistration",
+            "view_tournament", "view_contest",
+        ]))
+        cls.game = Game.objects.create(name="Arena", category="sports", platform="pc", team_size=2)
+        now = timezone.now()
+        cls.event = Tournament.objects.create(
+            title="Open cup", game=cls.game, organizer=cls.host, registration_start=now,
+            registration_end=now + timedelta(days=1), start_date=now + timedelta(days=2), status="open")
+        cls.team = Team.objects.create(name="Falcons", tag="FL", game=cls.game, captain=cls.player)
+        cls.team.members.add(cls.player)
+        cls.entry = TournamentRegistration.objects.create(
+            team=cls.team, tournament=cls.event, status="accepted")
+
+    def page(self, name, *args, **query):
+        return self.client.get(reverse("dashboard:" + name, args=args), query)
+
+    def action(self, section, pk, action, **data):
+        return self.client.post(reverse("dashboard:management_action", args=[section, pk, action]), data)
+
+    def test_all_admin_sections(self):
+        self.client.force_login(self.root)
+        for section in MODULES:
+            with self.subTest(section=section):
+                self.assertEqual(self.page("management_list", section).status_code, 200)
+        for name in ["administrator", "game_list", "analytics", "report"]:
+            self.assertEqual(self.page(name).status_code, 200)
+
+    def test_direct_requests_protected(self):
+        self.assertEqual(self.page("administrator").status_code, 302)
+        for user in (self.player, self.host):
+            self.client.force_login(user)
+            self.assertEqual(self.page("analytics").status_code, 403)
+            self.assertEqual(self.page("record", "users", self.admin.pk).status_code, 403)
+            self.assertEqual(self.page("management_list", "users", export="csv").status_code, 403)
+            self.assertEqual(self.action("users", self.admin.pk, "logout", reason="Test").status_code, 403)
+
+    def test_organizer_sees_only_owned(self):
+        Tournament.objects.create(title="Private other cup", game=self.game, organizer=self.root,
+                                  registration_start=self.event.registration_start,
+                                  registration_end=self.event.registration_end, start_date=self.event.start_date)
+        self.client.force_login(self.host)
+        response = self.page("organizer")
+        self.assertContains(response, "Open cup")
+        self.assertNotContains(response, "Private other cup")
+        self.assertContains(response, "Incomplete lineup")
+        self.assertRedirects(self.client.get(reverse("tournaments:dashboard")), reverse("dashboard:organizer"))
+
+    def test_personal_stats_follow_roster(self):
+        self.entry.lineup.all().delete()
+        self.assertTrue(self.team.members.filter(pk=self.player.pk).exists())
+        self.assertEqual(get_player_statistics(self.player)["upcoming_tournaments"], 0)
+        TournamentRoster.objects.create(entry=self.entry, player=self.player, approved_at=timezone.now())
+        self.assertEqual(get_player_statistics(self.player)["upcoming_tournaments"], 1)
+        self.client.force_login(self.player)
+        self.assertContains(self.page("player"), "Open cup")
+
+    def test_reports_and_moderation(self):
+        self.client.force_login(self.player)
+        self.client.post(reverse("dashboard:report"), {"subject": "Roster issue", "details": "Duplicate registration"})
+        report = Report.objects.get()
+        self.assertEqual(self.page("management_list", "reports").status_code, 403)
+        self.client.force_login(self.mod)
+        self.assertContains(self.page("administrator"), "Open reports")
+        self.assertEqual(self.page("management_list", "settings").status_code, 403)
+        self.assertEqual(self.page("management_list", "users", export="csv").status_code, 403)
+        self.assertEqual(self.action("reports", report.pk, "close", reason="Reviewed").status_code, 302)
+        report.refresh_from_db()
+        self.assertEqual(report.reviewer, self.mod)
+        self.assertEqual(report.status, "resolved")
+        self.assertEqual(self.action("reports", report.pk, "dismiss", reason="Again").status_code, 403)
+        self.assertTrue(AuditLog.objects.filter(action="report_resolved").exists())
+        self.assertEqual(self.action("users", self.player.pk, "deactivate", reason="Denied").status_code, 403)
+        with self.assertRaises(PermissionDenied):
+            ban_user(self.mod, self.player, "Not permitted", "permanent")
+
+    def test_explicit_denial_and_self_protection(self):
+        self.client.force_login(self.admin)
+        PermissionOverride.objects.create(user=self.admin, effect="deny",
+                                          permission=Permission.objects.get(codename="end_sessions"))
+        self.assertEqual(self.action("users", self.player.pk, "logout", reason="Review").status_code, 403)
+        self.assertEqual(self.action("users", self.root.pk, "edit").status_code, 403)
+        self.client.force_login(self.root)
+        self.assertEqual(self.action("users", self.root.pk, "deactivate").status_code, 403)
+        self.assertEqual(self.action("users", self.player.pk, "logout", reason="Review").status_code, 302)
+        self.player.refresh_from_db()
+        self.assertEqual(self.player.session_version, 1)
+
+    def test_filters_drawer_and_csv(self):
+        self.client.force_login(self.admin)
+        response = self.page("management_list", "users", status="organizer")
+        self.assertContains(response, "host@example.org")
+        self.assertNotContains(response, "rookie@example.org")
+        response = self.client.get(reverse("dashboard:record", args=["users", self.player.pk]), HTTP_X_DRAWER="1")
+        self.assertContains(response, "data-close-drawer")
+        response = self.page("management_list", "users", q="rookie", export="csv")
+        self.assertContains(response, "rookie@example.org")
+        self.assertNotContains(response, "host@example.org")
+
+    def test_period_boundaries(self):
+        self.client.force_login(self.admin)
+        self.assertEqual(self.page("analytics", days="invalid").context["days"], 7)
+        for size in [7, 30, 90]:
+            response = self.page("analytics", days=size)
+            self.assertEqual(response.context["total"], 1)
+            self.assertEqual(sum(b["total"] for b in response.context["bars"]), 1)
+
+    def test_user_queries_do_not_scale_per_row(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        self.client.force_login(self.admin)
+        with CaptureQueriesContext(connection) as baseline:
+            self.page("management_list", "users")
+        User.objects.bulk_create([User(username=f"user{i}", email=f"u{i}@example.org") for i in range(20)])
+        with CaptureQueriesContext(connection) as full:
+            self.assertEqual(self.page("management_list", "users").status_code, 200)
+        self.assertLessEqual(len(full), len(baseline) + 2)
+
+    def test_readiness_and_event_details(self):
+        self.client.force_login(self.admin)
+        response = self.page("management_list", "tournaments", status="readiness", game=str(self.game.pk))
+        self.assertContains(response, "Open cup")
+        response = self.page("record", "tournaments", self.event.pk)
+        self.assertContains(response, "Readiness checklist")
+        self.assertContains(response, "Bracket filled")
+        self.assertContains(self.page("record", "teams", self.team.pk), self.player.username)
+
+    def test_action_audit_records_state_and_rejects_invalid_requests(self):
+        self.client.force_login(self.root)
+        response = self.action("tournaments", self.event.pk, "suspend", reason="")
+        self.assertEqual(response.status_code, 200)
+        self.event.refresh_from_db()
+        self.assertFalse(self.event.is_suspended)
+        response = self.action("tournaments", self.event.pk, "suspend", reason="Roster review")
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("is_suspended: False → True", AuditLog.objects.get(action="tournament_suspend").description)
+        self.assertEqual(self.action("tournaments", self.event.pk, "suspend", reason="Again").status_code, 403)
+
+    def test_review_restrictions(self):
+        self.client.force_login(self.mod)
+        report = Report.objects.create(reporter=self.mod, subject="Test", details="Self report")
+        self.assertEqual(self.action("reports", report.pk, "close", reason="Self review").status_code, 403)
+        self.assertEqual(self.action("teams", self.team.pk, "disband", reason="Blocked").status_code, 403)
+        self.assertEqual(self.action("users", self.admin.pk, "warn", reason="Blocked").status_code, 403)
+        response = self.action("users", self.player.pk, "ban", reason="Bad duration", duration="permanent")
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(self.player.bans.exists())
+
+    def test_multi_role_switch_and_revocation(self):
+        self.host.groups.add(Group.objects.get(name="Moderator"))
+        self.client.force_login(self.host)
+        self.assertContains(self.page("moderator"), "Moderation center")
+        self.assertContains(self.page("organizer"), "Open cup")
+        self.assertRedirects(self.page("index"), reverse("dashboard:organizer"))
+        self.assertContains(self.page("player"), "Player hub")
+        self.assertRedirects(self.page("index"), reverse("dashboard:player"))
+        self.page("organizer")
+        self.host.groups.remove(Group.objects.get(name="Organizers"))
+        self.assertEqual(self.page("organizer").status_code, 403)
+        self.assertRedirects(self.page("index"), reverse("dashboard:moderator"))
+
+    def test_admin_host_can_use_both_spaces(self):
+        self.host.groups.add(Group.objects.get(name="Administrator"))
+        self.client.force_login(self.host)
+        self.assertContains(self.page("administrator"), "Organizer workspace")
+        self.assertContains(self.page("organizer", event=self.event.slug), "Registration desk")
+        self.assertEqual(self.page("captain").status_code, 403)
+
+    def test_team_scope_and_event_scope(self):
+        self.client.force_login(self.player)
+        self.assertContains(self.page("captain"), "Falcons")
+        other = Team.objects.create(name="Raiders", tag="RD", game=self.game, captain=self.host)
+        self.assertEqual(self.page("captain", team=other.slug).status_code, 404)
+        self.team.captain = self.host
+        self.team.save(update_fields=["captain"])
+        self.assertEqual(self.page("captain").status_code, 403)
+        outsider = Tournament.objects.create(title="Other event", game=self.game, organizer=self.root,
+            registration_start=self.event.registration_start, registration_end=self.event.registration_end,
+            start_date=self.event.start_date)
+        self.client.force_login(self.host)
+        self.assertEqual(self.page("organizer", event=outsider.slug).status_code, 404)
+        self.assertContains(self.page("captain", team=other.slug), "Raiders")
+
+    def test_member_and_new_player(self):
+        self.host.groups.clear()
+        self.client.force_login(self.host)
+        self.assertRedirects(self.page("index"), reverse("dashboard:player"))
+        self.assertContains(self.page("player"), "Start your first season")
+        self.assertEqual(self.page("organizer").status_code, 403)
+
+    def test_moderator_minimizes_personal_data_and_ban_options(self):
+        self.client.force_login(self.mod)
+        for page in (self.page("management_list", "users"), self.page("record", "users", self.player.pk)):
+            self.assertNotContains(page, self.player.email)
+            self.assertNotContains(page, "Last login")
+            self.assertNotContains(page, "Email verification")
+            self.assertNotContains(page, "Unverified")
+            self.assertNotContains(page, 'value="verified"')
+        self.assertEqual(self.page("management_list", "users", q=self.player.email).context["rows"], [])
+        form = self.page("management_action", "users", self.player.pk, "ban").context["form"]
+        self.assertEqual([key for key, _ in form.fields["duration"].choices], ["24h", "7d"])
+        self.assertNotIn("expires_at", form.fields)
+        self.assertEqual(self.action("users", self.player.pk, "ban", reason="Denied", duration="30d").status_code, 200)
+        self.assertFalse(self.player.bans.exists())
+
+    def test_escalation_note_is_not_public(self):
+        ticket = Report.objects.create(reporter=self.player, subject="Match", details="Issue")
+        self.client.force_login(self.mod)
+        self.assertEqual(self.action("reports", ticket.pk, "escalate", reason="Private details").status_code, 302)
+        self.assertEqual(self.action("reports", ticket.pk, "close", reason="Blocked").status_code, 403)
+        self.client.force_login(self.player)
+        self.assertNotContains(self.page("report"), "Private details")
+        self.client.force_login(self.admin)
+        self.assertContains(self.page("record", "reports", ticket.pk), "Private details")
+        self.assertEqual(self.action("reports", ticket.pk, "close", reason="Reviewed").status_code, 302)
+
+    def test_admin_defaults_are_least_privilege(self):
+        from django.core.management import call_command
+        group = Group.objects.get(name="Administrator")
+        self.admin.groups.remove(group)
+        call_command("setup_dashboard", verbosity=0)
+        first = set(group.permissions.values_list("codename", flat=True))
+        call_command("setup_dashboard", verbosity=0)
+        self.assertEqual(first, set(group.permissions.values_list("codename", flat=True)))
+        self.assertTrue({"view_user", "view_team", "view_tournament", "view_auditlog"} <= first)
+        self.assertFalse({"permanent_ban", "disband_team", "export_records", "change_platformsettings"} & first)

@@ -1,0 +1,8 @@
+{% if spaces|length > 1 %}
+<div class="dropdown space-picker">
+<button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Switch workspace"><i class="bi bi-grid-1x2"></i> <span>{{ space_label }}</span></button>
+<div class="dropdown-menu">
+<span class="dropdown-header">Switch workspace</span>
+{% for key,label,icon,url in spaces %}<a class="dropdown-item {% if key == space %}active{% endif %}" href="{{ url }}"><i class="bi bi-{{ icon }} me-2"></i>{{ label }}</a>{% endfor %}
+</div></div>
+{% else %}<span class="d-none d-md-block">{{ space_label }}</span>{% endif %}

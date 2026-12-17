@@ -3,6 +3,7 @@
 {% block title %}{{ page_title }} | GameArena{% endblock %}
 
 {% block content %}
+{% include "dashboard/includes/game_tabs.html" %}
 
 <section class="dashboard-page-heading">
 
@@ -73,7 +74,7 @@
 
     <div class="table-responsive">
 
-        <table class="table dashboard-table align-middle">
+        <table class="table dashboard-table align-middle ws-game-table">
 
             <thead>
 
@@ -97,14 +98,14 @@
 
                     <tr>
 
-                        <td>{{ item.name }}</td>
-                        <td>{{ item.game.name }}</td>
+                        <td data-label="Name">{{ item.name }}</td>
+                        <td data-label="Game">{{ item.game.name }}</td>
 
                         {% if kind == "modes" %}
-                            <td>{{ item.team_size }}</td>
+                            <td data-label="Team size">{{ item.team_size }}</td>
                         {% endif %}
 
-                        <td>
+                        <td data-label="Status">
 
                             {% if item.is_active %}
 
@@ -122,7 +123,7 @@
 
                         </td>
 
-                        <td>
+                        <td data-label="Actions">
 
                             {% if can_change %}
 

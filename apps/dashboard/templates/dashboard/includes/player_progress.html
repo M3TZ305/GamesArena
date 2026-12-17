@@ -1,0 +1,13 @@
+<div class="ws-split">
+<section id="matches" class="ws-panel"><h2>My matches</h2>
+{% for match in recent_matches %}<a class="ws-line" href="{{ match.tournament.get_absolute_url }}#bracket"><strong>{{ match.left.team.name }} vs {{ match.right.team.name }}<small>{{ match.tournament.display_title }} · {{ match.label }}</small></strong>{{ match.left_score }} – {{ match.right_score }}</a>
+{% empty %}<p class="ws-empty">Final scores will appear here.</p>{% endfor %}</section>
+<section class="ws-panel" id="progress"><h2>Stats & achievements</h2>
+<p>{{ progress.finished }} completed events · {{ progress.wins }} wins · {{ progress.podiums }} podiums</p>
+{% for entry in results %}<a class="ws-line" href="{{ entry.tournament.get_absolute_url }}#bracket"><i class="bi bi-trophy ws-icon gold"></i><strong>{{ entry.tournament.display_title }}<small>{{ entry.team.name }}</small></strong>Rank #{{ entry.placement }}</a>{% endfor %}</section>
+</div>
+<section class="ws-panel ws-wide" id="saved"><h2>Saved items</h2>
+{% for game in saved_games %}<a class="ws-line" href="{{ game.get_absolute_url }}"><i class="bi bi-controller"></i>{{ game.name }}</a>{% endfor %}
+{% for team in saved_teams %}<a class="ws-line" href="{{ team.get_absolute_url }}"><i class="bi bi-people"></i>{{ team.name }}</a>{% endfor %}
+{% for bookmark in saved_events %}<a class="ws-line" href="{{ bookmark.tournament.get_absolute_url }}"><i class="bi bi-trophy"></i>{{ bookmark.tournament.display_title }}</a>{% endfor %}
+{% if not saved_games and not saved_teams and not saved_events %}<p class="ws-empty">Bookmark games, teams and tournaments to find them here.</p>{% endif %}</section>

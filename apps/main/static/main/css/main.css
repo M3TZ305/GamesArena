@@ -179,6 +179,56 @@
    4. CAROUSEL CONTROLS
 ========================================= */
 
+.home-intro-trigger,
+.home-intro-close {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid #ffffff52;
+    border-radius: 50px;
+    background: #061421e8;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.home-intro-trigger {
+    right: 22px;
+    bottom: 18px;
+    padding: 0 16px;
+    height: 40px;
+}
+
+.home-intro-trigger i { color: #00e5e5; font-size: 18px; }
+.home-intro-trigger:hover,
+.home-intro-close:hover { border-color: #00e5e5; }
+.home-intro-trigger:focus-visible,
+.home-intro-close:focus-visible { outline: 3px solid #00e5e5; outline-offset: 2px; }
+
+.home-intro {
+    width: min(94vw, 950px, 155dvh);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: #061421;
+    color: white;
+}
+
+.home-intro::backdrop { background: #020913dc; backdrop-filter: blur(6px); }
+html:has(.home-intro[open]) { overflow: hidden; }
+.home-intro video { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.home-intro p { padding: 56px 24px 24px; margin: 0; text-align: center; }
+.home-intro-close { top: 10px; right: 10px; width: 36px; height: 36px; }
+
+@media (max-width: 575px) {
+    .home-intro-trigger { right: 12px; bottom: 13px; width: 40px; padding: 0; }
+    .home-intro-trigger span { display: none; }
+}
+
 .home-hero-controls {
     position: absolute;
     z-index: 2;
@@ -1400,3 +1450,14 @@
     .home-stat-content:has(small) .home-stat-number { font-size: 14px; }
     .home-hero-actions a { padding-inline: 8px; }
 }
+
+.home-hero .home-hero-slide {min-height:0}
+.home-hero .home-hero-media {position:static;z-index:auto;grid-area:poster;min-width:0}
+.home-hero .home-hero-media::after,.game-rail .home-game-art::after {content:none}
+.home-hero .home-hero-content {width:100%;min-width:0;padding:clamp(20px,2.5vw,38px) clamp(18px,2.3vw,36px) 82px}
+.home-hero .home-hero-title {font-size:clamp(28px,3.4vw,52px)}
+.game-rail .home-game-card {aspect-ratio:auto}
+.game-rail .home-game-art {position:relative;z-index:auto;width:100%;aspect-ratio:16/9;background:#081522}
+.game-rail .home-game-art :is(img,svg),.home-tournament-art :is(img,svg) {display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:none}
+.game-rail .home-game-content {height:auto}
+.main-search-result-image img:not([src*="avatars/"]) {object-fit:contain}

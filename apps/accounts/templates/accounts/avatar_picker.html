@@ -1,0 +1,17 @@
+{% load static %}
+<fieldset class="arena-picker">
+    <legend>Player avatar <small>Optional</small></legend>
+    <div class="arena-logo-grid">
+        {% for key, label in form.avatar_logo.field.choices %}
+        <label title="{{ label }}{% if key == 'default' %} · Default{% endif %}">
+            <input type="radio" name="avatar_logo" value="{{ key }}" aria-label="{{ label }}"
+                   {% if form.avatar_logo.value == key %}checked{% endif %}>
+            <img src="{% static 'accounts/avatars/' %}{{ key }}.png" alt="" width="48" height="48">
+            {% if key == 'default' %}
+            <span>Default helmet<small>Choose a logo or use your own photo.</small></span>
+            {% endif %}
+        </label>
+        {% endfor %}
+    </div>
+    <div class="profile-field-error" data-error-for="avatar_logo">{{ form.avatar_logo.errors }}</div>
+</fieldset>

@@ -627,7 +627,7 @@ h6 {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 16px;
+    gap: 6px;
 }
 
 .footer-socials a {
@@ -635,12 +635,25 @@ h6 {
     align-items: center;
     justify-content: center;
     color: var(--arena-text);
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--arena-border);
+    border-radius: 50%;
     font-size: 18px;
+    line-height: 1;
     text-decoration: none;
     transition: var(--arena-transition);
 }
 
-.footer-socials a:hover {
+.footer-socials a:focus-visible {
+    outline: 2px solid var(--arena-primary);
+    outline-offset: 2px;
+}
+
+.footer-socials a:hover,
+.footer-socials a:focus-visible {
+    background: var(--arena-primary-soft);
+    border-color: var(--arena-primary);
     color: var(--arena-primary);
 }
 

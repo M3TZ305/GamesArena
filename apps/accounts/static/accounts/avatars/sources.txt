@@ -1,0 +1,12 @@
+League of Legends summoner icons © Riot Games. GameArena is not endorsed by Riot Games.
+default.png https://ddragon.leagueoflegends.com/cdn/14.24.1/img/profileicon/29.png
+wolf.png https://ddragon.leagueoflegends.com/cdn/14.24.1/img/profileicon/25.png
+wings.png https://ddragon.leagueoflegends.com/cdn/14.24.1/img/profileicon/10.png
+claw.png https://ddragon.leagueoflegends.com/cdn/14.24.1/img/profileicon/6.png
+rose.png https://ddragon.leagueoflegends.com/cdn/14.24.1/img/profileicon/7.png
+mage.png https://ddragon.leagueoflegends.com/cdn/14.24.1/img/profileicon/16.png
+star.png https://ddragon.leagueoflegends.com/cdn/14.24.1/img/profileicon/24.png
+blades.png https://ddragon.leagueoflegends.com/cdn/14.24.1/img/profileicon/9.png
+potion.png https://ddragon.leagueoflegends.com/cdn/14.24.1/img/profileicon/18.png
+frost.png https://ddragon.leagueoflegends.com/cdn/14.24.1/img/profileicon/4.png
+shadow.png https://ddragon.leagueoflegends.com/cdn/14.24.1/img/profileicon/15.png

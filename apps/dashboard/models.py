@@ -117,3 +117,35 @@ class PlatformSettings(models.Model):
 
     def __str__(self):
         return self.platform_name
+
+class Report(models.Model):
+    class Status(models.TextChoices):
+        OPEN = "open", "Open"
+        ESCALATED = "escalated", "Escalated"
+        RESOLVED = "resolved", "Resolved"
+        DISMISSED = "dismissed", "Dismissed"
+
+    reporter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="arena_reports")
+    subject = models.CharField(max_length=100)
+    details = models.TextField(max_length=1200)
+    status = models.CharField(max_length=12, choices=Status, default=Status.OPEN)
+    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    response = models.CharField(max_length=500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        permissions = [
+            ("suspend_account", "Activate or deactivate accounts"),
+            ("end_sessions", "Sign users out"),
+            ("send_reset", "Send password reset links"),
+            ("disband_team", "Disband teams"),
+            ("cancel_event", "Cancel tournaments"),
+            ("permanent_ban", "Issue permanent bans"),
+            ("resolve_dispute", "Resolve disputed matches"),
+            ("export_records", "Export permitted records"),
+        ]
+
+    def __str__(self):
+        return self.subject

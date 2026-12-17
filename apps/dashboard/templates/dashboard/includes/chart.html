@@ -1,0 +1,2 @@
+    <div class="ws-chart">{% for bar in bars %}<div><b>{{ bar.total }}</b><div style="height:{{ bar.height }}%"></div><small>{{ bar.day|date:"j M" }}</small></div>{% endfor %}</div>
+    <small>{{ chart_label }} · {% if step == 1 %}daily{% else %}{{ step }}-day groups by start date{% endif %}</small>

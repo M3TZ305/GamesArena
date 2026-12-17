@@ -4,6 +4,7 @@
 {% block title %}Games Management | GameArena{% endblock %}
 
 {% block content %}
+{% include "dashboard/includes/game_tabs.html" %}
 
 <section class="dashboard-page-heading">
     <div>
@@ -113,7 +114,7 @@
 
     <div class="table-responsive">
 
-        <table class="table dashboard-table align-middle">
+        <table class="table dashboard-table align-middle ws-game-table">
 
             <thead>
                 <tr>
@@ -132,7 +133,7 @@
 
                     <tr>
 
-                        <td>
+                        <td data-label="Game">
                             <div class="management-game">
 
                                 {% if game.cover %}
@@ -153,18 +154,28 @@
 
                                 {% endif %}
 
-                                <strong>{{ game.name }}</strong>
+                                <div>
+                                    <strong>{{ game.name }}</strong>
+                                    <small class="d-block">
+                                    {% if perms.teams.view_team %}<a href="{% url 'dashboard:management_list' 'teams' %}?game={{ game.pk }}">{{ game.team_count }} teams</a>{% endif %}
+                                    {% if perms.tournaments.view_tournament %}<a href="{% url 'dashboard:management_list' 'tournaments' %}?game={{ game.pk }}">{{ game.tournament_count }} events</a>{% endif %}
+                                    </small>
+                                    <small class="d-block">
+                                    {% if perms.games.view_gamemode %}<a href="{% url 'dashboard:game_config_list' 'modes' %}?q={{ game.name|urlencode }}">Modes</a>{% endif %}
+                                    {% if perms.games.view_gamerole %}<a href="{% url 'dashboard:game_config_list' 'roles' %}?q={{ game.name|urlencode }}">Roles</a>{% endif %}
+                                    </small>
+                                </div>
 
                             </div>
                         </td>
 
-                        <td>{{ game.get_category_display }}</td>
+                        <td data-label="Category">{{ game.get_category_display }}</td>
 
-                        <td>{{ game.get_platform_display }}</td>
+                        <td data-label="Platform">{{ game.get_platform_display }}</td>
 
-                        <td>{{ game.team_size }}</td>
+                        <td data-label="Team size">{{ game.team_size }}</td>
 
-                        <td>
+                        <td data-label="Status">
                             {% if game.is_active %}
                                 <span class="dashboard-status status-active">
                                     Active
@@ -176,7 +187,7 @@
                             {% endif %}
                         </td>
 
-                        <td>
+                        <td data-label="Actions">
 
                             {% if perms.games.change_game %}
 

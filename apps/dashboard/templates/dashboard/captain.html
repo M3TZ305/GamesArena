@@ -1,0 +1,22 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="dashboard-page-heading">
+<div><h1>{{ team.name }}</h1><p>{{ team.game.name }} · {{ team.capacity }} starters · {{ team.reserve_slots }} reserves</p></div>
+{% if owned|length > 1 %}<form method="get" class="ws-select"><select class="form-select" aria-label="Team" name="team">{% for option in owned %}<option value="{{ option.slug }}" {% if team.pk == option.pk %}selected{% endif %}>{{ option.name }}</option>{% endfor %}</select><button class="btn btn-primary">Switch</button></form>{% endif %}
+</div>
+{% if banned %}<div class="alert alert-warning">This team's access is restricted. Check the team page for details.</div>{% endif %}
+{% include "dashboard/includes/metrics.html" %}
+<div class="ws-split">
+<section class="ws-panel" id="roster"><div class="ws-between"><h2>Team roster</h2><a href="{{ team.get_absolute_url }}?tab=roster">Manage roster →</a></div>
+{% for seat in roster %}<div class="ws-line"><i class="bi bi-person ws-icon"></i><strong>{{ seat.user.username }}<small>{{ seat.role.name|default:"Flex" }}</small></strong>{% if seat.user_id == user.pk %}<span class="ws-badge">Captain</span>{% endif %}</div>{% empty %}<p>No players yet.</p>{% endfor %}
+</section>
+<section class="ws-panel" id="requests"><div class="ws-between"><h2>Requests & invitations</h2>{% if not banned %}<a href="{{ team.get_absolute_url }}?tab=recruit">Invite player →</a>{% endif %}</div>
+{% for item in requests %}<div class="ws-line"><strong>{{ item.user.username }}<small>{{ item.get_kind_display }} · {{ item.created_at|date:"j M" }}</small></strong>
+{% if not banned %}<form method="post" class="ws-buttons" action="{% url 'teams:action' team.slug %}">{% csrf_token %}<input type="hidden" name="id" value="{{ item.pk }}"><input type="hidden" name="next" value="{{ team.get_absolute_url }}?tab=recruit">
+{% if item.kind == "join" %}<button class="btn btn-sm btn-primary" name="action" value="accept">Accept</button><button class="btn btn-sm btn-outline-danger" name="action" value="decline" onclick="return confirm('Decline this request?')">Decline</button>{% else %}<button class="btn btn-sm btn-outline-secondary" name="action" value="cancel" onclick="return confirm('Cancel this invitation?')">Cancel</button>{% endif %}</form>{% endif %}</div>
+{% empty %}<p class="ws-empty">No pending requests or invitations.</p>{% endfor %}</section>
+</div>
+<section class="ws-panel ws-wide" id="entries"><div class="ws-between"><h2>Tournament entries & check-in</h2><a href="{{ team.get_absolute_url }}?tab=manage">Team readiness →</a></div>
+{% for entry in entries %}<a class="ws-line" href="{{ entry.tournament.get_absolute_url }}#entry"><strong>{{ entry.tournament.display_title }}<small>{{ entry.tournament.start_date|date:"j M · H:i T" }} · {{ entry.get_status_display }}</small></strong>{% if entry.tournament.is_suspended %}Suspended{% elif entry.checked_in_at %}Checked in{% elif entry.status == "accepted" and entry.tournament.checking_in %}Check in →{% else %}View entry →{% endif %}</a>{% empty %}<p class="ws-empty">No active entries. <a href="{% url 'tournaments:list' %}">Explore tournaments →</a></p>{% endfor %}
+</section>
+{% endblock %}

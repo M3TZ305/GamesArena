@@ -1,0 +1,31 @@
+<div class="ws-detail">
+<div class="ws-between"><h2>{{ page_title }} #{{ item.pk }}</h2>{% if drawer %}<button type="button" data-close-drawer class="btn-close" aria-label="Close"></button>{% endif %}</div>
+{% if section == "tournaments" %}<div class="ws-cover my-3">{% include "arena/art.html" with banner=item.banner game=item.game only %}<span>{{ health }}</span></div>{% endif %}
+<dl>{% for name,value in fields %}<dt>{{ name }}</dt><dd>{{ value|default:"—" }}</dd>{% endfor %}
+{% if section == "users" %}{% if not limited %}<dt>Joined / Last login</dt><dd>{{ item.date_joined|date:"j M Y" }} · {{ item.last_login|default:"Never" }}</dd>
+<dt>Email verification</dt><dd>{{ item.verified|yesno:"Verified,Unverified" }}</dd>
+{% endif %}<a href="{% url 'teams:player' item.username %}">View player profile →</a>
+{% elif section == "teams" %}<dt>Roster</dt><dd>{{ item.roster_count }}/{{ item.roster_limit }} · {{ item.is_recruiting|yesno:"Recruiting,Closed" }}</dd>
+<a href="{{ item.get_absolute_url }}">Team profile →</a>
+{% elif section == "tournaments" %}
+<dt>Starts</dt><dd>{{ item.start_date|date:"j M Y · H:i T" }}</dd><dt>Prize pool</dt><dd>{{ item.prize_pool }} SAR</dd>
+<dt>Registrations</dt><dd>{{ item.filled }}/{{ item.max_teams }} accepted · {{ item.waiting }} pending</dd>
+{% if item.status != "draft" %}<div class="ws-buttons"><a href="{{ item.get_absolute_url }}">Overview</a><a href="{{ item.get_absolute_url }}#participants">Participants</a><a href="{{ item.get_absolute_url }}#bracket">Bracket</a><a href="{{ item.get_absolute_url }}#prizes">Prizes</a></div>{% endif %}
+{% elif section == "matches" %}<dt>Dispute</dt><dd>{{ item.dispute|default:"None" }}</dd>{% if item.proof %}<a href="{{ item.proof.url }}" target="_blank" rel="noopener">View submitted evidence</a>{% endif %}
+{% elif section == "reports" %}{% if escalation %}<dt>Escalation · {{ escalation.actor_username }}</dt><dd>{{ escalation.description }}</dd>{% endif %}<dt>Response</dt><dd>{{ item.response|default:"Pending review" }}</dd>
+{% elif section == "audit" %}<dt>Target</dt><dd>{{ item.target_type }} {{ item.target_id }}</dd>
+{% elif section == "groups" and perms.auth.view_permission %}<dt>Granted permissions</dt><dd>{% for perm in item.permissions.all %}{{ perm.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+{% endif %}</dl>
+{% if actions %}<details open><summary>Actions</summary>{% include "dashboard/includes/actions.html" with pk=item.pk %}</details>{% endif %}
+{% if teams or members %}<details open><summary>{% if teams %}Teams{% else %}Roster{% endif %}</summary>
+{% for team in teams %}<a class="ws-line" href="{{ team.get_absolute_url }}">{{ team.name }} · {{ team.game }}</a>{% endfor %}
+{% for member in members %}<a class="ws-line" href="{% url 'dashboard:record' 'users' member.user_id %}">{{ member.user.username }} · {{ member.role.name|default:"Flex" }}{% if member.user_id == item.captain_id %} · Captain{% endif %}</a>{% endfor %}</details>{% endif %}
+{% if checks %}<details open><summary>Readiness checklist</summary>{% for label,ok in checks %}<div class="ws-line"><i class="bi {% if ok %}bi-check-circle text-success{% else %}bi-exclamation-triangle gold{% endif %}"></i>{{ label }} · {{ ok|yesno:"Complete,Pending" }}</div>{% endfor %}</details>{% endif %}
+{% if requests %}<details><summary>Pending requests</summary>{% for invite in requests %}<div class="ws-line">{{ invite.get_kind_display }} · {{ invite.user.username }}</div>{% endfor %}</details>{% endif %}
+{% if lineup %}<details open><summary>Registered lineup</summary>{% for seat in lineup %}<div class="ws-line">{{ seat.player.username }} · {{ seat.role|default:"Flex" }}{% if seat.captain %} · Captain{% endif %}</div>{% endfor %}</details>{% endif %}
+{% if entries %}<details open><summary>Registrations & results</summary>{% for entry in entries %}
+<a class="ws-line" href="{% url 'dashboard:record' 'entries' entry.pk %}">{% if section == 'tournaments' %}{{ entry.team.name }}{% else %}{{ entry.tournament.display_title }}{% endif %}<small>{{ entry.get_status_display }}{% if entry.placement %} · #{{ entry.placement }}{% endif %}</small></a>{% endfor %}</details>{% endif %}
+{% if matches %}<details><summary>Matches & disputes</summary>{% for match in matches %}<a class="ws-line" href="{% url 'dashboard:record' 'matches' match.pk %}">{{ match.left.team.name }} vs {{ match.right.team.name }}{% if match.dispute and not match.reviewer_id %} · Disputed{% endif %}</a>{% endfor %}</details>{% endif %}
+{% if warnings or bans %}<details><summary>Moderation history</summary>{% for warning in warnings %}<p>Warning · {{ warning.reason }}</p>{% endfor %}{% for ban in bans %}<p>{{ ban.status }} · {{ ban.reason }}</p>{% endfor %}</details>{% endif %}
+{% if history %}<details><summary>Activity</summary>{% for log in history %}<p>{{ log.created_at }} · {{ log.actor_username }} · {{ log.action }}</p>{% endfor %}</details>{% endif %}
+</div>

@@ -13,7 +13,7 @@ from django.db import transaction
 from apps.accounts.models import Profile
 from apps.teams.demo_names import identity
 from apps.teams.models import PlayerCard
-from .sync_season_photos import season_portrait
+
 
 
 FAMILIES = {
@@ -43,9 +43,9 @@ HABITS = [
 
 
 def media(profile, index, game):
-    if (not profile.avatar or profile.avatar.name == f"profiles/season/avatars/{index}.svg"
-            or not default_storage.exists(profile.avatar.name)):
-        profile.avatar = season_portrait(index)
+    if not profile.avatar and profile.avatar_logo == "default":
+        profile.avatar_logo = Random(index).choice(Profile.LOGOS[1:])[0]
+
     if not profile.cover_image or not default_storage.exists(profile.cover_image.name):
         source = finders.find(game.art) if game.art else None
         if not source:

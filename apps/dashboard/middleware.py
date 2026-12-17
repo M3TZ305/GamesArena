@@ -19,6 +19,8 @@ class PlatformMiddleware(MiddlewareMixin):
 
         route = request.resolver_match.view_name
 
+        if request.resolver_match.namespace == "dashboard" and request.user.is_authenticated:
+            request.user._dashboard_groups = set(request.user.groups.values_list("name", flat=True))
         administrator = (
             get_dashboard_role(request.user)
             == "administrator"

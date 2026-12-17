@@ -10,31 +10,26 @@
 
                 {% include "includes/brand.html" only %}
 
+                {% if social_links or support_email %}
+                    <nav class="footer-socials" aria-label="Social links and email">
+                        {% for social in social_links %}
+                            <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer"
+                               aria-label="{{ social.name }}" title="{{ social.name }}">
+                                <i class="bi {{ social.icon }}" aria-hidden="true"></i>
+                            </a>
+                        {% endfor %}
+                        {% if support_email %}
+                            <a href="mailto:{{ support_email }}" aria-label="Email support"
+                               title="Email support">
+                                <i class="bi bi-envelope" aria-hidden="true"></i>
+                            </a>
+                        {% endif %}
+                    </nav>
+                {% endif %}
+
                 <p class="footer-description">
                     Your Arena. Your Victory.
                 </p>
-
-                {% if social_links %}
-
-                    <div class="footer-socials">
-
-                        {% for social in social_links %}
-
-                            <a href="{{ social.url }}"
-                               target="_blank"
-                               rel="noopener noreferrer"
-                               aria-label="{{ social.name }}"
-                               title="{{ social.name }}">
-
-                                <i class="bi {{ social.icon }}"></i>
-
-                            </a>
-
-                        {% endfor %}
-
-                    </div>
-
-                {% endif %}
 
             </div>
 

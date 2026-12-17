@@ -1,0 +1,24 @@
+<div class="ws-games">
+{% for event in events %}
+<article class="ws-panel ws-game">
+    <div class="ws-cover">{% include "arena/art.html" with banner=event.banner game=event.game only %}<span>{{ event.health }}</span></div>
+    <div class="ws-info">
+        <h3>{{ event.display_title }}</h3>
+        <small>{{ event.game.name }} · {{ event.filled }}/{{ event.max_teams }} teams · {{ event.prize_pool|floatformat:"-2g" }} SAR</small>
+        <small>{{ event.start_date|date:"d M Y · H:i" }} · {{ event.waiting }} pending</small>
+        <div class="ws-buttons">
+        {% if dashboard_role == "organizer" %}
+            <a class="btn btn-outline-secondary btn-sm" href="?event={{ event.slug }}">Control desk</a>
+            {% if event.status == "cancelled" or event.status == "completed" %}
+            <a class="btn btn-primary btn-sm" href="{{ event.get_absolute_url }}">View event</a>
+            {% else %}<a class="btn btn-primary btn-sm" href="{{ event.get_absolute_url }}#manage">Manage</a>{% endif %}
+            {% if event.status == "ongoing" or event.status == "completed" %}<a class="btn btn-outline-secondary btn-sm" href="{{ event.get_absolute_url }}#bracket">Bracket</a>{% endif %}
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'tournaments:export' event.slug %}">CSV</a>
+        {% else %}
+            <a class="btn btn-outline-secondary btn-sm" data-drawer href="{% url 'dashboard:record' 'tournaments' event.pk %}">Details</a>
+        {% endif %}
+        </div>
+    </div>
+</article>
+{% empty %}<p>No tournaments in this view.</p>{% endfor %}
+</div>
