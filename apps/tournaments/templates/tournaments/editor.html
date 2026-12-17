@@ -1,29 +1,460 @@
 {% extends "tournaments/base.html" %}
+
 {% block arena %}
+
 <div class="cups cup-editor">
-<a href="{% if event %}{{ event.get_absolute_url }}{% else %}{% url 'tournaments:list' %}{% endif %}">&larr; Back</a>
-<h1>{{ title }}<em>.</em></h1>
-<form method="post" enctype="multipart/form-data" class="ga-box" data-wizard>
-{% csrf_token %}{{ form.non_field_errors }}
-<div class="ga-tabs">{% for name,fields in steps %}<span>{{ forloop.counter }}. {{ name }}</span>{% endfor %}<span>4. Review</span></div>
-{% for name,fields in steps %}
-<fieldset class="ga-fields">
-<legend>{{ name }}</legend>
-{% if forloop.counter == 2 %}<p>Single elimination. Team size follows the selected game.</p>{% endif %}
-{% if forloop.last %}<p>Riyadh time (UTC+3). End time defaults to a two-hour window for conflict checks. Leave both check-in times empty to skip attendance. Allow time before kickoff for replacements.</p>{% endif %}
-{% for field in fields %}
-<div class="ga-field">{{ field.label_tag }}{{ field }}{{ field.errors }}
-{% if field.name == "entry_fee" %}<small>{{ field.help_text }}</small>{% endif %}
-{% if field.name == "prize_pool" %}<small>Leave all places blank for winner takes all. Third place requires a playoff.</small>{% endif %}
-{% if field.name == "platform" %}<small>Defaults to the game platform.</small>{% endif %}
-</div>{% endfor %}
-</fieldset>{% endfor %}
-<fieldset><legend>Review your event</legend>
-<div class="cup-banner"><img alt="" hidden><div class="cup-kicker" data-summary></div><h2></h2><p></p></div>
-<div data-review></div></fieldset>
-<div class="ga-actions"><button type="button" data-back hidden>Back</button><button type="button" class="ga-btn" data-next hidden>Continue &rarr;</button>
-<button type="submit" class="ga-btn ghost">{% if not event or event.status == "draft" %}Save draft{% else %}Save changes{% endif %}</button>
-{% if not event or event.status == "draft" %}<button class="ga-btn" type="submit" name="publish" value="1">Publish</button>{% endif %}</div>
-</form></div>
+
+    <a class="cup-editor-return"
+       href="{% if event %}{{ event.get_absolute_url }}{% else %}{% url 'tournaments:list' %}{% endif %}">
+
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+
+        {% if event %}
+            Back to tournament
+        {% else %}
+            Back to tournaments
+        {% endif %}
+
+    </a>
+
+    <h1>{{ title }}</h1>
+
+    <form method="post"
+          enctype="multipart/form-data"
+          class="ga-box cup-editor-form"
+          data-wizard>
+
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <ol class="cup-editor-steps"
+            aria-label="Tournament creation progress"
+            data-wizard-steps
+            hidden>
+
+            {% for step in steps %}
+
+                <li>
+                    <span class="cup-step-icon">
+                        <i class="bi bi-{{ step.icon }}" aria-hidden="true"></i>
+                    </span>
+                    <span>{{ step.title }}</span>
+                </li>
+
+            {% endfor %}
+
+            <li>
+                <span class="cup-step-icon">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                </span>
+                <span>Review</span>
+            </li>
+
+        </ol>
+
+        {% for step in steps %}
+
+            <fieldset class="cup-editor-panel"
+                      data-editor-panel="{{ step.key }}">
+
+                <legend>{{ step.title }}</legend>
+
+                <p class="cup-editor-description">
+                    {{ step.description }}
+                </p>
+
+                {% if step.key == "schedule" %}
+
+                    <div class="cup-schedule-timezone">
+                        <i class="bi bi-clock" aria-hidden="true"></i>
+                        All times are in Riyadh (UTC+3)
+                    </div>
+
+                    <div class="cup-schedule">
+
+                        <div class="cup-schedule-groups">
+
+                            {% for group in step.groups %}
+
+                                <section class="cup-schedule-group"
+                                         data-schedule-group="{{ group.key }}">
+
+                                    <div class="cup-schedule-heading">
+
+                                        <span class="cup-schedule-icon">
+                                            <i class="bi bi-{{ group.icon }}" aria-hidden="true"></i>
+                                        </span>
+
+                                        <div>
+                                            <h3>{{ group.title }}</h3>
+                                            <p>{{ group.description }}</p>
+                                        </div>
+
+                                        {% if group.key == "checkin" %}
+
+                                            <label class="cup-checkin-switch"
+                                                   data-checkin-control
+                                                   hidden>
+
+                                                <input type="checkbox"
+                                                       data-checkin-toggle>
+
+                                                <span>Enable</span>
+
+                                            </label>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                    <div class="cup-editor-grid"
+                                         {% if group.key == "checkin" %}
+                                             data-checkin-fields
+                                         {% endif %}>
+
+                                        {% for field in group.fields %}
+
+                                            {% include "tournaments/includes/editor_field.html" %}
+
+                                        {% endfor %}
+
+                                    </div>
+
+                                    {% if group.key == "checkin" %}
+
+                                        <small class="cup-checkin-note"
+                                               data-checkin-off
+                                               hidden>
+
+                                            Teams will not be required to check in.
+
+                                        </small>
+
+                                        <small class="cup-checkin-note"
+                                               data-checkin-note>
+
+                                            Leave both times empty to skip check-in.
+                                            Allow time before kickoff for replacements.
+
+                                        </small>
+
+                                    {% endif %}
+
+                                </section>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <aside class="cup-schedule-overview"
+                               data-schedule-preview
+                               hidden>
+
+                            <h3>Schedule overview</h3>
+
+                            <ol>
+
+                                <li>
+                                    <span>Registration opens</span>
+                                    <strong data-time-for="registration_start">
+                                        Not set
+                                    </strong>
+                                </li>
+
+                                <li>
+                                    <span>Registration closes</span>
+                                    <strong data-time-for="registration_end">
+                                        Not set
+                                    </strong>
+                                </li>
+
+                                <li data-checkin-preview>
+                                    <span>Check-in opens</span>
+                                    <strong data-time-for="check_in_start">
+                                        Not set
+                                    </strong>
+                                </li>
+
+                                <li data-checkin-preview>
+                                    <span>Check-in closes</span>
+                                    <strong data-time-for="check_in_end">
+                                        Not set
+                                    </strong>
+                                </li>
+
+                                <li>
+                                    <span>Tournament starts</span>
+                                    <strong data-time-for="start_date">
+                                        Not set
+                                    </strong>
+                                </li>
+
+                                <li>
+                                    <span>Tournament ends</span>
+                                    <strong data-time-for="end_date">
+                                        Not set
+                                    </strong>
+                                </li>
+
+                            </ol>
+
+                        </aside>
+
+                    </div>
+
+                {% elif step.key == "prizes" %}
+
+                    <div class="cup-prize-layout">
+
+                        <div class="cup-prize-groups">
+
+                            <section class="cup-schedule-group">
+
+                                <div class="cup-schedule-heading">
+
+                                    <span class="cup-schedule-icon">
+                                        <i class="bi bi-ticket-perforated"
+                                           aria-hidden="true"></i>
+                                    </span>
+
+                                    <div>
+                                        <h3>Entry fee</h3>
+                                        <p>Choose whether teams pay to enter.</p>
+                                    </div>
+
+                                    <label class="cup-checkin-switch"
+                                           data-free-control
+                                           hidden>
+
+                                        <input type="checkbox" data-free-entry>
+                                        Free entry
+
+                                    </label>
+
+                                </div>
+
+                                {% include "tournaments/includes/editor_field.html" with field=form.entry_fee %}
+
+                            </section>
+
+                            <section class="cup-schedule-group">
+
+                                <div class="cup-schedule-heading">
+
+                                    <span class="cup-schedule-icon">
+                                        <i class="bi bi-trophy"
+                                           aria-hidden="true"></i>
+                                    </span>
+
+                                    <div>
+                                        <h3>Prize pool</h3>
+                                        <p>Set the total reward and select a distribution.</p>
+                                    </div>
+
+                                </div>
+
+                                {% include "tournaments/includes/editor_field.html" with field=form.prize_pool %}
+
+                                <div class="ga-field cup-prize-preset"
+                                     data-preset-control
+                                     hidden>
+
+                                    <label for="prize-distribution">
+                                        Distribution method
+                                    </label>
+
+                                    <select id="prize-distribution" data-prize-preset>
+
+                                        <option value="custom">
+                                            Custom amounts
+                                        </option>
+
+                                        <option value="winner">
+                                            Winner takes all
+                                        </option>
+
+                                        <option value="split">
+                                            60% / 30% / 10%
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+                                <div class="cup-editor-grid cup-prize-places">
+
+                                    {% include "tournaments/includes/editor_field.html" with field=form.first %}
+
+                                    {% include "tournaments/includes/editor_field.html" with field=form.second %}
+
+                                    {% include "tournaments/includes/editor_field.html" with field=form.third %}
+
+                                </div>
+
+                            </section>
+
+                        </div>
+
+                        <aside class="cup-schedule-overview cup-prize-overview"
+                               data-prize-preview
+                               hidden>
+
+                            <h3>Prize overview</h3>
+
+                            <div class="ga-row">
+
+                                <span>Prize pool</span>
+
+                                <strong data-pool-total>
+                                    0 SAR
+                                </strong>
+
+                            </div>
+
+                            <div class="ga-row">
+
+                                <span>Distributed</span>
+
+                                <strong data-prize-total>
+                                    0 SAR
+                                </strong>
+
+                            </div>
+
+                            <progress value="0"
+                                      max="100"
+                                      data-prize-progress
+                                      aria-label="Prize pool distributed">
+                            </progress>
+
+                            <div class="ga-row">
+
+                                <span data-prize-balance-label>
+                                    Remaining
+                                </span>
+
+                                <strong data-prize-balance>
+                                    0 SAR
+                                </strong>
+
+                            </div>
+
+                            <p data-prize-status role="status"></p>
+
+                        </aside>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="cup-editor-grid">
+
+                        {% for field in step.fields %}
+
+                            {% include "tournaments/includes/editor_field.html" %}
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            </fieldset>
+
+        {% endfor %}
+
+        <fieldset class="cup-editor-panel"
+                  data-editor-panel="review"
+                  hidden>
+
+            <legend>Review your event</legend>
+
+            <p class="cup-editor-description">
+                Confirm the tournament information before publishing.
+            </p>
+
+            <div class="cup-banner">
+
+                <img alt=""
+                     {% if event.banner %}
+                         src="{{ event.banner.url }}"
+                         data-existing-banner="{{ event.banner.url }}"
+                     {% else %}
+                         hidden
+                     {% endif %}>
+
+                <div class="cup-kicker" data-summary></div>
+
+                <h2></h2>
+
+                <p></p>
+
+            </div>
+
+            <div class="cup-review-groups" data-review></div>
+
+        </fieldset>
+
+        <div class="cup-editor-footer">
+
+            <button type="button"
+                    class="ga-btn ghost"
+                    data-back
+                    hidden>
+
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                Back
+
+            </button>
+
+            <span class="cup-editor-progress"
+                  data-editor-progress
+                  hidden>
+            </span>
+
+            <div class="cup-editor-actions">
+
+                <button type="button"
+                        class="ga-btn"
+                        data-next
+                        hidden>
+
+                    Continue
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+
+                </button>
+
+                <button type="submit" class="ga-btn ghost">
+
+                    {% if not event or event.status == "draft" %}
+                        Save draft
+                    {% else %}
+                        Save changes
+                    {% endif %}
+
+                </button>
+
+                {% if not event or event.status == "draft" %}
+
+                    <button class="ga-btn"
+                            type="submit"
+                            name="publish"
+                            value="1">
+
+                        Publish
+
+                    </button>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
 {{ form.media.js }}
+
 {% endblock %}

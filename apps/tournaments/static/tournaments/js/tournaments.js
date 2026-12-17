@@ -1,121 +1,1244 @@
 "use strict";
 
 (() => {
+
     const root = document.querySelector(".cups");
+
     if (!root) return;
+
     const all = s => Array.from(root.querySelectorAll(s));
     const one = s => root.querySelector(s);
+
     const slides = all("[data-slide]");
+
     if (slides.length > 1) {
-        let current = 0, paused = true;
+
+        let current = 0;
+        let paused = true;
+
         const control = one("[data-pause]");
+
         function shift(step) {
-            current = (current + step + slides.length) % slides.length;
-            slides.forEach((slide, index) => slide.hidden = current !== index);
+
+            current = (
+                current + step + slides.length
+            ) % slides.length;
+
+            slides.forEach((slide, index) => {
+                slide.hidden = current !== index;
+            });
+
         }
+
         function update() {
-            control.firstChild.className = paused ? "bi bi-play-fill" : "bi bi-pause-fill";
-            control.ariaLabel = paused ? "Play rotation" : "Pause rotation";
+
+            control.firstChild.className = paused
+                ? "bi bi-play-fill"
+                : "bi bi-pause-fill";
+
+            control.ariaLabel = paused
+                ? "Play rotation"
+                : "Pause rotation";
+
         }
+
         update();
-        control.onclick = () => { paused = !paused; update(); };
-        all("[data-step]").forEach(b => b.onclick = () => shift(Number(b.dataset.step)));
+
+        control.onclick = () => {
+
+            paused = !paused;
+            update();
+
+        };
+
+        all("[data-step]").forEach(button => {
+
+            button.onclick = () => {
+                shift(Number(button.dataset.step));
+            };
+
+        });
+
         setInterval(() => {
-            if (!paused && !document.hidden && !one(".cup-reel").matches(":focus-within, :hover")) shift(1);
+
+            if (
+                !paused &&
+                !document.hidden &&
+                !one(".cup-reel").matches(":focus-within, :hover")
+            ) {
+                shift(1);
+            }
+
         }, 8000);
+
     }
+
     const clocks = all("[data-clock]");
+
     function tick() {
+
         for (const clock of clocks) {
-            const seconds = Math.ceil((Date.parse(clock.dataset.clock) - Date.now()) / 1000);
-            const pair = n => String(Math.floor(n)).padStart(2,"0");
-            clock.textContent = seconds <= 0 ? "Ended · Refresh" :
-                (seconds >= 86400 ? Math.floor(seconds / 86400) + "d " : "") +
-                [seconds / 3600 % 24, seconds / 60 % 60, seconds % 60].map(pair).join(":");
+
+            const seconds = Math.ceil(
+                (Date.parse(clock.dataset.clock) - Date.now()) / 1000
+            );
+
+            const pair = n => String(
+                Math.floor(n)
+            ).padStart(2, "0");
+
+            clock.textContent = seconds <= 0
+
+                ? "Ended · Refresh"
+
+                : (seconds >= 86400
+                    ? Math.floor(seconds / 86400) + "d "
+                    : "") +
+
+                    [
+                        seconds / 3600 % 24,
+                        seconds / 60 % 60,
+                        seconds % 60
+                    ].map(pair).join(":");
+
         }
+
     }
-    if (clocks.length) { tick(); setInterval(tick, 1000); }
+
+    if (clocks.length) {
+
+        tick();
+        setInterval(tick, 1000);
+
+    }
 
     const filter = one("[data-filter]");
+
     if (filter) {
+
         const extra = one(".cup-more");
-        extra.hidden = !all(".cup-more select, .cup-more input:checked").some(input => input.value);
+
+        extra.hidden = !all(
+            ".cup-more select, .cup-more input:checked"
+        ).some(input => input.value);
+
         filter.ariaExpanded = String(!extra.hidden);
-        filter.onclick = () => { extra.hidden = !extra.hidden; filter.ariaExpanded = String(!extra.hidden); };
-    }
-    if (one("[data-tabs]")) {
-        function showPanel() {
-            const panels = all("[data-panel]");
-            const hash = ({"#players":"#participants", "#matches":"#bracket", "#prizes":"#overview"})[location.hash] || location.hash;
-            const active = panels.find(p => "#" + p.id === hash) || panels[0];
-            panels.forEach(p => p.hidden = p !== active);
-            all("[data-tabs] a").forEach(a => {
-                if (a.hash === "#" + active.id) a.setAttribute("aria-current","page");
-                else a.removeAttribute("aria-current");
-            });
-            if (location.hash) {
-                const current = one("[data-tabs] [aria-current]");
-                (current || one("[data-tabs]")).scrollIntoView({block:"nearest", inline:"center"});
-                if (["#players", "#prizes"].includes(location.hash)) one(location.hash)?.scrollIntoView();
-            }
-        }
-        window.addEventListener("hashchange", showPanel);
-        showPanel();
-        one("[data-share]").onclick = async e => {
-            const button = e.currentTarget;
-            const url = location.origin + location.pathname;
-            try {
-                await navigator.clipboard.writeText(url);
-                button.textContent = "Link copied";
-            } catch { window.prompt("Copy tournament link", url); }
+
+        filter.onclick = () => {
+
+            extra.hidden = !extra.hidden;
+
+            filter.ariaExpanded = String(!extra.hidden);
+
         };
+
     }
-    const form = one("[data-wizard]");
-    if (!form) return;
-    const panels = all("fieldset");
-    const last = panels.length - 1;
-    let step = Math.max(0, panels.findIndex(p => p.querySelector(".errorlist")));
-    let preview;
-    function review() {
-        const data = form.elements;
-        const box = one(".cup-banner");
-        box.querySelector("h2").textContent = data.title.value;
-        one("[data-summary]").textContent = data.game.selectedOptions[0].text + " / " + data.max_teams.selectedOptions[0].text;
-        box.querySelector("p").textContent = data.prize_pool.value + " SAR pool · " + (data.entry_fee.value || "0") + " SAR entry · " + data.start_date.value.replace("T", " ");
-        if (preview) URL.revokeObjectURL(preview);
-        const file = data.banner.files[0];
-        const img = box.querySelector("img");
-        img.hidden = !file;
-        if (file) img.src = preview = URL.createObjectURL(file);
-        const list = one("[data-review]");
-        list.replaceChildren();
-        for (const field of all(".ga-field")) {
-            const input = field.querySelector("input:not([type=checkbox]),select,textarea");
-            if (!input?.value || input.type === "file") continue;
-            const row = document.createElement("div");
-            row.className = "ga-row";
-            const value = document.createElement("b");
-            value.textContent = input.selectedOptions ? input.selectedOptions[0].text : input.value;
-            row.append(field.querySelector("label").textContent, value);
-            list.append(row);
+
+    if (one("[data-tabs]")) {
+
+        function showPanel() {
+
+            const panels = all("[data-panel]");
+
+            const hash = ({
+                "#players": "#participants",
+                "#matches": "#bracket",
+                "#prizes": "#overview"
+            })[location.hash] || location.hash;
+
+            const active = panels.find(
+                panel => "#" + panel.id === hash
+            ) || panels[0];
+
+            panels.forEach(panel => {
+
+                panel.hidden = panel !== active;
+
+            });
+
+            all("[data-tabs] a").forEach(link => {
+
+                if (link.hash === "#" + active.id) {
+
+                    link.setAttribute("aria-current", "page");
+
+                } else {
+
+                    link.removeAttribute("aria-current");
+
+                }
+
+            });
+
+            if (location.hash) {
+
+                const current = one(
+                    "[data-tabs] [aria-current]"
+                );
+
+                (current || one("[data-tabs]"))
+                    .scrollIntoView({
+                        block: "nearest",
+                        inline: "center"
+                    });
+
+                if (
+                    ["#players", "#prizes"].includes(location.hash)
+                ) {
+
+                    one(location.hash)?.scrollIntoView();
+
+                }
+
+            }
+
         }
+
+        window.addEventListener("hashchange", showPanel);
+
+        showPanel();
+
+        one("[data-share]").onclick = async event => {
+
+            const button = event.currentTarget;
+
+            const url = location.origin + location.pathname;
+
+            try {
+
+                await navigator.clipboard.writeText(url);
+
+                button.textContent = "Link copied";
+
+            } catch {
+
+                window.prompt("Copy tournament link", url);
+
+            }
+
+        };
+
     }
+
+    const form = one("[data-wizard]");
+
+    if (!form) return;
+
+    const panels = all("[data-editor-panel]");
+    const stepList = one("[data-wizard-steps]");
+    const tabs = Array.from(stepList.children);
+    const last = panels.length - 1;
+    const progress = one("[data-editor-progress]");
+    const data = form.elements;
+
+    let step = Math.max(
+        0,
+        panels.findIndex(
+            panel => panel.querySelector(".errorlist")
+        )
+    );
+
+    let preview;
+
+    const checkin = one("[data-checkin-toggle]");
+    const checkinStart = data.check_in_start;
+    const checkinEnd = data.check_in_end;
+
+    const locked = checkinStart.disabled || checkinEnd.disabled;
+
+    const checkinError = one("[data-checkin-fields]")
+        .querySelector(".errorlist");
+
+    checkin.checked = Boolean(
+        checkinStart.value ||
+        checkinEnd.value ||
+        checkinError
+    );
+
+    checkin.disabled = locked;
+
+    one("[data-checkin-control]").hidden = false;
+    one("[data-schedule-preview]").hidden = false;
+
+    function formatTime(value) {
+
+        if (!value) return "Not set";
+
+        const date = new Date(value + "+03:00");
+
+        if (Number.isNaN(date.getTime())) {
+
+            return value.replace("T", " ");
+
+        }
+
+        return new Intl.DateTimeFormat("en-GB", {
+
+            timeZone: "Asia/Riyadh",
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true
+
+        }).format(date);
+
+    }
+
+    function syncSchedule() {
+
+        one("[data-checkin-fields]").hidden = !checkin.checked;
+
+        one("[data-checkin-off]").hidden = checkin.checked;
+
+        one("[data-checkin-note]").hidden = !checkin.checked;
+
+        all("[data-checkin-fields] .cup-field-label small")
+            .forEach(label => {
+
+                label.hidden = checkin.checked;
+
+            });
+
+        all("[data-checkin-preview]").forEach(item => {
+
+            item.hidden = !checkin.checked;
+
+        });
+
+        if (!locked) {
+
+            checkinStart.required = checkin.checked;
+            checkinEnd.required = checkin.checked;
+
+        }
+
+        all("[data-time-for]").forEach(label => {
+
+            label.textContent = formatTime(
+                data[label.dataset.timeFor].value
+            );
+
+        });
+
+    }
+
+    function riyadhNextMinute() {
+
+        const parts = new Intl.DateTimeFormat("en-GB", {
+
+            timeZone: "Asia/Riyadh",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23"
+
+        }).formatToParts(
+            new Date(Date.now() + 60000)
+        );
+
+        const time = Object.fromEntries(
+            parts.map(part => [
+                part.type,
+                part.value
+            ])
+        );
+
+        return time.year + "-" +
+            time.month + "-" +
+            time.day + "T" +
+            time.hour + ":" +
+            time.minute;
+
+    }
+
+    function validateSchedule() {
+
+        const {
+            registration_start: opens,
+            registration_end: closes,
+            start_date: start,
+            end_date: end
+        } = data;
+
+        const inputs = [
+            opens,
+            closes,
+            start,
+            end,
+            checkinStart,
+            checkinEnd
+        ];
+
+        inputs.forEach(input => {
+
+            input.setCustomValidity("");
+            input.removeAttribute("min");
+            input.removeAttribute("max");
+
+        });
+
+        const min = (input, value) => {
+
+            if (value) input.min = value;
+
+        };
+
+        const max = (input, value) => {
+
+            if (value) input.max = value;
+
+        };
+
+        const error = (input, message) => {
+
+            if (!input.disabled) {
+
+                input.setCustomValidity(message);
+
+            }
+
+        };
+
+        const future = riyadhNextMinute();
+
+        if (!closes.disabled) {
+
+            min(
+                closes,
+                [opens.value, future].sort().pop()
+            );
+
+            if (
+                closes.value &&
+                closes.value < future
+            ) {
+
+                error(
+                    closes,
+                    "Choose a future closing time."
+                );
+
+            }
+
+        }
+
+        min(start, closes.value);
+        min(end, start.value);
+
+        if (
+            opens.value &&
+            closes.value &&
+            closes.value <= opens.value
+        ) {
+
+            error(
+                closes,
+                "Registration must close after it opens."
+            );
+
+        }
+
+        if (
+            closes.value &&
+            start.value &&
+            start.value < closes.value
+        ) {
+
+            error(
+                start,
+                "Tournament must start after registration closes."
+            );
+
+        }
+
+        if (
+            start.value &&
+            end.value &&
+            end.value <= start.value
+        ) {
+
+            error(
+                end,
+                "Tournament must end after it starts."
+            );
+
+        }
+
+        if (checkin.checked) {
+
+            min(checkinStart, closes.value);
+
+            min(
+                checkinEnd,
+                checkinStart.value || closes.value
+            );
+
+            max(checkinStart, start.value);
+            max(checkinEnd, start.value);
+
+            if (
+                closes.value &&
+                checkinStart.value &&
+                checkinStart.value < closes.value
+            ) {
+
+                error(
+                    checkinStart,
+                    "Check-in cannot open before registration closes."
+                );
+
+            }
+
+            if (
+                checkinStart.value &&
+                checkinEnd.value &&
+                checkinEnd.value <= checkinStart.value
+            ) {
+
+                error(
+                    checkinEnd,
+                    "Check-in must close after it opens."
+                );
+
+            }
+
+            if (
+                start.value &&
+                checkinEnd.value &&
+                checkinEnd.value > start.value
+            ) {
+
+                error(
+                    checkinEnd,
+                    "Check-in must close before the tournament starts."
+                );
+
+            }
+
+        }
+
+    }
+
+    checkin.addEventListener("change", () => {
+
+        if (!checkin.checked && !locked) {
+
+            checkinStart.value = "";
+            checkinEnd.value = "";
+
+        }
+
+        syncSchedule();
+        validateSchedule();
+
+    });
+
+    one('[data-editor-panel="schedule"]')
+        .addEventListener("input", () => {
+
+            syncSchedule();
+            validateSchedule();
+
+        });
+
+    syncSchedule();
+    validateSchedule();
+
+    const prizes = [
+        data.first,
+        data.second,
+        data.third
+    ];
+
+    const prizePreset = one("[data-prize-preset]");
+    const freeEntry = one("[data-free-entry]");
+    const prizePreview = one("[data-prize-preview]");
+
+    const prizePanel = one(
+        '[data-editor-panel="prizes"]'
+    );
+
+    const money = new Intl.NumberFormat("en-SA", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+    });
+
+    const cents = input => Math.round(
+        (Number(input.value) || 0) * 100
+    );
+
+    const sar = amount =>
+        money.format(amount / 100) + " SAR";
+
+    freeEntry.checked = false;
+
+    freeEntry.disabled = data.entry_fee.disabled;
+
+    prizePreset.value = prizes.every(
+        input => input.value === ""
+    ) ? "winner" : "custom";
+
+    prizePreset.disabled = prizes.some(
+        input => input.disabled
+    );
+
+    one("[data-free-control]").hidden = false;
+
+    one("[data-preset-control]").hidden = false;
+
+    prizePreview.hidden = false;
+
+    function syncFee() {
+
+        if (data.entry_fee.disabled) return;
+
+        const feeField = one('[data-field="entry_fee"]');
+
+        feeField.hidden = freeEntry.checked;
+
+        data.entry_fee.readOnly = freeEntry.checked;
+
+        if (freeEntry.checked) {
+
+            data.entry_fee.value = "0";
+
+        }
+
+    }
+
+    function syncPrizes() {
+
+        const pool = cents(data.prize_pool);
+
+        const automatic =
+            prizePreset.value !== "custom";
+
+        if (!prizePreset.disabled) {
+
+            prizes.forEach(input => {
+
+                input.readOnly = automatic;
+
+            });
+
+            if (prizePreset.value === "winner") {
+
+                prizes.forEach((input, index) => {
+
+                    input.value = (
+                        (index === 0 ? pool : 0) / 100
+                    ).toFixed(2);
+
+                });
+
+            } else if (prizePreset.value === "split") {
+
+                const second = Math.floor(pool * .30);
+
+                const third = Math.floor(pool * .10);
+
+                const amounts = [
+                    pool - second - third,
+                    second,
+                    third
+                ];
+
+                prizes.forEach((input, index) => {
+
+                    input.value = (
+                        amounts[index] / 100
+                    ).toFixed(2);
+
+                });
+
+            }
+
+        }
+
+        const amounts = prizes.map(cents);
+
+        const total = amounts.reduce(
+            (sum, amount) => sum + amount,
+            0
+        );
+
+        const remaining = pool - total;
+
+        data.first.setCustomValidity("");
+
+        let message = "";
+
+        if (remaining !== 0) {
+
+            message = remaining > 0
+
+                ? "Distribute the remaining " +
+                    sar(remaining) + "."
+
+                : "Prize amounts exceed the pool by " +
+                    sar(-remaining) + ".";
+
+        } else if (
+            amounts[0] < amounts[1] ||
+            amounts[1] < amounts[2]
+        ) {
+
+            message =
+                "Higher places must receive at least as much as lower places.";
+
+        }
+
+        if (message && !data.first.disabled) {
+
+            data.first.setCustomValidity(message);
+
+        }
+
+        one("[data-pool-total]").textContent =
+            sar(pool);
+
+        one("[data-prize-total]").textContent =
+            sar(total);
+
+        one("[data-prize-progress]").value =
+            pool > 0
+
+                ? Math.max(
+                    0,
+                    Math.min(100, total / pool * 100)
+                )
+
+                : 0;
+
+        one("[data-prize-balance-label]").textContent =
+            remaining < 0
+                ? "Over allocated"
+                : "Remaining";
+
+        one("[data-prize-balance]").textContent =
+            sar(Math.abs(remaining));
+
+        one("[data-prize-status]").textContent =
+            message || "Prize pool fully distributed.";
+
+        prizePreview.dataset.state = message
+
+            ? (remaining > 0 ? "pending" : "invalid")
+
+            : "valid";
+
+    }
+
+    freeEntry.addEventListener("change", () => {
+
+        syncFee();
+
+        if (!freeEntry.checked) {
+
+            data.entry_fee.focus();
+
+        }
+
+    });
+
+    prizePanel.addEventListener(
+        "input",
+        syncPrizes
+    );
+
+    prizePreset.addEventListener(
+        "change",
+        syncPrizes
+    );
+
+    syncFee();
+
+    syncPrizes();
+
+    function review() {
+
+        const box = one(".cup-banner");
+
+        box.querySelector("h2").textContent =
+            data.title.value;
+
+        one("[data-summary]").textContent =
+            (data.game.selectedOptions[0]?.text || "Game") +
+            " / " +
+            data.max_teams.selectedOptions[0]?.text;
+
+        box.querySelector("p").textContent =
+            data.prize_pool.value +
+            " SAR pool · " +
+            (data.entry_fee.value || "0") +
+            " SAR entry · " +
+            formatTime(data.start_date.value);
+
+        if (preview) {
+
+            URL.revokeObjectURL(preview);
+
+        }
+
+        const file = data.banner.files[0];
+
+        const img = box.querySelector("img");
+
+        const savedBanner = img.dataset.existingBanner;
+
+        const clear = form.querySelector(
+            'input[name="banner-clear"]'
+        )?.checked;
+
+        img.hidden = !file && (!savedBanner || clear);
+
+        if (file) {
+
+            img.src = preview = URL.createObjectURL(file);
+
+        } else if (savedBanner && !clear) {
+
+            img.src = savedBanner;
+
+        }
+
+        const list = one("[data-review]");
+
+        list.replaceChildren();
+
+        for (const panel of panels.slice(0, last)) {
+
+            const group = document.createElement("section");
+
+            group.className = "cup-review-group";
+
+            const heading = document.createElement("h3");
+
+            heading.textContent =
+                panel.querySelector("legend").textContent;
+
+            group.append(heading);
+
+            for (
+                const field of panel.querySelectorAll(".cup-field")
+            ) {
+
+                const input = field.querySelector(
+                    "input:not([type=checkbox]),select,textarea"
+                );
+
+                if (!input?.value || input.type === "file") {
+
+                    continue;
+
+                }
+
+                const row = document.createElement("div");
+
+                row.className = "ga-row";
+
+                const label = document.createElement("span");
+
+                label.textContent =
+                    field.querySelector("label").textContent;
+
+                const value = document.createElement("b");
+
+                value.textContent = input.selectedOptions
+
+                    ? input.selectedOptions[0]?.text
+
+                    : input.type === "datetime-local"
+
+                        ? formatTime(input.value)
+
+                        : input.value;
+
+                row.append(label, value);
+
+                group.append(row);
+
+            }
+
+            list.append(group);
+
+        }
+
+    }
+
     function draw() {
-        panels.forEach((p,i) => p.hidden = i !== step);
-        all(".ga-tabs span").forEach((tab,i) => tab.classList.toggle("selected", i === step));
+
+        panels.forEach((panel, index) => {
+
+            panel.hidden = index !== step;
+
+        });
+
+        tabs.forEach((tab, index) => {
+
+            tab.classList.toggle(
+                "completed",
+                index < step
+            );
+
+            if (index === step) {
+
+                tab.setAttribute("aria-current", "step");
+
+            } else {
+
+                tab.removeAttribute("aria-current");
+
+            }
+
+        });
+
+        progress.textContent =
+            "Step " + (step + 1) + " of " + panels.length;
+
         one("[data-back]").hidden = !step;
+
         one("[data-next]").hidden = step === last;
-        all("button[type=submit]").forEach(button => button.hidden = step !== last);
-        if (step === last) review();
+
+        all("button[type=submit]").forEach(button => {
+
+            button.hidden = step !== last;
+
+        });
+
+        if (step === last) {
+
+            review();
+
+        }
+
     }
-    function next() {
-        const invalid = panels[step].querySelector(":invalid");
-        if (invalid) return invalid.reportValidity();
-        if (step < last) { step++; draw(); form.scrollIntoView(); }
+
+    function reveal() {
+
+        draw();
+
+        form.scrollIntoView({
+
+            block: "start",
+
+            behavior: window.matchMedia(
+                "(prefers-reduced-motion: reduce)"
+            ).matches
+
+                ? "auto"
+
+                : "smooth"
+
+        });
+
     }
+
+    let busy = false;
+
+    let revision = 0;
+
+    function clearErrors(panel) {
+
+        panel.querySelectorAll(
+            ".errorlist, .cup-step-error"
+        ).forEach(element => {
+
+            element.remove();
+
+        });
+
+        panel.querySelectorAll(
+            "[aria-invalid]"
+        ).forEach(input => {
+
+            input.removeAttribute("aria-invalid");
+
+        });
+
+    }
+
+    function showErrors(panel, errors) {
+
+        let firstInput;
+
+        for (
+            const [name, messages] of Object.entries(errors)
+        ) {
+
+            const field = Array.from(
+                panel.querySelectorAll("[data-field]")
+            ).find(
+                element => element.dataset.field === name
+            );
+
+            const input = field?.querySelector(
+                "input:not([type=checkbox]), select, textarea"
+            );
+
+            const list = document.createElement("ul");
+
+            list.className = field
+                ? "errorlist"
+                : "cup-step-error";
+
+            list.setAttribute("role", "alert");
+
+            for (const message of messages) {
+
+                const item = document.createElement("li");
+
+                item.textContent = message;
+
+                list.append(item);
+
+            }
+
+            if (field) {
+
+                field.append(list);
+
+                if (input) {
+
+                    input.setAttribute(
+                        "aria-invalid",
+                        "true"
+                    );
+
+                    if (!firstInput && !input.disabled) {
+
+                        firstInput = input;
+
+                    }
+
+                }
+
+            } else {
+
+                panel.prepend(list);
+
+            }
+
+        }
+
+        firstInput?.focus();
+
+    }
+
+    function localErrors(panel) {
+
+        const errors = {};
+
+        panel.querySelectorAll(
+            "input, select, textarea"
+        ).forEach(input => {
+
+            if (
+                input.name &&
+                input.willValidate &&
+                !input.validity.valid
+            ) {
+
+                errors[input.name] = [
+                    input.validationMessage
+                ];
+
+            }
+
+        });
+
+        return errors;
+
+    }
+
+    form.addEventListener("input", () => {
+
+        revision++;
+
+    });
+
+    form.addEventListener("change", () => {
+
+        revision++;
+
+    });
+
+    async function next() {
+
+        if (busy || step === last) return;
+
+        const panel = panels[step];
+
+        validateSchedule();
+
+        syncPrizes();
+
+        clearErrors(panel);
+
+        const errors = localErrors(panel);
+
+        if (Object.keys(errors).length) {
+
+            showErrors(panel, errors);
+
+            return;
+
+        }
+
+        const payload = new FormData(form);
+
+        payload.set(
+            "_validate_step",
+            panel.dataset.editorPanel
+        );
+
+        if (panel.dataset.editorPanel !== "basics") {
+
+            payload.delete("banner");
+
+        }
+
+        const originalRevision = revision;
+
+        const nextButton = one("[data-next]");
+
+        const backButton = one("[data-back]");
+
+        const label = nextButton.innerHTML;
+
+        busy = true;
+
+        nextButton.disabled = true;
+
+        backButton.disabled = true;
+
+        nextButton.textContent = "Checking...";
+
+        try {
+
+            const response = await fetch(form.action, {
+
+                method: "POST",
+
+                body: payload,
+
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+
+            });
+
+            if (!response.ok) {
+
+                throw new Error("Validation failed");
+
+            }
+
+            const result = await response.json();
+
+            if (revision !== originalRevision) return;
+
+            if (!result.valid) {
+
+                showErrors(panel, result.errors);
+
+                return;
+
+            }
+
+            step++;
+
+            reveal();
+
+        } catch {
+
+            showErrors(panel, {
+
+                __all__: [
+                    "Unable to validate this step. Please try again."
+                ]
+
+            });
+
+        } finally {
+
+            busy = false;
+
+            nextButton.disabled = false;
+
+            backButton.disabled = false;
+
+            nextButton.innerHTML = label;
+
+        }
+
+    }
+
     one("[data-next]").onclick = next;
-    one("[data-back]").onclick = () => { step--; draw(); form.scrollIntoView(); };
+
+    one("[data-back]").onclick = () => {
+
+        if (busy) return;
+
+        step--;
+
+        reveal();
+
+    };
+
     form.noValidate = true;
-    form.onsubmit = e => { if (step !== last) { e.preventDefault(); next(); } };
+
+    form.onsubmit = event => {
+
+        if (busy || step !== last) {
+
+            event.preventDefault();
+
+            if (!busy) next();
+
+            return;
+
+        }
+
+        validateSchedule();
+
+        syncPrizes();
+
+        const invalidStep = panels.findIndex(
+
+            panel => Object.keys(
+                localErrors(panel)
+            ).length
+
+        );
+
+        if (invalidStep !== -1) {
+
+            event.preventDefault();
+
+            step = invalidStep;
+
+            reveal();
+
+            clearErrors(panels[step]);
+
+            showErrors(
+                panels[step],
+                localErrors(panels[step])
+            );
+
+        }
+
+    };
+
+    stepList.hidden = false;
+
+    progress.hidden = false;
+
     draw();
+
 })();

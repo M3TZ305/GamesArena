@@ -154,9 +154,518 @@
  .cups .cup-feed a b {font-size:13px;max-width:42%}
 }
 
+.cups.cup-editor {
+    max-width: 1080px;
+}
+
+.cup-editor .cup-editor-return {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .9rem;
+}
+
+.cup-editor h1 {
+    margin: 18px 0 26px;
+    letter-spacing: -.045em;
+}
+
+.cup-editor .cup-editor-form {
+    padding: clamp(18px, 3vw, 34px);
+    overflow: visible;
+}
+
+.cup-editor-steps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    list-style: none;
+    padding: 0 0 24px;
+    margin: 0 0 28px;
+    border-bottom: var(--rule);
+    gap: 8px;
+}
+
+.cup-editor-steps li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    color: var(--dim);
+    font-weight: 650;
+    font-size: .87rem;
+    text-align: center;
+    min-width: 0;
+}
+
+.cup-editor-steps li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 20px;
+    left: calc(50% + 27px);
+    right: calc(-50% + 19px);
+    height: 2px;
+    background: var(--edge);
+}
+
+.cup-editor-steps .cup-step-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: var(--rule);
+    border-radius: 50%;
+    background: var(--arena-bg);
+    font-size: 1.1rem;
+}
+
+.cup-editor-steps li[aria-current="step"] {
+    color: var(--tone);
+}
+
+.cup-editor-steps li[aria-current="step"] .cup-step-icon {
+    background: var(--arena-primary-soft);
+    border-color: var(--tone);
+}
+
+.cup-editor-steps li.completed .cup-step-icon {
+    color: var(--arena-primary-contrast);
+    background: var(--tone);
+    border-color: var(--tone);
+}
+
+.cup-editor-steps li.completed::after {
+    background: var(--tone);
+}
+
+.cup-editor .cup-editor-panel {
+    min-width: 0;
+    margin: 0 0 28px;
+    padding: 0;
+    border: 0;
+}
+
+.cup-editor .cup-editor-panel legend {
+    font-size: clamp(1.35rem, 2.3vw, 1.7rem);
+    margin: 0;
+    font-weight: 750;
+}
+
+.cup-editor .cup-editor-description {
+    margin: 7px 0 24px;
+    font-size: .93rem;
+}
+
+.cup-editor-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 20px;
+}
+
+.cup-editor .cup-field-wide {
+    grid-column: 1 / -1;
+}
+
+.cup-editor .cup-field-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.cup-editor .cup-field-label small {
+    font-size: .72rem;
+    font-weight: 500;
+}
+
+.cup-editor .cup-field :is(
+    input:not([type=checkbox]),
+    select,
+    textarea
+) {
+    width: 100%;
+    min-width: 0;
+}
+
+.cup-editor .cup-field label {
+    font-size: .88rem;
+}
+
+.cup-editor .cup-field .errorlist {
+    font-size: .82rem;
+    padding-left: 16px;
+}
+
+.cup-editor .cup-schedule-timezone {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--arena-primary-soft);
+    color: var(--tone);
+    border-radius: 9px;
+    padding: 11px 14px;
+    font-size: .85rem;
+    font-weight: 650;
+    margin-bottom: 18px;
+}
+
+.cup-schedule {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(215px, .44fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.cup-schedule-groups {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+}
+
+.cup-schedule-group {
+    border: var(--rule);
+    border-radius: 12px;
+    padding: 20px;
+    min-width: 0;
+}
+
+.cup-schedule-heading {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 18px;
+}
+
+.cup-schedule-heading > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.cup-schedule-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 10px;
+    background: var(--arena-primary-soft);
+    color: var(--tone);
+    font-size: 1rem;
+}
+
+.cup-editor .cup-schedule-heading h3,
+.cup-editor .cup-schedule-overview h3 {
+    font-size: 1.02rem;
+    margin: 1px 0 4px;
+    letter-spacing: -.015em;
+}
+
+.cup-editor .cup-schedule-heading p {
+    font-size: .82rem;
+    line-height: 1.45;
+    margin: 0;
+}
+
+.cup-editor .cup-checkin-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    font-size: .83rem;
+    font-weight: 600;
+    flex: none;
+}
+
+.cup-editor .cup-checkin-switch input {
+    margin: 0;
+    cursor: pointer;
+}
+
+.cup-editor .cup-checkin-note {
+    display: block;
+    margin: 12px 0 0;
+    font-size: .8rem;
+}
+
+.cup-editor .cup-schedule-overview {
+    background: var(--arena-bg);
+    border: var(--rule);
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.cup-schedule-overview ol {
+    list-style: none;
+    margin: 21px 0 0;
+    padding: 0 0 0 6px;
+}
+
+.cup-schedule-overview li {
+    position: relative;
+    border-left: 1px solid var(--edge);
+    padding: 0 0 19px 17px;
+    display: grid;
+    gap: 4px;
+}
+
+.cup-schedule-overview li:last-child {
+    padding-bottom: 0;
+    border-left-color: transparent;
+}
+
+.cup-schedule-overview li::before {
+    content: "";
+    position: absolute;
+    left: -5px;
+    top: 4px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--tone);
+    box-shadow: 0 0 0 3px var(--arena-bg);
+}
+
+.cup-schedule-overview li span {
+    color: var(--dim);
+    font-size: .77rem;
+}
+
+.cup-schedule-overview li strong {
+    font-size: .86rem;
+    line-height: 1.4;
+    font-weight: 650;
+}
+
+.cup-editor .cup-editor-footer {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-top: 20px;
+    border-top: var(--rule);
+    flex-wrap: wrap;
+}
+
+.cup-editor .cup-editor-progress {
+    color: var(--dim);
+    font-size: .82rem;
+}
+
+.cup-editor .cup-editor-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.cup-editor .cup-review-groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.cup-editor .cup-review-group {
+    border: var(--rule);
+    border-radius: 12px;
+    padding: 18px;
+    min-width: 0;
+}
+
+.cup-editor .cup-review-group h3 {
+    margin: 0 0 12px;
+    font-size: 1rem;
+}
+
+.cup-editor .cup-review-group .ga-row {
+    align-items: flex-start;
+    gap: 6px;
+    padding: 10px 0;
+}
+
+.cup-editor .cup-review-group .ga-row span {
+    font-size: .82rem;
+    color: var(--dim);
+}
+
+.cup-editor .cup-review-group .ga-row b {
+    font-size: .85rem;
+    text-align: right;
+    max-width: 100%;
+    white-space: pre-wrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+    .cup-editor .cup-editor-panel:not([hidden]) {
+        animation: cup-in .24s ease-out;
+    }
+
+}
+
+@media (max-width: 850px) {
+
+    .cup-schedule {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cup-schedule-overview ol {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .cup-schedule-overview li {
+        padding-bottom: 0;
+    }
+
+}
+
+@media (max-width: 540px) {
+
+    .cup-editor-steps {
+        gap: 3px;
+    }
+
+    .cup-editor-steps li {
+        font-size: .67rem;
+        gap: 6px;
+    }
+
+    .cup-editor-steps .cup-step-icon {
+        width: 33px;
+        height: 33px;
+        font-size: .9rem;
+    }
+
+    .cup-editor-steps li:not(:last-child)::after {
+        top: 16px;
+        left: calc(50% + 20px);
+        right: calc(-50% + 17px);
+    }
+
+    .cup-editor-grid,
+    .cup-editor .cup-review-groups {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cup-schedule-group {
+        padding: 14px;
+    }
+
+    .cup-schedule-icon {
+        width: 32px;
+        height: 32px;
+        flex-basis: 32px;
+    }
+
+    .cup-schedule-heading {
+        gap: 8px;
+    }
+
+    .cup-schedule-overview ol {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cup-editor .cup-editor-progress {
+        margin-left: auto;
+    }
+
+    .cup-editor .cup-editor-actions {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .cup-editor .cup-editor-actions .ga-btn {
+        flex: 1;
+    }
+
+}
+.cup-editor .cup-editor-grid {
+    align-items: start;
+}
+
+.cup-editor .cup-field {
+    align-content: start;
+    grid-auto-rows: max-content;
+}
+
+.cup-editor .cup-field [aria-invalid="true"] {
+    border-color: var(--arena-danger);
+}
+
+.cup-editor .cup-editor-panel .cup-step-error {
+    color: var(--arena-danger);
+    font-size: .88rem;
+    margin: 0 0 16px;
+}
+
+.cup-editor .ga-btn:disabled {
+    opacity: .55;
+    cursor: wait;
+    transform: none;
+}
+
+.cup-prize-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(215px, .44fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.cup-prize-groups {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+}
+
+.cup-prize-preset,
+.cup-prize-places {
+    margin-top: 20px;
+}
+
+.cup-prize-overview .ga-row {
+    padding: 12px 0;
+}
+
+.cup-prize-overview .ga-row span {
+    font-size: .85rem;
+    color: var(--dim);
+}
+
+.cup-prize-overview .ga-row strong {
+    font-size: .9rem;
+}
+
+.cup-prize-overview [data-prize-status] {
+    margin: 12px 0 0;
+    font-size: .82rem;
+}
+
+.cup-prize-overview[data-state="valid"] [data-prize-status] {
+    color: var(--arena-success);
+}
+
+.cup-prize-overview[data-state="invalid"] [data-prize-status] {
+    color: var(--arena-danger);
+}
+
+.cup-prize-overview[data-state="pending"] [data-prize-status] {
+    color: var(--arena-warning);
+}
+
+@media (max-width: 850px) {
+
+    .cup-prize-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+}
+
+
 .cups .cup-banner,.cups .cup-reel .cup-banner {padding:0;background:#071724}
 .cups .cup-copy {padding:clamp(18px,2.5vw,36px);min-width:0;overflow-wrap:anywhere}
 .cups .cup-copy :is(h1,h2) {max-width:none}
 .cups .cup-reel:has(.cup-pager) .cup-copy {padding-bottom:76px}
 .cups .cup-reel .cup-pager {top:auto;bottom:16px;left:clamp(18px,2.5vw,36px);right:auto}
 .cups .cup-copy .cup-kicker {padding-right:0}
+

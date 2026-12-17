@@ -1,0 +1,38 @@
+<div class="ga-field cup-field{% if field.name == 'title' or field.name == 'banner' or field.name == 'description' or field.name == 'rules' or field.name == 'venue' %} cup-field-wide{% endif %}"
+     data-field="{{ field.name }}">
+
+    <div class="cup-field-label">
+        {{ field.label_tag }}
+
+        {% if not field.field.required %}
+            <small>Optional</small>
+        {% endif %}
+    </div>
+
+    {{ field }}
+
+    {% if field.errors %}
+        {{ field.errors }}
+    {% endif %}
+
+    {% if field.name == "entry_fee" %}
+        <small>{{ field.help_text }}</small>
+    {% endif %}
+
+    {% if field.name == "prize_pool" %}
+        <small>Leave all places blank for winner takes all.</small>
+    {% endif %}
+
+    {% if field.name == "third" %}
+        <small>Third place requires a playoff.</small>
+    {% endif %}
+
+    {% if field.name == "platform" %}
+        <small>Defaults to the game platform.</small>
+    {% endif %}
+
+    {% if field.name == "end_date" %}
+        <small>Defaults to a two-hour window for conflict checks.</small>
+    {% endif %}
+
+</div>

@@ -5,7 +5,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Avg, Count, F, Prefetch, Q
 from django.db.models.functions import Coalesce
 from apps.teams.models import Attendance, TournamentRoster
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse, JsonResponse
 import csv
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -171,6 +171,63 @@ def edit(request, slug=None):
         )
     form = TournamentForm(request.POST if request.method == "POST" else None, request.FILES or None,
                           instance=event, initial={} if event else {"game": game})
+    if request.method == "POST" and "_validate_step" in request.POST:
+        step_fields = {
+            "basics": (
+                "title",
+                "game",
+                "game_mode",
+                "banner",
+                "description",
+                "region",
+                "platform",
+            ),
+            "competition": (
+                "max_teams",
+                "mode",
+                "venue",
+                "rules",
+            ),
+            "schedule": (
+                "registration_start",
+                "registration_end",
+                "check_in_start",
+                "check_in_end",
+                "start_date",
+                "end_date",
+            ),
+            "prizes": (
+                "entry_fee",
+                "prize_pool",
+                "first",
+                "second",
+                "third",
+            ),
+        }
+        selected = step_fields.get(request.POST.get("_validate_step"))
+        if selected is None:
+            return JsonResponse({
+                "valid": False,
+                "errors": {"__all__": ["Invalid validation step."]},
+            })
+
+        form.is_valid()
+        errors = {
+            name: [str(error) for error in form.errors.get(name, [])]
+            for name in selected
+            if name in form.errors
+        }
+        non_field_errors = [
+            str(error) for error in form.non_field_errors()
+        ]
+        if non_field_errors:
+            errors["__all__"] = non_field_errors
+
+        return JsonResponse({
+            "valid": not errors,
+            "errors": errors,
+        })
+
     if request.method == "POST" and form.is_valid():
         obj = form.save(commit=False)
         obj.organizer = request.user
@@ -201,16 +258,99 @@ def edit(request, slug=None):
             )
         messages.success(request, "Draft saved." if obj.status == "draft" else "Tournament saved.")
         return redirect(obj)
+    def fields(*names):
+        return [form[name] for name in names]
+
     steps = [
-        ("Basics", ["title", "game", "game_mode", "banner", "description", "region", "platform"]),
-        ("Competition", ["max_teams", "mode", "venue", "rules"]),
-        ("Schedule & prizes", ["registration_start", "registration_end", "start_date", "end_date",
-                               "check_in_start", "check_in_end", "entry_fee", "prize_pool", "first", "second", "third"]),
+        {
+            "key": "basics",
+            "title": "Basics",
+            "icon": "info-circle",
+            "description": "Name the tournament and choose where it will run.",
+            "fields": fields(
+                "title",
+                "game",
+                "game_mode",
+                "banner",
+                "description",
+                "region",
+                "platform",
+            ),
+        },
+        {
+            "key": "competition",
+            "title": "Competition",
+            "icon": "people",
+            "description": "Choose the format, capacity and venue.",
+            "fields": fields(
+                "max_teams",
+                "mode",
+                "venue",
+                "rules",
+            ),
+        },
+        {
+            "key": "schedule",
+            "title": "Schedule",
+            "icon": "calendar",
+            "description": "Set the registration, check-in and competition times.",
+            "groups": [
+                {
+                    "key": "registration",
+                    "title": "Registration",
+                    "icon": "person-plus",
+                    "description": "When teams can submit registration requests.",
+                    "fields": fields(
+                        "registration_start",
+                        "registration_end",
+                    ),
+                },
+                {
+                    "key": "checkin",
+                    "title": "Team check-in",
+                    "icon": "check-circle",
+                    "description": "Accepted teams confirm attendance before kickoff.",
+                    "fields": fields(
+                        "check_in_start",
+                        "check_in_end",
+                    ),
+                },
+                {
+                    "key": "tournament",
+                    "title": "Tournament",
+                    "icon": "trophy",
+                    "description": "When the competition will take place.",
+                    "fields": fields(
+                        "start_date",
+                        "end_date",
+                    ),
+                },
+            ],
+        },
+        {
+            "key": "prizes",
+            "title": "Prizes",
+            "icon": "award",
+            "description": "Set entry fees and how the prize pool is distributed.",
+            "fields": fields(
+                "entry_fee",
+                "prize_pool",
+                "first",
+                "second",
+                "third",
+            ),
+        },
     ]
-    return render(request, "tournaments/editor.html", {
-        "steps": [(label, [form[key] for key in keys]) for label, keys in steps],
-        "form": form, "event": event, "title": "Edit tournament" if event else "Create tournament",
-    })
+    return render(
+        request,
+        "tournaments/editor.html",
+        {
+            "steps": steps,
+            "form": form,
+            "event": event,
+            "title": "Edit tournament" if event else "Create tournament",
+        },
+    )
 
 
 @login_required
