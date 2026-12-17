@@ -64,6 +64,15 @@ class Game(models.Model):
             return f"games/art/{self.slug}.{extension}"
 
     @property
+    def responsive_art(self):
+        # Only list real publisher exports of the same composition.
+        return {
+            "valorant": (960, "games/art/valorant-hd.jpeg", 3840),
+            "rocket-league": (1280, "games/art/rocket-league-hd.webp", 1920),
+            "ea-sports-fc": (616, "games/art/ea-sports-fc-hd.jpeg", 1232),
+        }.get(self.slug)
+
+    @property
     def official_site(self):
         if self.slug in SOURCES:
             return SOURCES[self.slug][0]

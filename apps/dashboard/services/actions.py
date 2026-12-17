@@ -64,6 +64,46 @@ def require_verified(user):
         )
 
 
+def snapshot(section, item, action):
+    # Keep credentials, personal fields, message bodies and uploaded files out of audit logs.
+    if not item:
+        return {}
+    keys = {
+        "users": ["is_active"], "teams": ["captain_id", "is_recruiting"],
+        "tournaments": ["status", "is_suspended", "organizer_id", "featured"],
+        "settings": ["maintenance_mode", "registration_enabled", "organizer_applications_enabled",
+                     "team_creation_enabled", "tournament_creation_enabled", "tournament_registration_enabled",
+                     "permanent_bans_enabled", "custom_bans_enabled", "default_ban_days"],
+    }
+    result = {key: getattr(item, key) for key in keys.get(section, [])}
+    if section == "users" and action in {"groups", "revoke_organizer"}:
+        result["roles"] = sorted(item.groups.values_list("name", flat=True))
+    if section == "users" and action == "permissions":
+        result.update(dict(item.permission_overrides.values_list("permission__codename", "effect")))
+    if section == "groups":
+        result["permissions"] = set(item.permissions.values_list("codename", flat=True))
+    return result
+
+
+def change_note(form, section, item, action):
+    before = getattr(form, "audit_before", {})
+    after = snapshot(section, item, action)
+    notes = []
+    for key in sorted(set(before) | set(after)):
+        old, new = before.get(key, "inherit"), after.get(key, "inherit")
+        if old == new:
+            continue
+        if isinstance(old, set) and isinstance(new, set):
+            notes.append(f"Added {sorted(new-old)}, removed {sorted(old-new)}")
+        else:
+            notes.append(f"{key}: {old} → {new}")
+    if action == "remove":
+        notes.append(f"Removed user #{form.cleaned_data['member'].pk}")
+    if not notes and action == "edit":
+        notes.append("Fields changed: " + ", ".join(form.changed_data))
+    return " · ".join(filter(None, [form.cleaned_data.get("reason"), *notes]))
+
+
 def user_action(request, action, user, form):
 
     actor = request.user
@@ -190,7 +230,7 @@ def user_action(request, action, user, form):
     else:
         raise ValidationError("Unknown account action.")
 
-    audit(actor, f"user_{action}", user, reason)
+    audit(actor, f"user_{action}", user, change_note(form, "users", user, action))
 
 
 def team_action(actor, action, team, form):
@@ -315,7 +355,7 @@ def team_action(actor, action, team, form):
     else:
         raise ValidationError("Unknown team action.")
 
-    audit(actor, f"team_{action}", team, reason)
+    audit(actor, f"team_{action}", team, change_note(form, "teams", team, action))
 
 
 def tournament_action(actor, action, event, form):
@@ -379,7 +419,7 @@ def tournament_action(actor, action, event, form):
     else:
         raise ValidationError("Unknown tournament action.")
 
-    audit(actor, f"tournament_{action}", event, reason)
+    audit(actor, f"tournament_{action}", event, change_note(form, "tournaments", event, action))
 
     if action != "edit":
 
@@ -455,6 +495,7 @@ def resolve_match(actor, contest, data):
             entry.lineup.values_list("player_id", flat=True)
         )
 
+    old_score = (contest.left_score, contest.right_score)
     contest.left_score = data["left_score"]
     contest.right_score = data["right_score"]
     contest.reviewer = actor
@@ -467,7 +508,7 @@ def resolve_match(actor, contest, data):
         actor,
         "match_dispute_resolved",
         contest,
-        data["reason"],
+        f"{old_score} → {(contest.left_score, contest.right_score)} · " + data["reason"],
     )
 
 

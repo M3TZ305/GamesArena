@@ -9,14 +9,8 @@
     isolation:isolate; overflow:hidden; border-radius:20px; background:linear-gradient(120deg,#081723,#095563);
     --tone:#00e5e5; --arena-primary-contrast:#07141e;
 }
-.cup-banner>img {position:absolute;inset:0 0 0 auto;height:100%;width:76%;object-fit:cover;z-index:-2}
-.cup-banner::after {
-    content:"";position:absolute;inset:0;z-index:-1;
-    background:linear-gradient(90deg,#06141f 16%,#06141fec 32%,#06141f60 65%,transparent),
-               linear-gradient(0deg,#030f1c9e,transparent 65%);
-}
 .cup-kicker {font-weight:800;font-size:.74rem;text-transform:uppercase;letter-spacing:.13em;color:var(--tone)}
-.cups .cup-banner :is(h1,h2) {font-size:clamp(2.2rem,4.5vw,4.3rem);max-width:72%;line-height:1.03;margin:16px 0 12px;text-wrap:balance}
+.cups .cup-banner :is(h1,h2) {font-size:clamp(2.2rem,4.5vw,4.3rem);max-width:none;line-height:1.03;margin:16px 0 12px;text-wrap:balance}
 .cups .cup-banner .ga-actions {margin:23px 0 0;gap:22px}
 .cup-banner .ga-actions a:not(.ga-btn),.cup-banner p,.cup-banner small {color:#e5f2fc}
 .cup-banner .cup-facts {margin-top:26px;gap:clamp(16px,3vw,42px)}
@@ -35,7 +29,7 @@
 .cup-more label {display:flex;gap:9px;align-items:center}
 .cup-search select {flex:1 1 138px}
 .cups .ga-card {display:flex;flex-direction:column}
-.cups .ga-cover {aspect-ratio:2.16}
+.cups .ga-cover {aspect-ratio:16/9;flex:none}
 .cups .ga-body {display:flex;flex-direction:column;flex:1}
 .cups .ga-body h2 a {color:var(--ink)}
 .cups .ga-body .cup-top b {color:var(--tone)}
@@ -74,8 +68,6 @@
 }
 @media(max-width:760px){
     .cup-banner {padding:140px 20px 23px;font-size:.88rem}
-    .cup-banner>img {width:100%;height:64%}
-    .cup-banner::after {background:linear-gradient(0deg,#06141f 40%,#06141fdf 66%,transparent 100%)}
     .cups .cup-banner :is(h1,h2) {max-width:100%}
     .cup-pager {bottom:auto;top:14px;right:14px;gap:5px}
     .cup-stats {grid-template-columns:1fr 1fr}
@@ -151,16 +143,20 @@
 .cups .cup-duel .ga-actions p {flex-basis:100%}
 .cups .cup-podium a:first-child i {color:var(--gold)}
 @media(max-width:700px){
- .cups .cup-banner>img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.38}
- .cups .cup-banner:after {background:linear-gradient(95deg,#07141eee,#07141e75)}
  .cups .cup-banner {padding:18px}
  .cups .cup-reel .cup-banner {padding-top:64px}
  .cups .cup-reel .cup-pager {top:12px;bottom:auto;right:14px}
  .cups .cup-banner .cup-kicker {padding-right:40px}
  .cups .cup-banner .cup-facts {display:grid;grid-template-columns:1fr 1fr;gap:8px}
  .cups .cup-banner .cup-facts>div:last-child {grid-column:span 2;display:flex;align-items:center;gap:8px}
- .cups .ga-card .ga-cover {height:104px;aspect-ratio:auto}
  .cups .ga-card .ga-body {padding:14px}
  .cups .ga-card .ga-body p {margin:4px 0;font-size:14px}
  .cups .cup-feed a b {font-size:13px;max-width:42%}
 }
+
+.cups .cup-banner,.cups .cup-reel .cup-banner {padding:0;background:#071724}
+.cups .cup-copy {padding:clamp(18px,2.5vw,36px);min-width:0;overflow-wrap:anywhere}
+.cups .cup-copy :is(h1,h2) {max-width:none}
+.cups .cup-reel:has(.cup-pager) .cup-copy {padding-bottom:76px}
+.cups .cup-reel .cup-pager {top:auto;bottom:16px;left:clamp(18px,2.5vw,36px);right:auto}
+.cups .cup-copy .cup-kicker {padding-right:0}

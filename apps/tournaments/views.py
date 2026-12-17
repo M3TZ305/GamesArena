@@ -34,6 +34,9 @@ def visible(user):
 @login_required
 @permission_required("tournaments.add_tournament", raise_exception=True)
 def dashboard(request):
+    from apps.dashboard.services.spaces import spaces
+    if "organizer" in spaces(request):
+        return redirect("dashboard:organizer")
     return redirect(reverse("tournaments:list", query={"scope": "hosting"}))
 
 

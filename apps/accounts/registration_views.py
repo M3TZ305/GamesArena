@@ -86,7 +86,7 @@ def register(request):
         return redirect("accounts:verify_email")
 
     form = RegisterForm(
-        request.POST if request.method == "POST" else None
+        request.POST if request.method == "POST" else None, request.FILES or None,
     )
 
     if request.method == "POST" and form.is_valid():

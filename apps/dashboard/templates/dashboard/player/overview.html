@@ -14,65 +14,10 @@
         <p>Manage your gaming activities from one place.</p>
     </div>
 
-    <a href="{% url 'accounts:profile' %}" class="btn btn-primary">
-        <i class="bi bi-person me-1"></i>
-        My Profile
-    </a>
-
 </section>
 
-<div class="dashboard-stat-grid">
-
-    <article class="dashboard-stat-card">
-
-        <div class="dashboard-stat-icon">
-            <i class="bi bi-people"></i>
-        </div>
-
-        <span>My Teams</span>
-        <strong>{{ stats.teams }}</strong>
-        <small>Current memberships</small>
-
-    </article>
-
-    <article class="dashboard-stat-card">
-
-        <div class="dashboard-stat-icon">
-            <i class="bi bi-trophy"></i>
-        </div>
-
-        <span>Active Tournaments</span>
-        <strong>{{ stats.active_tournaments }}</strong>
-        <small>Competitions in progress</small>
-
-    </article>
-
-    <article class="dashboard-stat-card">
-
-        <div class="dashboard-stat-icon">
-            <i class="bi bi-calendar-event"></i>
-        </div>
-
-        <span>Upcoming Tournaments</span>
-        <strong>{{ stats.upcoming_tournaments }}</strong>
-        <small>Scheduled competitions</small>
-
-    </article>
-
-    <article class="dashboard-stat-card">
-
-        <div class="dashboard-stat-icon">
-            <i class="bi bi-envelope"></i>
-        </div>
-
-        <span>Pending Invitations</span>
-        <strong>{{ stats.pending_invitations }}</strong>
-        <small>Awaiting your response</small>
-
-    </article>
-
-</div>
-
+{% if onboarding %}{% include "dashboard/includes/onboarding.html" %}{% else %}{% include "dashboard/includes/metrics.html" %}{% endif %}
+{% include "dashboard/includes/player_hub.html" %}
 <div class="row g-4 mt-1">
 
     <div class="col-xl-8">
@@ -191,40 +136,5 @@
     </div>
 
 </div>
-
-<section class="dashboard-card mt-4">
-
-    <div class="dashboard-card-heading">
-        <div>
-            <h2>Quick Actions</h2>
-            <p>Explore the GameArena community.</p>
-        </div>
-    </div>
-
-    <div class="dashboard-quick-grid">
-
-        <a href="{% url 'games:list' %}" class="dashboard-quick-link">
-            <i class="bi bi-controller"></i>
-            <strong>Explore Games</strong>
-        </a>
-
-        <a href="{% url 'teams:list' %}" class="dashboard-quick-link">
-            <i class="bi bi-people"></i>
-            <strong>Find Teams</strong>
-        </a>
-
-        <a href="{% url 'tournaments:list' %}" class="dashboard-quick-link">
-            <i class="bi bi-trophy"></i>
-            <strong>Find Tournaments</strong>
-        </a>
-
-        <a href="{% url 'accounts:profile' %}" class="dashboard-quick-link">
-            <i class="bi bi-person"></i>
-            <strong>My Profile</strong>
-        </a>
-
-    </div>
-
-</section>
 
 {% endblock %}

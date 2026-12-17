@@ -117,8 +117,8 @@
                             aria-expanded="false"
                             aria-label="Account menu">
 
-                        {% if user.is_authenticated and user.profile.avatar %}
-                            <img src="{{ user.profile.avatar.url }}" alt="" width="32" height="32" class="rounded-circle object-fit-cover">
+                        {% if user.is_authenticated and user.profile.avatar_url %}
+                            <img data-account-avatar src="{{ user.profile.avatar_url }}" alt="" width="32" height="32" class="rounded-circle object-fit-cover">
                         {% else %}
                             <i class="bi bi-person-fill"></i>
                         {% endif %}
@@ -135,7 +135,7 @@
                                 </span>
                             </li>
 
-                            {% if current_role == "player" or current_role == "organizer" or current_role == "administrator" %}
+                            {% if current_role == "player" or current_role == "organizer" or current_role == "administrator" or current_role == "moderator" or current_role == "member" %}
 
                                 <li>
                                     <a class="dropdown-item"
@@ -168,18 +168,6 @@
                                         Become an Organizer
                                     </a>
                                 </li>
-
-                            {% elif current_role == "organizer" %}
-
-                                {% if organizer_dashboard_url %}
-                                    <li>
-                                        <a class="dropdown-item"
-                                           href="{{ organizer_dashboard_url }}">
-                                            <i class="bi bi-speedometer2 me-2"></i>
-                                            Organizer Dashboard
-                                        </a>
-                                    </li>
-                                {% endif %}
 
                             {% endif %}
 

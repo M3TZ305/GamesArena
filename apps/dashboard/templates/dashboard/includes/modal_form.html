@@ -20,6 +20,10 @@
     </div>
 
     <div class="modal-body">
+        {% if operation and target %}<p class="alert {% if operation.danger %}alert-danger{% else %}alert-secondary{% endif %} text-break">
+        {{ operation.label }} · {{ target }} (#{{ target.pk }})
+        {% if operation.danger %}<br>Check the target and reason before confirming.{% endif %}
+        {% if section == "reports" %}<br>{{ target.details }}<br>{% if operation.key == "escalate" %}Only administrators can read this note.{% else %}The reporter will see your response.{% endif %}{% endif %}</p>{% endif %}
 
         {% if form.non_field_errors %}
             <div class="alert alert-danger">
@@ -91,9 +95,9 @@
             Cancel
         </button>
 
-        <button type="submit" class="btn btn-primary">
+        <button type="submit" class="btn {% if operation.danger %}btn-danger{% else %}btn-primary{% endif %}">
             <i class="bi bi-check-lg me-1"></i>
-            Save Changes
+            {% if operation %}{{ operation.label }}{% else %}Save changes{% endif %}
         </button>
 
     </div>

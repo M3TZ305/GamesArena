@@ -1,3 +1,4 @@
+{% load static %}
 {% if featured_tournaments %}
 <section class="home-hero" aria-label="Featured tournaments">
     <div id="homeHeroCarousel" class="carousel slide">
@@ -6,7 +7,7 @@
             <div class="carousel-item {% if forloop.first %}active{% endif %}">
                 <div class="home-hero-slide">
                     <div class="home-hero-media">
-                        {% include "arena/art.html" with banner=event.banner game=event.game only %}
+                        {% include "arena/poster.html" with banner=event.banner game=event.game only %}
                     </div>
                     <div class="home-hero-content">
                         {% if event.status == "ongoing" %}
@@ -43,5 +44,19 @@
         </div>
         {% endif %}
     </div>
+    <button type="button" class="home-intro-trigger" aria-haspopup="dialog"
+            aria-controls="homeIntro" aria-label="Watch intro, 15 seconds" hidden>
+        <i class="bi bi-play-circle-fill" aria-hidden="true"></i>
+        <span>Watch intro &nbsp;·&nbsp; 0:15</span>
+    </button>
 </section>
+<dialog id="homeIntro" class="home-intro" aria-label="GameArena introduction">
+    <button type="button" class="home-intro-close" aria-label="Close intro" autofocus>
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+    <video controls muted playsinline preload="none" aria-label="GameArena — Your Arena. Your Victory."
+           data-dark="{% static 'main/media/hero-dark.mp4' %}"
+           data-light="{% static 'main/media/hero-light.mp4' %}"></video>
+    <p role="status" hidden>Unable to play the intro. Please close and try again.</p>
+</dialog>
 {% endif %}

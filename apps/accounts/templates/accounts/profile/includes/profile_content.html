@@ -17,12 +17,7 @@
 
         <div class="profile-avatar">
 
-            {% if profile.avatar %}
-                <img src="{{ profile.avatar.url }}"
-                     alt="Profile picture">
-            {% else %}
-                <i class="bi bi-person-fill"></i>
-            {% endif %}
+            <img src="{{ profile.avatar_url }}" alt="" loading="lazy">
 
         </div>
 

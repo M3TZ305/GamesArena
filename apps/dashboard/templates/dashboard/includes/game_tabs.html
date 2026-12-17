@@ -1,0 +1,5 @@
+<div class="ws-tabs mb-4">
+{% if perms.games.view_game %}<a class="{% if active_page == 'games' %}active{% endif %}" href="{% url 'dashboard:game_list' %}">Games</a>{% endif %}
+{% if perms.games.view_gamemode %}<a class="{% if active_page == 'modes' %}active{% endif %}" href="{% url 'dashboard:game_config_list' 'modes' %}">Game modes</a>{% endif %}
+{% if perms.games.view_gamerole %}<a class="{% if active_page == 'roles' %}active{% endif %}" href="{% url 'dashboard:game_config_list' 'roles' %}">Player roles</a>{% endif %}
+</div>

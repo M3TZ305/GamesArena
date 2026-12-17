@@ -1,3 +1,5 @@
+import csv
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
@@ -5,7 +7,8 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import Q
-from django.http import Http404
+from django.http import Http404, HttpResponse
+from django.utils import timezone
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
@@ -17,7 +20,6 @@ from django.views.decorators.http import (
 
 from apps.accounts.forms import OrganizerReviewForm
 from apps.accounts.models import (
-    EmailVerification,
     OrganizerApplication,
     User,
 )
@@ -37,12 +39,15 @@ from apps.tournaments.models import (
 )
 
 from .. import management_forms as forms
-from ..models import AuditLog, PlatformSettings
+from ..models import AuditLog, PlatformSettings, Report
+from ..services.records import COLUMNS, LABELS, can_act, filters, optimize, record_actions
 from ..permissions import (
+    get_dashboard_role,
     dashboard_role_required,
     require_user_management,
 )
-from ..services import actions
+from ..services import actions, workspace
+from ..services.spaces import limit_management, MODERATION_ACTIONS, moderation_mode
 from ..services.management import (
     render_management_form,
     management_success,
@@ -51,9 +56,10 @@ from ..services.platform import get_platform_settings
 
 
 MODULES = {
+    "reports": (Report, "Reports", ("subject", "details", "reporter__username")),
     "users": (
         User,
-        "Users Management",
+        "Users",
         ("username", "email", "first_name", "last_name"),
     ),
     "groups": (
@@ -68,12 +74,12 @@ MODULES = {
     ),
     "teams": (
         Team,
-        "Teams Management",
+        "Teams",
         ("name", "tag", "game__name"),
     ),
     "tournaments": (
         Tournament,
-        "Tournaments Management",
+        "Tournaments",
         ("title", "status"),
     ),
     "entries": (
@@ -83,8 +89,8 @@ MODULES = {
     ),
     "matches": (
         Contest,
-        "Matches Management",
-        ("tournament__title",),
+        "Matches",
+        ("tournament__title", "left__team__name", "right__team__name"),
     ),
     "user-bans": (
         UserBan,
@@ -103,7 +109,7 @@ MODULES = {
     ),
     "notifications": (
         Notification,
-        "Notifications Management",
+        "Announcements",
         ("title", "recipient__username"),
     ),
     "audit": (
@@ -168,23 +174,23 @@ def check_permission(user, permission):
         raise PermissionDenied
 
 
-def account_status(user):
-    if active_user_ban(user):
+def account_status(user, limited=False):
+    if user.banned:
         return "Banned"
-
     if user.is_active:
         return "Active"
-
-    pending = EmailVerification.objects.filter(
-        user=user,
-        verified_at__isnull=True,
-        email=user.email,
-    ).exists()
-
-    return "Unverified" if pending else "Deactivated"
+    if limited:
+        return "Inactive"
+    return "Deactivated" if user.verified else "Unverified"
 
 
-def available_actions(section, item, actor):
+def team_ban(item):
+    if hasattr(item, "banned"):
+        return item if item.banned else None
+    return active_team_ban(item)
+
+
+def available_actions(section, item, actor, limited=False):
 
     choices = []
 
@@ -195,13 +201,16 @@ def available_actions(section, item, actor):
         except PermissionDenied:
             return []
 
+        banned = item.banned if hasattr(item, "banned") else active_user_ban(item)
         choices = [
-            "edit", "logout", "reset", "warn",
+            "edit", "logout", "warn",
             "activate" if not item.is_active else "deactivate",
-            "unban" if active_user_ban(item) else "ban",
+            "unban" if banned else "ban",
         ]
 
-        if item.groups.filter(name="Organizers").exists():
+        if item.is_active and not banned and getattr(item, "verified", True):
+            choices.append("reset")
+        if any(g.name == "Organizers" for g in item.groups.all()):
             choices.append("revoke_organizer")
 
         if actor.is_superuser and not item.is_superuser:
@@ -213,24 +222,37 @@ def available_actions(section, item, actor):
                 if action not in {"ban", "deactivate"}
             ]
 
+    elif section == "reports" and item.reporter_id != actor.pk:
+        if item.status == "open":
+            choices = ["close", "dismiss"]
+            if limited:
+                choices.append("escalate")
+        elif item.status == "escalated" and not limited:
+            choices = ["close", "dismiss"]
     elif section == "groups" and actor.is_superuser:
         choices = ["edit"]
 
     elif section == "applications" and item.status == "pending":
+        try:
+            require_user_management(actor, item.user)
+        except PermissionDenied:
+            return []
         choices = ["review"]
 
     elif section == "teams":
         choices = ["edit", "warn", "transfer", "remove"]
 
-        ban = active_team_ban(item)
+        ban = team_ban(item)
 
         if ban:
             if not ban.disbanded:
                 choices.append("unban")
         else:
-            choices += [
-                "ban", "disband", "pause_recruitment",
-            ]
+            choices.append("ban")
+            if actor.has_perm("dashboard.permanent_ban"):
+                choices.append("disband")
+            if item.is_recruiting:
+                choices.append("pause_recruitment")
 
     elif section == "tournaments":
 
@@ -252,6 +274,7 @@ def available_actions(section, item, actor):
         if (
             item.dispute
             and not item.reviewer_id
+            and item.reporter_id and not item.tournament.is_suspended
             and item.tournament.status == "ongoing"
         ):
             choices = ["resolve"]
@@ -268,33 +291,37 @@ def available_actions(section, item, actor):
 
             choices = ["unban"]
 
+    if limited:
+        choices = [key for key in choices if key in MODERATION_ACTIONS[section]]
     model, _, _ = get_module(section)
 
     return [
         action for action in choices
-        if actor.has_perm(
+        if can_act(actor, section, action) and actor.has_perm(
             action_permissions(section, action, model)
         )
     ]
 
 
-def row_data(section, item):
+def row_data(section, item, limited=False):
+    if section == "reports":
+        return (item.subject, item.reporter.username, item.details, item.get_status_display())
 
     if section == "users":
         return (
             item.username,
-            item.email,
+            item.team_count if limited else item.email,
             ", ".join(
-                item.groups.values_list("name", flat=True)
+                g.name for g in item.groups.all()
             ),
-            account_status(item),
+            account_status(item, limited),
         )
 
     if section == "groups":
         return (
             item.name,
-            f"{item.user_set.count()} users",
-            f"{item.permissions.count()} permissions",
+            f"{item.users_count} users",
+            f"{item.perms_count} permissions",
             "Active",
         )
 
@@ -307,7 +334,7 @@ def row_data(section, item):
         )
 
     if section == "teams":
-        ban = active_team_ban(item)
+        ban = team_ban(item)
 
         status = (
             "Disbanded" if ban.disbanded else "Banned"
@@ -340,7 +367,7 @@ def row_data(section, item):
         return (
             f"{item.left.team} vs {item.right.team}",
             item.tournament.title,
-            f"{item.left_score} - {item.right_score}",
+            f"{item.left_score} - {item.right_score}" if item.left_score is not None else "Awaiting score",
             (
                 "Finalized" if item.reviewer_id
                 else "Disputed" if item.dispute
@@ -385,11 +412,15 @@ def row_data(section, item):
 
 @never_cache
 @login_required
-@dashboard_role_required("administrator")
+@dashboard_role_required("administrator", "moderator")
 @require_GET
 def management_list(request, section):
 
     model, title, fields = get_module(section)
+    limited = limit_management(request, section)
+    if limited and section == "users":
+        fields = ("username",)
+        title = "Players"
 
     check_permission(
         request.user,
@@ -423,17 +454,50 @@ def management_list(request, section):
 
         queryset = queryset.filter(query)
 
+    game_options = None
+    game_id = request.GET.get("game", "")
+    if section in {"teams", "tournaments"}:
+        from apps.games.models import Game
+        game_options = Game.objects.order_by("name").values("pk", "name")
+        if game_id.isdecimal() and len(game_id) < 19:
+            queryset = queryset.filter(game_id=int(game_id))
+    options = filters(section, model)
+    if limited and section == "users":
+        options.pop("verified")
+        options.pop("unverified")
+        options["inactive"] = ("Inactive", options["inactive"][1])
+    selected = request.GET.get("status", "")
+    queryset = optimize(queryset, section)
+    if section == "tournaments" and selected == "readiness":
+        queryset = queryset.filter(pk__in=workspace.readiness().values("pk"))
+    if selected in options:
+        queryset = queryset.filter(options[selected][1]).distinct()
+    if request.GET.get("export") == "csv":
+        check_permission(request.user, "dashboard.export_records")
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = f'attachment; filename="{section}.csv"'
+        response.write("\ufeff")
+        writer = csv.writer(response)
+        writer.writerow(("ID", *COLUMNS[section]))
+        for item in queryset.iterator(chunk_size=200):
+            cells = [str(v) if v is not None else "" for v in row_data(section, item)]
+            writer.writerow([item.pk, *[("'" + v if v.lstrip().startswith(("=", "+", "-", "@")) else v) for v in cells]])
+        actions.audit(request.user, "export_records", None, section)
+        return response
+
     page_obj = Paginator(
         queryset, 15
     ).get_page(request.GET.get("page"))
 
+    highlights = []
+    if section == "tournaments" and not search and not selected and page_obj.number == 1:
+        highlights = workspace.prepare(Tournament.objects.filter(status="ongoing", is_suspended=False)[:3])
     rows = [
         {
             "pk": item.pk,
-            "values": row_data(section, item),
-            "actions": available_actions(
-                section, item, request.user
-            ),
+            "values": row_data(section, item, limited),
+            "item": item,
+            "actions": record_actions(section, available_actions(section, item, request.user, limited)),
         }
         for item in page_obj
     ]
@@ -449,6 +513,8 @@ def management_list(request, section):
     elif section == "notifications":
         add_action = "send"
 
+    if limited:
+        add_action = ""
     if add_action and not request.user.has_perm(
         action_permissions(section, add_action, model)
     ):
@@ -458,11 +524,17 @@ def management_list(request, section):
         request,
         "dashboard/administrator/management/list.html",
         {
-            "dashboard_role": "administrator",
+            "dashboard_role": get_dashboard_role(request.user),
             "active_page": section,
             "page_title": title,
             "section": section,
             "rows": rows,
+            "highlights": highlights,
+            "columns": ("Player", "Teams", "Roles", "Status") if limited and section == "users" else COLUMNS[section],
+            "limited": limited,
+            "game_options": game_options,
+            "selected": selected,
+            "options": [(key, value[0]) for key, value in options.items()],
             "page_obj": page_obj,
             "search": search,
             "add_action": add_action,
@@ -527,7 +599,16 @@ def build_form(request, section, action, item):
         )
 
     if action == "ban":
-        return forms.BanForm(data)
+        form = forms.BanForm(data)
+        form.fields["duration"].choices = [
+            (key, label) for key, label in form.fields["duration"].choices
+            if (key != "permanent" or request.user.has_perm("dashboard.permanent_ban"))
+            and (not moderation_mode(request) or key in {"24h", "7d"})
+        ]
+        if moderation_mode(request):
+            form.fields["duration"].initial = "24h"
+            form.fields.pop("expires_at", None)
+        return form
 
     return forms.ReasonForm(data)
 
@@ -535,12 +616,13 @@ def build_form(request, section, action, item):
 @sensitive_post_parameters()
 @never_cache
 @login_required
-@dashboard_role_required("administrator")
+@dashboard_role_required("administrator", "moderator")
 @require_http_methods(["GET", "POST"])
 @transaction.atomic
 def management_action(request, section, pk, action):
 
     model, title, _ = get_module(section)
+    limited = limit_management(request, section, action)
 
     check_permission(
         request.user,
@@ -584,10 +666,14 @@ def management_action(request, section, pk, action):
             pk=pk,
         )
 
-        if action not in available_actions(section, item, actor):
+        if action not in available_actions(section, item, actor, limited):
             raise PermissionDenied
 
+    before = actions.snapshot(section, item, action) if request.method == "POST" else {}
     form = build_form(request, section, action, item)
+    form.audit_before = before
+    if section == "reports":
+        form.fields["reason"].label = "Internal escalation note" if action == "escalate" else "Response to reporter"
 
     if request.method == "POST" and form.is_valid():
 
@@ -607,7 +693,7 @@ def management_action(request, section, pk, action):
                     saved = form.save()
 
                     actions.audit(
-                        actor, "group_updated", saved
+                        actor, "group_updated", saved, actions.change_note(form, section, saved, action)
                     )
 
                 elif section == "applications":
@@ -656,6 +742,14 @@ def management_action(request, section, pk, action):
                         form.cleaned_data["reason"],
                     )
 
+                elif section == "reports":
+                    item.status = {"close": "resolved", "dismiss": "dismissed", "escalate": "escalated"}[action]
+                    item.reviewer = actor
+                    item.reviewed_at = timezone.now()
+                    reason = form.cleaned_data["reason"]
+                    item.response = "Sent to an administrator for review." if action == "escalate" else reason
+                    item.save()
+                    actions.audit(actor, "report_" + item.status, item, reason)
                 elif section == "notifications":
                     actions.send_announcement(
                         actor,
@@ -671,7 +765,7 @@ def management_action(request, section, pk, action):
                         actor,
                         "platform_settings_updated",
                         saved,
-                        ", ".join(form.changed_data),
+                        actions.change_note(form, section, saved, action),
                     )
 
                 else:
@@ -707,7 +801,7 @@ def management_action(request, section, pk, action):
     return render_management_form(
         request,
         form=form,
-        title=f"{action.replace('_', ' ').title()} — {title}",
+        title=f"{LABELS.get(action, action.title())} · {title}",
         submit_url=reverse(
             "dashboard:management_action",
             args=[section, pk, action],
@@ -716,8 +810,11 @@ def management_action(request, section, pk, action):
             "dashboard/administrator/management/form.html"
         ),
         context={
-            "dashboard_role": "administrator",
+            "dashboard_role": get_dashboard_role(request.user),
             "active_page": section,
             "back_url": back_url,
+            "target": item,
+            "section": section,
+            "operation": record_actions(section, [action])[0],
         },
     )

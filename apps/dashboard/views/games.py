@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import (
 )
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
+from django.db.models import Count
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -32,7 +33,10 @@ from ..services.management import (
 @permission_required("games.view_game", raise_exception=True)
 @require_GET
 def game_list(request):
-    games = Game.objects.all().order_by("name")
+    games = Game.objects.annotate(
+        team_count=Count("teams", distinct=True),
+        tournament_count=Count("tournaments", distinct=True),
+    ).order_by("name")
 
     search = request.GET.get("q", "").strip()[:100]
     status = request.GET.get("status", "")

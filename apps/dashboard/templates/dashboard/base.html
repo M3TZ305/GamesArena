@@ -31,11 +31,13 @@
     <link rel="stylesheet"
           href="{% static 'dashboard/css/dashboard.css' %}">
 
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+    <link rel="stylesheet" href="{% static 'dashboard/css/workspace.css' %}">
     {% block extra_css %}{% endblock %}
 
 </head>
 
-<body class="dashboard-body">
+<body class="dashboard-body" data-workspace-user="{{ user.pk }}" data-space="{{ space }}">
 
     <div class="dashboard-shell">
 
@@ -80,6 +82,13 @@
 
     {% block extra_js %}{% endblock %}
 
+    <dialog class="ws-drawer" id="ws-drawer" aria-label="Record details"></dialog>
+    <dialog class="ws-finder" id="ws-finder" aria-label="Search dashboard">
+        <div class="ws-between mb-3"><h2>Search workspace</h2><button class="btn-close" aria-label="Close" data-close-drawer></button></div>
+        <input type="search" class="form-control" aria-label="Search" autofocus placeholder="Find a section or search records…">
+        <div class="ws-links"></div>
+    </dialog>
+    <script src="{% static 'dashboard/js/workspace.js' %}"></script>
 </body>
 
 </html>

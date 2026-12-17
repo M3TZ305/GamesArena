@@ -15,7 +15,7 @@
 <div class="ga-line"><h2>{% if request.GET.watching and user.is_authenticated %}My watchlist{% else %}Player cards{% endif %}</h2><span></span>{{ page.paginator.count }} players</div>
 <div class="th-grid">{% for card in page %}{% with player=card.user seat=card.user.teammembership_set.all.0 profile=card.user.game_profiles.all.0 %}
 <article class="th-card th-{{ profile.game.slug }}">
-<div class="th-cover">{% include "arena/art.html" with game=profile.game %}{% if seat %}{% include "teams/badge.html" with team=seat.team %}{% endif %}</div>
+<div class="th-cover">{% include "games/art.html" with game=profile.game %}{% if seat %}{% include "teams/badge.html" with team=seat.team %}{% endif %}</div>
 <div class="th-body">
 <div class="th-row">{% include "teams/avatar.html" %}<h2><a href="{{ card.get_absolute_url }}">{{ player.profile.gaming_name|default:player.username }}</a></h2>
 {% if seat.team.captain_id == player.pk %}<i class="bi bi-star-fill" title="Captain"></i>{% endif %}</div>

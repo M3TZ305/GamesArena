@@ -292,20 +292,9 @@
 
                 <div class="profile-avatar-preview"
                      data-image-preview="avatar"
-                     data-original="{% if profile.avatar %}{{ profile.avatar.url }}{% endif %}">
-
-                    <img alt="Avatar preview"
-                         {% if profile.avatar %}
-                             src="{{ profile.avatar.url }}"
-                         {% else %}
-                             hidden
-                         {% endif %}>
-
-                    <i class="bi bi-person-fill"
-                       data-image-placeholder
-                       {% if profile.avatar %}hidden{% endif %}>
-                    </i>
-
+                     data-original="{{ profile.avatar_url }}">
+                    <img alt="Avatar preview" src="{{ profile.avatar_url }}">
+                    <i class="bi bi-person-fill" data-image-placeholder hidden></i>
                 </div>
 
                 <div class="flex-grow-1">
@@ -326,21 +315,6 @@
                         {{ form.avatar.errors }}
                     </div>
 
-                    {% if profile.avatar %}
-
-                        <div class="form-check mt-2">
-
-                            {{ form.remove_avatar }}
-
-                            <label class="form-check-label"
-                                   for="{{ form.remove_avatar.id_for_label }}">
-                                Remove current avatar
-                            </label>
-
-                        </div>
-
-                    {% endif %}
-
                     <div class="profile-field-error"
                          data-error-for="remove_avatar">
                         {{ form.remove_avatar.errors }}
@@ -350,6 +324,7 @@
 
             </div>
 
+            {% include "accounts/avatar_picker.html" %}
         </div>
 
         <div class="profile-image-editor mt-4">

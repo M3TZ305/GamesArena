@@ -1,0 +1,3 @@
+<section class="ws-panel"><div class="ws-between"><h2>Start your first season</h2><b>{{ completed_steps }}/4 complete</b></div>
+<div class="ws-bar"><div style="width:{% widthratio completed_steps 4 100 %}%"></div></div>
+{% for label,done,href in onboarding %}<a class="ws-line" href="{{ href }}"><i class="bi {% if done %}bi-check-circle ws-icon green{% else %}bi-circle ws-icon{% endif %}"></i><strong>{{ label }}</strong>{% if done %}Done{% else %}Get started →{% endif %}</a>{% endfor %}</section>

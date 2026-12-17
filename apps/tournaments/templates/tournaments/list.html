@@ -9,7 +9,8 @@
 <section class="cup-reel" aria-label="Featured events">
 {% for event in slides %}
 <article class="cup-banner" data-slide {% if not forloop.first %}hidden{% endif %}>
-{% include "arena/art.html" with game=event.game banner=event.banner %}
+{% include "arena/poster.html" with game=event.game banner=event.banner only %}
+<div class="cup-copy">
 <div class="cup-kicker"><i class="bi bi-trophy-fill"></i> {% if event.entered %}Your competition{% else %}Featured{% endif %} &nbsp; / &nbsp; {{ event.game }} &nbsp; / &nbsp; {{ event.phase }}</div>
 <h2 title="{{ event }}">{{ event.display_title }}</h2>
 <div>{% include "tournaments/fee.html" %}{% if event.season_key %} · Local simulation{% endif %}</div>
@@ -17,6 +18,7 @@
 <div class="cup-facts"><div><small>{% if event.season_key %}Virtual {% endif %}Prize pool</small><b>{{ event.prize_pool|floatformat:"-2g" }} SAR</b></div><div>{% if event.accepting %}<small>Team slots left</small><b>{{ event.slots_left }}</b>{% else %}<small>Confirmed teams</small><b>{{ event.filled }} / {{ event.max_teams }}</b>{% endif %}</div>
 <div>{% if event.accepting %}<small>Registration closes in</small><b data-clock="{{ event.registration_end|date:'c' }}">{{ event.registration_end|date:"j M H:i" }}</b>{% elif event.phase == "Scheduled" %}<small>Opens in</small><b data-clock="{{ event.registration_start|date:'c' }}"></b>{% else %}<small>Start &middot; Riyadh</small><b>{{ event.start_date|date:"j M H:i" }}</b>{% endif %}</div></div>
 <div class="ga-actions">{% include "tournaments/cta.html" %}{% if event.cta != "View details" %}<a href="{{ event.get_absolute_url }}">View details &nearr;</a>{% endif %}</div>
+</div>
 </article>{% endfor %}
 {% if slides|length > 1 %}<div class="cup-pager"><button type="button" data-step="-1" aria-label="Previous tournament">&larr;</button><button data-pause aria-label="Pause rotation"><i class="bi bi-pause-fill"></i></button><button type="button" data-step="1" aria-label="Next tournament">&rarr;</button></div>{% endif %}
 </section>{% endif %}
@@ -43,7 +45,7 @@
 <div class="ga-line">{{ page.paginator.count }} tournaments<span></span>Riyadh time</div>
 <div class="ga-grid">{% for event in page %}
 <article class="ga-card">
-<div class="ga-cover">{% include "arena/art.html" with game=event.game banner=event.banner %}{% include "tournaments/save.html" with directory=True %}
+<div class="ga-cover">{% include "games/art.html" with game=event.game banner=event.banner only %}{% include "tournaments/save.html" with directory=True %}
 <span class="ga-pill state-{{ event.status }}">{% if event.accepting and event.filled >= event.max_teams %}Full{% else %}{{ event.phase }}{% endif %}</span></div>
 <div class="ga-body">
 <div class="cup-top"><small>{{ event.game }} &middot; {{ event.format_label }}</small><b>{{ event.prize_pool|floatformat:"-2g" }} SAR</b></div>

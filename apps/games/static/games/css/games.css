@@ -15,8 +15,6 @@
 .gx-reel,.gx-hero,.gx-card,.gx-cover {position:relative;isolation:isolate;overflow:hidden}
 .gx-reel,.gx>.gx-hero {margin:18px 0 30px;border-radius:18px;border:var(--rule)}
 .gx-hero {background:#06141f;color:white;--tone:#00e5e5;--arena-primary-contrast:#06141f}
-.gx-hero>:is(img,.gx-overwatch-art) {position:absolute;inset:0 0 0 auto;width:57%;height:100%;object-fit:contain;object-position:right center;z-index:-2}
-.gx-hero:after {content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 0% 130%,color-mix(in srgb,var(--glow) 35%,transparent),transparent 55%),linear-gradient(90deg,#06141f 43%,#06141fd9 46%,transparent 62%),linear-gradient(0deg,#06141fa6,transparent 46%)}
 .gx-copy {padding:clamp(26px,3.5vw,54px);max-width:64%}
 .gx-tag,.gx-body small {font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 .gx-tag span {display:inline-block;background:var(--glow);transform:skew(-18deg);width:6px;height:12px;margin-right:18px;box-shadow:9px 0 var(--glow)}
@@ -30,7 +28,7 @@
 .gx-switch {position:absolute;right:22px;bottom:22px;gap:8px}
 .gx .gx-switch button,.gx .gx-save button {border-radius:10px;background:#06141fc9;color:white;border:1px solid #fff6;overflow:hidden;padding:0;height:43px;width:43px}
 .gx .gx-switch button[data-pick] {width:76px}
-.gx-switch img {width:100%;height:100%;object-fit:cover}
+.gx-switch img {width:100%;height:100%;object-fit:contain}
 .gx .gx-switch button[aria-pressed=true] {border:2px solid #00e5e5;transform:translateY(-4px)}
 .gx-save {position:absolute;top:14px;right:14px;z-index:1}
 .gx .gx-save button[aria-pressed=true] {color:#00e5e5}
@@ -38,28 +36,16 @@
 .gx .ga-tabs {margin:24px 0 18px;scroll-margin-top:86px}
 .gx-strip {overflow-x:auto;padding:2px 2px 10px}
 .gx-strip a {background:var(--surface);color:var(--ink);padding:9px 22px 9px 9px;border:var(--rule);border-radius:12px;flex:none}
-.gx-strip img {width:80px;height:45px;object-fit:cover;border-radius:7px}
+.gx-strip img {width:80px;height:45px;object-fit:contain;border-radius:7px}
 .gx-strip small {display:block;margin:0}
 .gx-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .gx-card {display:flex;flex-direction:column;background:var(--surface);border-radius:16px;border:var(--rule);transition:.25s ease}
 .gx-card:hover,.gx-card:focus-within {border-color:var(--glow);box-shadow:0 8px 28px color-mix(in srgb,var(--glow) 17%,transparent);transform:translateY(-4px)}
 .gx-cover {display:block;aspect-ratio:16/9;background:linear-gradient(130deg,#07141e,var(--glow))}
 
-.gx-cover :is(img,.gx-overwatch-art) {display:block;width:100%;height:100%;object-fit:cover}
+.gx-cover :is(img,.gx-overwatch-art) {display:block;width:100%;height:100%;object-fit:contain}
 /* Preserve the original capsule edges beyond the high-resolution scene. */
 .gx-overwatch-art {overflow:hidden}
-@media(min-width:651px){
-    .gx-hero:has(>.gx-overwatch-art):after {
-        background:linear-gradient(90deg,#06141f 43%,transparent 49%),linear-gradient(0deg,#06141f80,transparent 25%);
-    }
-}
-.gx-lineup {
-    filter:brightness(.94);
-    mask-image:linear-gradient(to right,transparent,#000 2.5%),linear-gradient(to top,transparent,#000 7%);
-    mask-composite:intersect;
-    mask-origin:fill-box;
-    mask-clip:fill-box;
-}
 .gx-meta {display:flex;align-items:center;justify-content:space-between;gap:3px;margin:7px 0}
 .gx-meta .gx-save {position:static;margin:0}
 .gx .gx-meta .gx-save button {height:34px;width:34px;background:var(--arena-surface-hover);color:var(--ink);border:var(--rule)}
@@ -94,8 +80,6 @@
     .gx-copy {max-width:none;padding:20px 20px 22px}
     .gx-copy .ga-actions {gap:12px;margin-bottom:0}
     .gx-reel .gx-copy {padding-bottom:80px}
-    .gx-hero>:is(img,.gx-overwatch-art) {position:static;display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
-    .gx-hero:after {background:none}
     .gx-copy h1 {font-size:2rem}
     .gx-switch {left:19px;right:auto}
     .gx-tag {font-size:.63rem}
@@ -126,11 +110,8 @@
 .gx .gx-copy {padding:clamp(22px,2.6vw,36px)}
 .gx .gx-open {font-size:14px;color:var(--positive)}
 @media(min-width:901px) {
- .gx .gx-hero>img {object-fit:cover;object-position:center 35%}
  .gx .gx-reel .gx-hero {min-height:275px;display:flex;align-items:center}
  .gx .gx-reel .gx-hero[hidden] {display:none}
- .gx .gx-hero>.gx-overwatch-art {width:57%;right:0;background:linear-gradient(90deg,#06141f,#394355)}
- .gx .gx-reel .gx-hero:has(.gx-overwatch-art)::after {background:linear-gradient(90deg,#06141f 38%,#06141fbb 50%,transparent 68%)}
 }
 .gx .gx-copy .ga-actions {margin-top:16px;gap:14px}
 .gx .gx-copy p {margin-bottom:12px}
@@ -146,8 +127,6 @@
  .gx .gx-reel .gx-copy {max-width:100%;padding:20px 18px 64px}
  .gx .gx-switch {left:18px;right:auto;gap:6px}
  .gx .gx-switch button[data-pick] {width:clamp(38px,12vw,54px);height:38px}
- .gx .gx-hero>:is(img,.gx-overwatch-art) {position:absolute;inset:0;height:100%;width:100%;object-fit:cover;z-index:-2}
- .gx .gx-hero:after,.gx .gx-hero:has(>.gx-overwatch-art):after {background:linear-gradient(100deg,#051520fa,#07141ec7 54%,#07141e77)}
  .gx .gx-copy {max-width:none;padding:20px 18px}
  .gx .gx-copy .ga-actions {margin-bottom:0}
  .gx .gx-copy p {max-width:80%}
@@ -155,11 +134,22 @@
  .gx .gx-copy .gx-tag {padding-right:42px}
 }
 @media(max-width:700px){
- .gx .gx-card {display:grid;grid-template-columns:32% minmax(0,1fr)}
- .gx .gx-card .gx-cover {height:100%;aspect-ratio:auto}
- .gx .gx-body {padding:12px}
+ .gx .gx-grid {grid-template-columns:1fr;gap:18px}
+ .gx .gx-body {padding:16px}
  .gx .gx-body .gx-labels,.gx .gx-body>small {display:none}
  .gx .gx-card .gx-links {gap:10px;flex-wrap:wrap;margin-top:10px}
  .gx .gx-card .gx-formats {margin:8px 0}
  .gx .gx-card .gx-meta {margin-bottom:6px}
+}
+
+.gx .gx-grid .gx-cover {flex:none;width:100%;background:#081522}
+.gx .gx-reel .gx-copy {max-width:none;padding-bottom:76px}
+.gx .gx-copy {max-width:none;min-width:0}
+.gx .gx-switch {left:clamp(18px,2.6vw,36px);right:auto;max-width:calc(100% - 40px)}
+.gx .gx-switch button[data-pick] {width:clamp(42px,5.2vw,78px);height:auto;aspect-ratio:16/9}
+.gx .gx-switch button[data-pause] {flex:none;width:36px;height:36px}
+.gx .gx-switch img {display:block}
+@media(max-width:900px){
+ .gx .gx-copy p {max-width:none}
+ .gx .gx-switch button[data-pick] {width:clamp(36px,13vw,68px)}
 }

@@ -231,6 +231,10 @@ document.addEventListener("DOMContentLoaded", () => {
         releasePreview(name);
 
         let source = preview.dataset.original || "";
+        if (name === "avatar") {
+            const picked = fields.querySelector('[name="avatar_logo"]:checked + img');
+            if (picked) source = picked.src;
+        }
 
         if (removeField?.checked) {
             source = "";
@@ -342,6 +346,15 @@ document.addEventListener("DOMContentLoaded", () => {
         const field = event.target;
         const name = field.name;
 
+        if (name === "avatar_logo") {
+            getField("avatar").value = "";
+            clearFieldError("avatar");
+            updateImagePreview("avatar");
+        }
+        if (name === "avatar" && field.files.length) {
+            const picked = fields.querySelector('[name="avatar_logo"]:checked');
+            if (picked) picked.checked = false;
+        }
         if (imageSettings[name]) {
             clearFieldError(name);
 
@@ -494,6 +507,12 @@ document.addEventListener("DOMContentLoaded", () => {
             releaseAllPreviews();
 
             profileContent.innerHTML = data.profile_html;
+            const avatar = profileContent.querySelector(".profile-avatar img");
+            if (avatar) {
+                document.querySelectorAll("[data-account-avatar]").forEach(img => {
+                    img.src = avatar.src;
+                });
+            }
 
             savedFieldsHTML = data.fields_html;
             fields.innerHTML = savedFieldsHTML;

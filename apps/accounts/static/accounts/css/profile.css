@@ -694,3 +694,12 @@
         animation-duration: 0.01ms !important;
     }
 }
+.profile-cover:has(img[src*="/season/covers/"]) {
+    height:auto;
+    aspect-ratio:3/1;
+    background:linear-gradient(110deg,#071521,#133749);
+}
+.profile-cover img[src*="/season/covers/"] {object-fit:contain;object-position:right}
+@media(max-width:700px) {
+    .profile-cover:has(img[src*="/season/covers/"]) {aspect-ratio:16/9}
+}

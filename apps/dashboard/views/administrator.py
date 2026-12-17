@@ -1,49 +1,36 @@
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
-from apps.accounts.models import OrganizerApplication
+from ..permissions import dashboard_role_required, get_dashboard_role
+from ..services import workspace
+from .workspaces import moderator
 
-from ..permissions import dashboard_role_required
-from ..services.statistics import (
-    get_administrator_statistics,
-    get_user_growth,
-)
+
+@never_cache
+@login_required
+@require_GET
+@dashboard_role_required("administrator", "moderator")
+def overview(request):
+    if get_dashboard_role(request.user) == "moderator":
+        return moderator(request)
+    data = workspace.overview(request.user)
+    if request.user.has_perm("tournaments.view_tournamentregistration"):
+        data.update(workspace.analytics(request))
+    return render(request, "dashboard/administrator/overview.html", {
+        "dashboard_role": get_dashboard_role(request.user), "active_page": "overview",
+        "page_title": "Overview", **data,
+    })
 
 
 @never_cache
 @login_required
 @require_GET
 @dashboard_role_required("administrator")
-def overview(request):
-    stats = get_administrator_statistics()
-
-    can_review = request.user.has_perm(
-        "accounts.review_organizer_application"
-    )
-
-    applications = []
-
-    if can_review:
-        applications = (
-            OrganizerApplication.objects.filter(
-                status=OrganizerApplication.Status.PENDING,
-            )
-            .select_related("user")
-            .order_by("-created_at")[:5]
-        )
-
-    return render(
-        request,
-        "dashboard/administrator/overview.html",
-        {
-            "dashboard_role": "administrator",
-            "active_page": "overview",
-            "page_title": "Overview",
-            "stats": stats,
-            "user_growth": get_user_growth(),
-            "applications": applications,
-            "can_review": can_review,
-        },
-    )
+@permission_required("tournaments.view_tournamentregistration", raise_exception=True)
+def analytics(request):
+    return render(request, "dashboard/administrator/overview.html", {
+        "dashboard_role": get_dashboard_role(request.user), "active_page": "analytics",
+        "page_title": "Analytics", **workspace.analytics(request),
+    })

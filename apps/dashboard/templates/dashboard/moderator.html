@@ -1,0 +1,17 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="dashboard-page-heading"><div><h1>Moderation center</h1><p>Review reports and disputed results. Temporary bans are limited to seven days.</p></div></div>
+{% include "dashboard/includes/metrics.html" %}
+<div class="ws-split">
+{% if perms.dashboard.view_report %}
+<section class="ws-panel"><div class="ws-between"><h2>Open reports</h2><a href="{% url 'dashboard:management_list' 'reports' %}?status=open">View queue →</a></div>
+{% for row in reports %}<a class="ws-line" data-drawer href="{% url 'dashboard:record' 'reports' row.pk %}"><i class="bi bi-flag ws-icon gold"></i><strong>{{ row.subject }}<small>#{{ row.pk }} · {{ row.created_at|timesince }} ago</small></strong>Review →</a>{% empty %}<p class="ws-empty">No open reports.</p>{% endfor %}</section>
+{% endif %}
+{% if perms.tournaments.view_contest %}
+<section class="ws-panel"><div class="ws-between"><h2>Match disputes</h2><a href="{% url 'dashboard:management_list' 'matches' %}?status=disputed">View queue →</a></div>
+{% for row in disputes %}<a class="ws-line" data-drawer href="{% url 'dashboard:record' 'matches' row.pk %}"><strong>{{ row.left.team.name }} vs {{ row.right.team.name }}<small>{{ row.tournament.display_title }} · {{ row.label }}</small></strong>Review →</a>{% empty %}<p class="ws-empty">No disputed results.</p>{% endfor %}</section>
+{% endif %}
+</div>
+<section class="ws-panel ws-wide" id="my-actions"><h2>My recent actions</h2>
+{% for log in history %}<div class="ws-line"><i class="bi bi-clock-history"></i><strong>{{ log.label }}<small>{{ log.target_type }} #{{ log.target_id }}</small></strong>{{ log.created_at|date:"j M · H:i" }}</div>{% empty %}<p class="ws-empty">Your moderation decisions will appear here.</p>{% endfor %}</section>
+{% endblock %}

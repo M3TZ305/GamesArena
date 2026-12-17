@@ -9,7 +9,7 @@
 <section class="gx-reel" aria-label="Featured games">
 {% for game in slides %}{% include "games/banner.html" with directory=True %}{% endfor %}
 {% if slides|length > 1 %}<div class="gx-switch">
-{% for game in slides %}<button type="button" data-pick="{{ forloop.counter0 }}" aria-label="Show {{ game }}" aria-pressed="{{ forloop.first|yesno:'true,false' }}">{% include "arena/art.html" %}</button>{% endfor %}
+{% for game in slides %}<button type="button" data-pick="{{ forloop.counter0 }}" aria-label="Show {{ game }}" aria-pressed="{{ forloop.first|yesno:'true,false' }}">{% include "arena/art.html" with thumbnail=True %}</button>{% endfor %}
 <button type="button" data-pause aria-label="Pause slideshow"><i class="bi bi-pause-fill"></i></button>
 </div>{% endif %}</section>
 {% endif %}
@@ -41,7 +41,7 @@
 <div class="ga-actions utility"><a href="{% url 'games:compare' %}"><i class="bi bi-bar-chart"></i> Compare games</a>
 {% if recent %}<small>Recently viewed</small>{% for g in recent %}<a href="{{ g.get_absolute_url }}">{{ g }}</a>{% endfor %}{% endif %}</div>
 {% if favorites %}<h2>Favorites</h2><div class="gx-strip">
-{% for game in favorites %}<a href="{{ game.get_absolute_url }}">{% include "arena/art.html" %}<div>{{ game }}<small>{{ game.member_label }} · {{ game.open_count }} open</small></div></a>{% endfor %}
+{% for game in favorites %}<a href="{{ game.get_absolute_url }}">{% include "arena/art.html" with thumbnail=True %}<div>{{ game }}<small>{{ game.member_label }} · {{ game.open_count }} open</small></div></a>{% endfor %}
 </div>{% endif %}
 {% if updates or suggested %}<div class="ga-columns">
 {% if updates %}<section class="ga-box"><h2>What's new in your games</h2>

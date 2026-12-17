@@ -91,11 +91,11 @@ class UsernameOrEmailBackend(ModelBackend):
         ):
             return permissions
 
-        overrides = user_obj.permission_overrides.values_list(
-            "permission__content_type__app_label",
-            "permission__codename",
-            "effect",
-        )
+        overrides = getattr(user_obj, "_dashboard_overrides", None)
+        if overrides is None:
+            overrides = user_obj.permission_overrides.values_list(
+                "permission__content_type__app_label", "permission__codename", "effect",
+            )
 
         for app_label, codename, effect in overrides:
 

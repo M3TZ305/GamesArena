@@ -1,3 +1,63 @@
-from django.test import TestCase
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
-# Create your tests here.
+from django.contrib.staticfiles import finders
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase
+from django.urls import reverse
+
+from .forms import RegisterForm
+from .models import Profile, User
+
+
+class AvatarTests(TestCase):
+    data = dict(first_name="Test", last_name="Gamer", username="gamingexample",
+                email="player@example.org", date_of_birth="2000-01-01",
+                password1="Rock!9991blue", password2="Rock!9991blue", accept_terms="on")
+
+    def test_all_icons_and_fallback(self):
+        response = self.client.get(reverse("accounts:register"))
+        self.assertContains(response, 'name="avatar_logo"', count=11)
+        for key, _ in Profile.LOGOS:
+            self.assertTrue(finders.find(f"accounts/avatars/{key}.png"))
+        user = User.objects.create_user("other", email="other@example.org")
+        self.assertTrue(user.profile.avatar_url.endswith("/avatars/default.png"))
+        form = RegisterForm(self.data)
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.save().profile.avatar_logo, "default")
+
+    @patch("apps.accounts.registration_views.send_verification_otp", return_value=1)
+    def test_choice_survives_pending_verification(self, send):
+        response = self.client.post(reverse("accounts:register"), dict(self.data, avatar_logo="wolf"))
+        self.assertEqual(response.status_code, 302)
+        user = User.objects.get(username=self.data["username"])
+        self.assertFalse(user.is_active)
+        self.assertTrue(user.profile.avatar_url.endswith("/wolf.png"))
+
+    def test_reject_invalid_files_and_logos(self):
+        form = RegisterForm(dict(self.data, avatar_logo="../oops"),
+                            {"avatar": SimpleUploadedFile("bad.png", b"no")})
+        self.assertIn("avatar_logo", form.errors)
+        self.assertIn("avatar", form.errors)
+
+    def test_upload_and_switch_to_logo(self):
+        with TemporaryDirectory() as folder, self.settings(MEDIA_ROOT=folder):
+            upload = SimpleUploadedFile("icon.png", Path(finders.find("accounts/avatars/wolf.png")).read_bytes(),
+                                        "image/png")
+            form = RegisterForm(dict(self.data, avatar_logo="rose"), {"avatar": upload})
+            self.assertTrue(form.is_valid(), form.errors)
+            user = form.save()
+            user.refresh_from_db()
+            self.assertTrue(user.profile.avatar)
+            user.is_active = True
+            user.save()
+            self.client.force_login(user)
+            for key in ("frost", "default"):
+                response = self.client.post(reverse("accounts:edit_profile"),
+                                            dict(first_name="Test", last_name="Gamer", avatar_logo=key),
+                                            HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+                self.assertEqual(response.status_code, 200)
+                user.refresh_from_db()
+                self.assertFalse(user.profile.avatar)
+                self.assertTrue(user.profile.avatar_url.endswith(f"/{key}.png"))

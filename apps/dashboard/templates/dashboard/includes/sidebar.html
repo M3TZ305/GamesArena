@@ -9,15 +9,7 @@
 
             {% include "includes/brand.html" only %}
 
-            <span id="dashboardSidebarTitle">
-
-                {% if dashboard_role == "administrator" %}
-                    Administration
-                {% else %}
-                    Player Center
-                {% endif %}
-
-            </span>
+            <span id="dashboardSidebarTitle">{{ space_label }}</span>
 
         </div>
 
@@ -37,125 +29,9 @@
             WORKSPACE
         </span>
 
-        {% if dashboard_role == "administrator" %}
-
-            <a href="{% url 'dashboard:administrator' %}"
-               class="dashboard-nav-link {% if active_page == 'overview' %}active{% endif %}">
-
-                <i class="bi bi-grid"></i>
-                <span>Overview</span>
-
-            </a>
-
-            {% include "dashboard/includes/admin_navigation.html" %}
-
-        {% else %}
-
-            <a href="{% url 'dashboard:player' %}"
-               class="dashboard-nav-link">
-
-                <i class="bi bi-grid"></i>
-                <span>Overview</span>
-
-            </a>
-
-            {% if dashboard_role == "organizer" and perms.tournaments.add_tournament %}
-
-                <a href="{% url 'dashboard:organizer' %}"
-                   class="dashboard-nav-link">
-
-                    <i class="bi bi-trophy"></i>
-                    <span>Organizer Dashboard</span>
-
-                </a>
-
-            {% endif %}
-
-            <span class="dashboard-nav-label">
-                PLATFORM
-            </span>
-
-            <a href="{% url 'games:list' %}"
-               class="dashboard-nav-link">
-
-                <i class="bi bi-controller"></i>
-                <span>Games</span>
-
-            </a>
-
-            <a href="{% url 'teams:list' %}"
-               class="dashboard-nav-link">
-
-                <i class="bi bi-people"></i>
-                <span>Teams</span>
-
-            </a>
-
-            <a href="{% url 'tournaments:list' %}"
-               class="dashboard-nav-link">
-
-                <i class="bi bi-trophy"></i>
-                <span>Tournaments</span>
-
-            </a>
-
-        {% endif %}
-
-        <span class="dashboard-nav-label">
-            ACCOUNT
-        </span>
-
-        <a href="{% url 'accounts:profile' %}"
-           class="dashboard-nav-link">
-
-            <i class="bi bi-person"></i>
-            <span>My Profile</span>
-
-        </a>
-
-        <a href="{% url 'notifications:list' %}"
-           class="dashboard-nav-link">
-
-            <i class="bi bi-bell"></i>
-            <span>My Notifications</span>
-
-        </a>
-
-        <a href="{% url 'accounts:password_change' %}"
-           class="dashboard-nav-link">
-
-            <i class="bi bi-shield-check"></i>
-            <span>Account Security</span>
-
-        </a>
-
+        {% include "dashboard/includes/role_nav.html" %}
     </nav>
-
     <div class="dashboard-sidebar-bottom">
-
-        <a href="{% url 'main:home' %}"
-           class="dashboard-nav-link">
-
-            <i class="bi bi-box-arrow-up-right"></i>
-            <span>Back to Website</span>
-
-        </a>
-
-        <form method="post"
-              action="{% url 'accounts:logout' %}">
-
-            {% csrf_token %}
-
-            <button type="submit"
-                    class="dashboard-nav-link dashboard-logout">
-
-                <i class="bi bi-box-arrow-right"></i>
-                <span>Logout</span>
-
-            </button>
-
-        </form>
-
+        <a href="{% url 'main:home' %}" class="dashboard-nav-link"><i class="bi bi-box-arrow-up-right"></i><span>Back to website</span></a>
     </div>
-
 </aside>

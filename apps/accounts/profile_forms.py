@@ -8,6 +8,7 @@ from django import forms
 from django.core.files.base import ContentFile
 from PIL import Image, ImageOps
 
+from .models import Profile
 from apps.notifications.forms import NotificationPreferencesForm
 from apps.notifications.services.in_app import get_preferences
 
@@ -153,6 +154,7 @@ class ProfileEditForm(NotificationPreferencesForm):
         }),
     )
 
+    avatar_logo = forms.ChoiceField(choices=Profile.LOGOS, required=False)
     avatar = forms.FileField(
         required=False,
         label="Profile picture",
@@ -195,6 +197,7 @@ class ProfileEditForm(NotificationPreferencesForm):
             "country": profile.country,
             "bio": profile.bio,
             "gaming_name": profile.gaming_name,
+            "avatar_logo": "" if profile.avatar else profile.avatar_logo,
             "discord_username": profile.discord_username,
             "steam_profile": profile.steam_profile,
             "public_profile": bool(card and card.public),
@@ -330,11 +333,12 @@ class ProfileEditForm(NotificationPreferencesForm):
         for field in fields:
             setattr(self.profile, field, data[field])
 
-        if data["remove_avatar"]:
-            self.profile.avatar = ""
-
-        elif data.get("avatar"):
+        if data.get("avatar"):
             self.profile.avatar = data["avatar"]
+            self.profile.avatar_logo = "default"
+        elif data["remove_avatar"] or data.get("avatar_logo"):
+            self.profile.avatar = ""
+            self.profile.avatar_logo = "default" if data["remove_avatar"] else data["avatar_logo"]
 
         if data["remove_cover"]:
             self.profile.cover_image = ""

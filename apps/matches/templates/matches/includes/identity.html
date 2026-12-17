@@ -22,19 +22,7 @@
 
         {% else %}
 
-            {% if entry.user.profile.avatar %}
-
-                <img src="{{ entry.user.profile.avatar.url }}"
-                     alt=""
-                     loading="lazy">
-
-            {% elif entry.demo_index %}
-                {% portrait entry.demo_index %}
-            {% else %}
-
-                <i class="bi bi-person"></i>
-
-            {% endif %}
+            <img src="{{ entry.user.profile.avatar_url }}" alt="" loading="lazy">
 
         {% endif %}
 

@@ -1,0 +1,32 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="dashboard-page-heading">
+<div><h1>Tournament control</h1><p>{{ event.display_title|default:"All tournaments" }} · {{ selection|title }}</p></div>
+{% if choices %}<form method="get" class="ws-select"><select name="event" aria-label="Tournament" class="form-select"><option value="">All tournaments</option>
+{% for row in choices %}<option value="{{ row.slug }}" {% if event.pk == row.pk %}selected{% endif %}>{{ row.display_title }} · {{ row.start_date|date:"j M Y" }}</option>{% endfor %}</select><button class="btn btn-primary">Switch</button></form>{% endif %}
+</div>
+{% include "dashboard/includes/metrics.html" %}
+{% if event %}
+<section class="ws-panel ws-wide">
+<div class="ws-between"><h2>{{ event.display_title }}</h2><span class="ws-badge">{{ event.health }}</span></div>
+<p>{{ event.game.name }} · {{ event.start_date|date:"j M Y, H:i T" }} · {{ event.prize_pool|floatformat:"-2g" }} SAR</p>
+<div class="ws-buttons">{% for anchor,label,icon in panels %}<a class="btn btn-outline-secondary btn-sm" href="{{ event.get_absolute_url }}#{{ anchor }}"><i class="bi bi-{{ icon }}"></i> {{ label }}</a>{% endfor %}
+<a href="{% url 'tournaments:export' event.slug %}" class="btn btn-outline-secondary btn-sm">Export CSV</a></div>
+</section>
+<div class="ws-split">
+<section class="ws-panel"><h2>Readiness</h2>
+{% for label,ok,anchor in checks %}<a class="ws-line" href="{{ event.get_absolute_url }}#{{ anchor }}"><i class="bi {% if ok %}bi-check-circle ws-icon green{% else %}bi-exclamation-triangle ws-icon gold{% endif %}"></i><strong>{{ label }}</strong>{% if ok %}Complete{% else %}Review →{% endif %}</a>
+{% empty %}<p>{{ event.get_status_display }} · No pre-start checks required.</p>{% endfor %}</section>
+<section id="desk" class="ws-panel"><h2>Registration desk</h2>
+{% for row in desk %}<a class="ws-line" href="{{ event.get_absolute_url }}#manage"><strong>{{ row.team.name }}<small>{{ row.get_status_display }}</small></strong>{% if row.status == 'pending' %}Review →{% elif row.checked_in_at %}Checked in{% elif event.check_in_start %}Not checked in{% endif %}</a>{% empty %}<p class="ws-empty">No entries to show.</p>{% endfor %}</section></div>
+{% else %}
+<div class="ws-between my-4"><h2>My tournaments</h2><a href="{% url 'tournaments:list' %}?scope=hosting">Open catalog →</a></div>
+{% include "dashboard/includes/events.html" with events=page_obj %}
+{% include "dashboard/includes/pagination.html" %}
+{% endif %}
+<section id="insights" class="ws-panel ws-wide"><h2>My analytics</h2>
+<p>Confirmed entries · {{ numbers.accepted }} / {{ numbers.total }} registrations</p>
+<div class="ws-bar"><div style="width:{% widthratio numbers.accepted numbers.total 100 %}%"></div></div>
+<div class="ws-between mt-3"><span>{{ numbers.attended }} checked in</span><span>{{ numbers.teams }} distinct teams</span><span>{{ numbers.waitlist }} waitlisted</span></div>
+</section>
+{% endblock %}

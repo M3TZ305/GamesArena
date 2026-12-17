@@ -1,4 +1,5 @@
 from django.urls import path
+from .views import records, workspaces
 
 from .views import (
     administrator,
@@ -13,6 +14,11 @@ from .views import (
 app_name = "dashboard"
 
 urlpatterns = [
+    path("moderation/", workspaces.moderator, name="moderator"),
+    path("captain/", workspaces.captain, name="captain"),
+    path("reports/", records.report, name="report"),
+    path("administrator/record/<str:section>/<int:pk>/", records.record, name="record"),
+    path("administrator/analytics/", administrator.analytics, name="analytics"),
 
     path(
         "",

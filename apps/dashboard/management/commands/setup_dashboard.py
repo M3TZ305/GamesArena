@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.db import transaction
 from django.contrib.auth.models import Group, Permission
 from django.core.management.base import BaseCommand
 
@@ -9,6 +10,7 @@ class Command(BaseCommand):
 
     help = "Configure Administrator Dashboard permissions"
 
+    @transaction.atomic
     def handle(self, *args, **options):
 
         administrator, _ = Group.objects.get_or_create(
@@ -24,13 +26,8 @@ class Command(BaseCommand):
                 "view_organizerapplication",
                 "change_organizerapplication",
                 "review_organizer_application",
-                "view_permissionoverride",
             ],
 
-            "auth": [
-                "view_group",
-                "view_permission",
-            ],
 
             "games": [
                 "view_game",
@@ -78,10 +75,23 @@ class Command(BaseCommand):
 
             "dashboard": [
                 "view_auditlog",
-                "view_platformsettings",
-                "change_platformsettings",
+                "view_report", "change_report", "suspend_account", "end_sessions",
+                "send_reset", "cancel_event",
+                "resolve_dispute",
+
             ],
         }
+
+        # Only replace the untouched migration defaults on an unused group.
+        sensitive = {"disband_team", "permanent_ban", "export_records"}
+        initial = {("dashboard", key) for key in sensitive | (set(permissions["dashboard"]) - {"view_auditlog"})}
+        organizer = {("accounts", key) for key in permissions["accounts"] if "organizer" in key}
+        current = set(administrator.permissions.values_list("content_type__app_label", "codename"))
+        if current in (initial, initial | organizer) and not administrator.user_set.exists():
+            legacy = administrator.permissions.filter(
+                content_type__app_label="dashboard", codename__in=sensitive,
+            )
+            administrator.permissions.remove(*legacy)
 
         for app_label, codenames in permissions.items():
 

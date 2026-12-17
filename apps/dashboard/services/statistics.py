@@ -5,10 +5,8 @@ from django.db.models import Count, Q
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
-from apps.accounts.models import OrganizerApplication
-from apps.games.models import Game
 from apps.notifications.services.in_app import get_unread_count
-from apps.teams.models import Team, TeamRequest
+from apps.teams.models import TeamRequest
 from apps.tournaments.models import (
     Tournament,
     TournamentRegistration,
@@ -55,123 +53,39 @@ def get_user_growth(days=7):
     return result
 
 
-def get_administrator_statistics():
-    User = get_user_model()
-
-    users = User.objects.aggregate(
-        total=Count("pk"),
-
-        active=Count(
-            "pk",
-            filter=Q(is_active=True),
-        ),
-
-        inactive=Count(
-            "pk",
-            filter=Q(is_active=False),
-        ),
+def account_summary():
+    users = get_user_model().objects
+    return users.aggregate(
+        total=Count("pk", distinct=True),
+        enabled=Count("pk", filter=Q(is_active=True), distinct=True),
+        inactive=Count("pk", filter=Q(is_active=False), distinct=True),
+        players=Count("pk", filter=Q(groups__name="Player", is_active=True), distinct=True),
+        organizers=Count("pk", filter=Q(groups__name="Organizers", is_active=True), distinct=True),
+        administrators=Count("pk", filter=(
+            Q(is_superuser=True) | Q(groups__name="Administrator")
+        ) & Q(is_active=True), distinct=True),
     )
-
-    return {
-        "total_users": users["total"],
-        "active_users": users["active"],
-        "inactive_users": users["inactive"],
-
-        "players": User.objects.filter(
-            groups__name="Player",
-            is_active=True,
-        ).count(),
-
-        "organizers": User.objects.filter(
-            groups__name="Organizers",
-            is_active=True,
-        ).count(),
-
-        "administrators": User.objects.filter(
-            Q(is_superuser=True)
-            | Q(groups__name="Administrator"),
-            is_active=True,
-        ).distinct().count(),
-
-        "games": Game.objects.filter(
-            is_active=True
-        ).count(),
-
-        "teams": Team.objects.count(),
-
-        "tournaments": Tournament.objects.exclude(
-            status=Tournament.Status.DRAFT,
-        ).count(),
-
-        "ongoing_tournaments": Tournament.objects.filter(
-            status=Tournament.Status.ONGOING,
-        ).count(),
-
-        "pending_applications": (
-            OrganizerApplication.objects.filter(
-                status=OrganizerApplication.Status.PENDING,
-            ).count()
-        ),
-    }
 
 
 def get_player_statistics(user):
-    entries = TournamentRegistration.objects.filter(
-        Q(team__members=user)
-        | Q(lineup__player=user),
-        status=TournamentRegistration.Status.ACCEPTED,
-    ).distinct()
-
-    upcoming = entries.filter(
-        tournament__start_date__gte=timezone.now(),
-        tournament__status__in=[
-            Tournament.Status.OPEN,
-            Tournament.Status.CLOSED,
-        ],
+    # Count only confirmed lineups, not every event of a player's current team.
+    finished = Q(tournament__status="completed")
+    stats = TournamentRegistration.objects.filter(
+        lineup__player=user, tournament__is_suspended=False, status="accepted",
+    ).aggregate(
+        entries=Count("pk"),
+        upcoming_tournaments=Count("tournament", distinct=True, filter=Q(
+            tournament__start_date__gte=timezone.now(), tournament__status__in=["open", "closed"])),
+        active_tournaments=Count("tournament", distinct=True, filter=Q(tournament__status="ongoing")),
+        finished=Count("pk", filter=finished),
+        wins=Count("pk", filter=finished & Q(placement=1)),
+        podiums=Count("pk", filter=finished & Q(placement__range=(1, 3))),
     )
-
-    active = entries.filter(
-        tournament__status=Tournament.Status.ONGOING,
-    )
-
-    invitations = TeamRequest.objects.filter(
-        user=user,
-        kind=TeamRequest.Kind.INVITE,
-        status=TeamRequest.Status.PENDING,
-    )
-
-    join_requests = TeamRequest.objects.filter(
-        team__captain=user,
-        kind=TeamRequest.Kind.JOIN,
-        status=TeamRequest.Status.PENDING,
-    )
-
-    return {
-        "teams": user.teams.count(),
-
-        "upcoming_tournaments": (
-            upcoming.order_by()
-            .values("tournament_id")
-            .distinct()
-            .count()
-        ),
-
-        "active_tournaments": (
-            active.order_by()
-            .values("tournament_id")
-            .distinct()
-            .count()
-        ),
-
-        "pending_invitations": invitations.count(),
-
-        "pending_join_requests": join_requests.count(),
-
-        "saved_games": user.saved_games.count(),
-
-        "saved_teams": user.saved_teams.count(),
-
-        "saved_tournaments": user.saved_events.count(),
-
-        "unread_notifications": get_unread_count(user),
-    }
+    stats.update(TeamRequest.objects.filter(
+        Q(user=user, kind="invite") | Q(team__captain=user, kind="join"), status="pending",
+    ).aggregate(
+        pending_invitations=Count("pk", filter=Q(kind="invite")),
+        pending_join_requests=Count("pk", filter=Q(kind="join")),
+    ))
+    stats["unread_notifications"] = get_unread_count(user)
+    return stats

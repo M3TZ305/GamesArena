@@ -71,11 +71,51 @@ document.addEventListener("DOMContentLoaded", () => {
         "homeHeroToggle"
     );
 
+    const intro = document.getElementById("homeIntro");
+    const watch = document.querySelector(".home-intro-trigger");
+    let carousel;
+    let playing = !motion.matches;
+
+    if (watch && intro?.showModal) {
+        const video = intro.querySelector("video");
+        const error = intro.querySelector("[role=status]");
+        watch.hidden = false;
+        watch.addEventListener("click", () => {
+            const light = document.documentElement.dataset.bsTheme === "light";
+            error.hidden = true;
+            video.hidden = false;
+            intro.showModal();
+            video.src = light ? video.dataset.light : video.dataset.dark;
+            // Native controls remain available if autoplay is restricted.
+            video.play().catch(() => {});
+        });
+        video.addEventListener("error", () => {
+            if (!intro.open) return;
+            video.hidden = true;
+            error.hidden = false;
+        });
+        video.addEventListener("ended", () => intro.close());
+        intro.querySelector("button").addEventListener("click", () => intro.close());
+        intro.addEventListener("click", event => {
+            if (event.target === intro) intro.close();
+        });
+        // Follow the actual dialog state, including Escape and rapid reopening.
+        const visibility = new MutationObserver(() => {
+            if (!intro.open) {
+                video.pause();
+                video.removeAttribute("src");
+                video.load();
+            }
+            if (carousel) updateToggle();
+        });
+        visibility.observe(intro, {attributes: true, attributeFilter: ["open"]});
+    }
+
     if (!hero || !toggle || !window.bootstrap) {
         return;
     }
 
-    const carousel = new bootstrap.Carousel(hero, {
+    carousel = new bootstrap.Carousel(hero, {
         interval: 6500,
         ride: false,
         pause: false,
@@ -83,11 +123,11 @@ document.addEventListener("DOMContentLoaded", () => {
         wrap: true
     });
 
-    let playing = !motion.matches;
-
     function updateToggle() {
-
-        hero.classList.toggle("paused", !playing);
+        const active = playing && !intro?.open;
+        if (active) carousel.cycle();
+        else carousel.pause();
+        hero.classList.toggle("paused", !active);
         toggle.innerHTML = playing
             ? '<i class="bi bi-pause-fill"></i>'
             : '<i class="bi bi-play-fill"></i>';
@@ -101,10 +141,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
-    if (playing) {
-        carousel.cycle();
-    }
-
     toggle.hidden = false;
 
     updateToggle();
@@ -112,12 +148,6 @@ document.addEventListener("DOMContentLoaded", () => {
     toggle.addEventListener("click", () => {
 
         playing = !playing;
-
-        if (playing) {
-            carousel.cycle();
-        } else {
-            carousel.pause();
-        }
 
         updateToggle();
 
@@ -127,7 +157,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (event.matches) {
             playing = false;
-            carousel.pause();
             updateToggle();
         }
 

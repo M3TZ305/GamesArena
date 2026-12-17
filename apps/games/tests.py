@@ -1,9 +1,13 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
+from django.contrib.staticfiles import finders
 from django.core.management import call_command
+from django.template.loader import render_to_string
+from PIL import Image
 from django.test import TestCase
 from django.urls import reverse
 
+from .catalog import SOURCES
 from .models import Game
 
 
@@ -203,3 +207,28 @@ class GameHubTests(TestCase):
         self.assertNotContains(self.client.get("/games/?size=6"), "fortnite.jpeg")
         for tab in ["overview", "teams", "tournaments", "players", "info", "leaders", "champions"]:
             self.assertEqual(self.client.get("/games/overwatch/", {"tab": tab}).status_code, 200)
+
+
+class PosterTests(TestCase):
+    def test_official_art_dimensions(self):
+        for slug in SOURCES:
+            game = Game(slug=slug)
+            with self.subTest(slug=slug), Image.open(finders.find(game.art)) as base:
+                self.assertAlmostEqual(base.width / base.height, 16 / 9, delta=0.14)
+                if game.responsive_art:
+                    width, path, hd_width = game.responsive_art
+                    self.assertEqual(base.width, width)
+                    with Image.open(finders.find(path)) as hd:
+                        self.assertEqual(hd.width, hd_width)
+                        self.assertGreater(hd.width, base.width)
+                        self.assertAlmostEqual(base.width / base.height, hd.width / hd.height, delta=0.01)
+
+    def test_custom_poster_takes_priority(self):
+        for slug in ("overwatch", "counter-strike-2", "valorant"):
+            game = Game(slug=slug, cover="games/custom.png")
+            html = render_to_string("arena/poster.html", {"game": game})
+            self.assertIn("custom.png", html)
+            self.assertNotIn("games/art/", html)
+            html = render_to_string("arena/poster.html", {"game": game, "banner": {"url": "/event.png"}})
+            self.assertIn("/event.png", html)
+            self.assertNotIn("custom.png", html)

@@ -9,6 +9,15 @@ from .models import OrganizerApplication, Profile, User
 
 
 class RegisterForm(UserCreationForm):
+    avatar_logo = forms.ChoiceField(choices=Profile.LOGOS, required=False, initial="default")
+    avatar = forms.FileField(required=False, widget=forms.FileInput(attrs={
+        "accept": "image/jpeg,image/png,image/webp", "class": "form-control",
+    }))
+
+    def clean_avatar(self):
+        from .profile_forms import prepare_image
+        return prepare_image(self.cleaned_data.get("avatar"), max_mb=2, dimensions=(1024, 1024))
+
     first_name = forms.CharField(min_length=2, max_length=30)
     last_name = forms.CharField(min_length=2, max_length=30)
 
@@ -140,6 +149,9 @@ class RegisterForm(UserCreationForm):
                 user=user,
                 defaults={
                     "date_of_birth": self.cleaned_data["date_of_birth"],
+                    "avatar": self.cleaned_data.get("avatar") or "",
+                    "avatar_logo": ("default" if self.cleaned_data.get("avatar")
+                                    else self.cleaned_data.get("avatar_logo") or "default"),
                 },
             )
 

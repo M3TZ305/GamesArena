@@ -1,8 +1,8 @@
 <article class="notice-item {{ n.priority }} {% if not n.is_read %}fresh{% endif %}">
 {% if not compact %}<input form="selectedNotices" type="checkbox" name="selected" value="{{ n.pk }}" aria-label="Select {{ n.title }}">{% endif %}
 <span class="notice-symbol">
-{% if n.action_kind == "join" and n.request_row.user.player_card.public and n.request_row.user.profile.avatar %}
-<img alt="" src="{{ n.request_row.user.profile.avatar.url }}">
+{% if n.action_kind == "join" and n.request_row.user.player_card.public and n.request_row.user.profile.avatar_url %}
+<img alt="" src="{{ n.request_row.user.profile.avatar_url }}">
 {% elif n.request_row.team.logo %}<img alt="" src="{{ n.request_row.team.logo.url }}">
 {% elif n.request_row.team.demo_index %}{% load identity %}{% crest n.request_row.team.demo_index %}
 {% else %}<i class="bi bi-{{ n.icon }}"></i>{% endif %}</span>

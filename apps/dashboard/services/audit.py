@@ -11,7 +11,7 @@ def record_audit(
     target=None,
     description="",
 ):
-    if get_dashboard_role(actor) != "administrator":
+    if get_dashboard_role(actor) not in {"administrator", "moderator"}:
         raise PermissionDenied(
             "Only administrators can record administrative actions."
         )

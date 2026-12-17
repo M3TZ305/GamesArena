@@ -4,7 +4,7 @@ from django.utils import timezone
 
 from apps.accounts.forms import RegisterForm
 from apps.accounts.models import User
-from apps.dashboard.models import PlatformSettings
+from apps.dashboard.models import PlatformSettings, Report
 from apps.teams.models import Team
 from apps.tournaments.models import Tournament
 
@@ -120,6 +120,7 @@ class GroupForm(ManagementFormMixin, forms.ModelForm):
 
         if self.instance.name in {
             "Administrator",
+            "Moderator",
             "Organizers",
             "Player",
         }:
@@ -310,3 +311,9 @@ class PlatformSettingsForm(
             )
 
         return email
+
+class ReportForm(ManagementFormMixin, forms.ModelForm):
+    class Meta:
+        model = Report
+        fields = ["subject", "details"]
+        widgets = {"details": forms.Textarea(attrs={"rows": 5})}

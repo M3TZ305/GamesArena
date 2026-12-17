@@ -1,0 +1,82 @@
+.arena-signup-avatar, .arena-picker {
+    min-width: 0;
+    margin: 1.25rem 0;
+}
+.arena-picker {
+    padding: 0;
+    border: 0;
+}
+.arena-picker legend {
+    float: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: .65rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+.arena-picker small, .arena-signup-avatar > small {
+    display: block;
+    font-size: .8rem;
+    font-weight: 400;
+    opacity: .8;
+}
+.arena-signup-avatar > small { margin-top: .4rem; }
+.arena-logo-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: .7rem .45rem;
+    padding: .85rem;
+    border: 1px solid var(--arena-border);
+    border-radius: 16px;
+    background: var(--arena-primary-soft);
+}
+.arena-logo-grid label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .85rem;
+    cursor: pointer;
+    margin: 0;
+    font-size: .92rem;
+    font-weight: 650;
+}
+.arena-logo-grid label:first-child {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    border-bottom: 1px solid var(--arena-border);
+    padding-bottom: .85rem;
+    margin-bottom: .15rem;
+}
+.arena-logo-grid input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+.arena-logo-grid img {
+    width: min(100%, 54px);
+    height: auto;
+    border-radius: 50%;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+}
+.arena-logo-grid label:first-child img { width: 44px; }
+.arena-logo-grid label:hover img { outline-color: currentColor; }
+.arena-logo-grid input:checked + img { outline: 3px solid var(--arena-primary); }
+.arena-logo-grid input:focus-visible + img { box-shadow: 0 0 0 6px currentColor; }
+.arena-logo-grid label:has(:checked)::after {
+    content: "✓";
+    position: absolute;
+    right: max(0px, 50% - 29px);
+    bottom: -2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    text-align: center;
+    background: #0de1bf;
+    color: #051c22;
+    font: bold 13px/18px system-ui;
+}
+.arena-logo-grid label:first-child:has(:checked)::after { left: 30px; bottom: 10px; }
