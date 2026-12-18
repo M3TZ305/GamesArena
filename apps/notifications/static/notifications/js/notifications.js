@@ -111,8 +111,12 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const response = await fetch(form.action, {method:"POST", body, headers:{"X-Requested-With":"XMLHttpRequest"}});
             if (response.redirected || response.status === 403) return message("Refresh the page and sign in again.");
+            if (response.status === 404) return message("This notification is no longer available.");
+            if (!response.headers.get("content-type")?.includes("application/json")) {
+                return message("Could not update your inbox. Refresh and try again.");
+            }
             const data = await response.json();
-            if (!response.ok) throw Error(data.error || "Update failed.");
+            if (!response.ok) return message(data.error || "Update failed.");
             badge(data.unread_count);
             channel?.postMessage("refresh");
             if (data.redirect_to) {
@@ -121,7 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             message(data.message || "Inbox updated.");
         } catch (err) {
-            message(err.message || "Update failed. Please try again.");
+            message("Could not confirm the update. Refresh your inbox before trying again.");
         } finally {
             busy = false;
             await refresh(true);

@@ -18,6 +18,11 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.urls import include, path
 
+handler400 = "apps.main.errors.bad_request"
+handler403 = "apps.main.errors.forbidden"
+handler404 = "apps.main.errors.missing"
+handler500 = "apps.main.errors.server_error"
+
 urlpatterns = [
     path("games/", include("apps.games.urls")),
     path("teams/", include("apps.teams.urls")),

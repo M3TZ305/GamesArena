@@ -9,7 +9,7 @@ from apps.accounts.models import OrganizerApplication
 from apps.teams.models import Team
 from apps.tournaments.models import Tournament, Contest, TournamentRegistration as Entry
 from ..models import Report, AuditLog
-from .statistics import get_user_growth, account_summary
+from .statistics import account_summary, get_user_growth, past_end_date
 
 
 def link(section, status=""):
@@ -53,6 +53,8 @@ def health(event):
         return event.get_status_display()
     if event.disputed:
         return "Disputed result"
+    if event.end_date and event.end_date < timezone.now():
+        return "Past end date"
     if event.missing:
         return "Incomplete lineup"
     if event.status == "ongoing":
@@ -85,6 +87,17 @@ def readable_log(rows):
     return rows
 
 
+def event_summary(events):
+    return events.aggregate(
+        total=Count("pk"),
+        hosts=Count("organizer_id", distinct=True),
+        overdue=Count("pk", filter=past_end_date()),
+        completed=Count("pk", filter=Q(status="completed")),
+        cancelled=Count("pk", filter=Q(status="cancelled")),
+        pool=Sum("prize_pool", filter=~Q(status__in=["draft", "cancelled"]), default=0),
+    )
+
+
 def overview(user):
     cards, tasks = [], []
     can = user.has_perm
@@ -97,6 +110,9 @@ def overview(user):
     if can("teams.view_team"):
         cards.append(metric("Teams", Team.objects.count(), "shield", link("teams"), "All registered teams", "blue"))
     if can("tournaments.view_tournament"):
+        data["portfolio"] = event_summary(Tournament.objects.all())
+        if count := data["portfolio"]["overdue"]:
+            tasks.append(metric("Past scheduled end", count, "clock-history", link("tournaments", "overdue")))
         live = Tournament.objects.filter(status="ongoing", is_suspended=False)
         cards.append(metric("Live tournaments", live.count(), "broadcast", link("tournaments", "ongoing"),
                             "Excludes suspended events", "green"))

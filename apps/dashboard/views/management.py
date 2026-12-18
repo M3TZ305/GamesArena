@@ -40,7 +40,7 @@ from apps.tournaments.models import (
 
 from .. import management_forms as forms
 from ..models import AuditLog, PlatformSettings, Report
-from ..services.records import COLUMNS, LABELS, can_act, filters, optimize, record_actions
+from ..services.records import ACTION_FEEDBACK, COLUMNS, LABELS, can_act, filters, optimize, record_actions
 from ..permissions import (
     get_dashboard_role,
     dashboard_role_required,
@@ -782,7 +782,7 @@ def management_action(request, section, pk, action):
 
         else:
             messages.success(
-                request, "Action completed successfully."
+                request, ACTION_FEEDBACK.get(action, "Changes saved.")
             )
 
             return management_success(

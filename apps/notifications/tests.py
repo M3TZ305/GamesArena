@@ -32,6 +32,17 @@ class InboxTests(TestCase):
         return self.client.post(f"/notifications/{n.pk}/{action}/", data,
                                 HTTP_X_REQUESTED_WITH="XMLHttpRequest")
 
+    def test_action_feedback_matches_affected_rows(self):
+        notice = self.note()
+        self.assertEqual(self.post(notice, "read").json()["message"], "Notification marked as read.")
+        path = "/notifications/actions/delete-selected/"
+        options = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
+        result = self.client.post(path, {"selected": [notice.pk]}, **options)
+        self.assertEqual(result.json()["message"], "Deleted 1 notification.")
+        repeated = self.client.post(path, {"selected": [notice.pk]}, **options)
+        self.assertEqual(repeated.status_code, 409)
+        self.assertIn("error", repeated.json())
+
     def test_ownership_and_csrf(self):
         n = self.note(recipient=self.other)
         for op in ("read", "unread", "open", "delete", "respond"):

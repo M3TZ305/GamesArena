@@ -53,6 +53,10 @@ def get_user_growth(days=7):
     return result
 
 
+def past_end_date():
+    return Q(status__in=["open", "closed", "ongoing"], end_date__lt=timezone.now())
+
+
 def account_summary():
     users = get_user_model().objects
     return users.aggregate(
@@ -60,6 +64,7 @@ def account_summary():
         enabled=Count("pk", filter=Q(is_active=True), distinct=True),
         inactive=Count("pk", filter=Q(is_active=False), distinct=True),
         players=Count("pk", filter=Q(groups__name="Player", is_active=True), distinct=True),
+        moderators=Count("pk", filter=Q(groups__name="Moderator", is_active=True), distinct=True),
         organizers=Count("pk", filter=Q(groups__name="Organizers", is_active=True), distinct=True),
         administrators=Count("pk", filter=(
             Q(is_superuser=True) | Q(groups__name="Administrator")
@@ -67,15 +72,21 @@ def account_summary():
     )
 
 
-def get_player_statistics(user):
-    # Count only confirmed lineups, not every event of a player's current team.
-    finished = Q(tournament__status="completed")
-    stats = TournamentRegistration.objects.filter(
+def confirmed_entries(user):
+    return TournamentRegistration.objects.filter(
         lineup__player=user, tournament__is_suspended=False, status="accepted",
-    ).aggregate(
+    ).distinct()
+
+
+def get_player_statistics(user, now=None):
+    now = now or timezone.now()
+    finished = Q(tournament__status="completed")
+    stats = confirmed_entries(user).aggregate(
         entries=Count("pk"),
         upcoming_tournaments=Count("tournament", distinct=True, filter=Q(
-            tournament__start_date__gte=timezone.now(), tournament__status__in=["open", "closed"])),
+            tournament__start_date__gte=now, tournament__status__in=["open", "closed"])),
+        awaiting_start=Count("tournament", distinct=True, filter=Q(
+            tournament__start_date__lt=now, tournament__status__in=["open", "closed"])),
         active_tournaments=Count("tournament", distinct=True, filter=Q(tournament__status="ongoing")),
         finished=Count("pk", filter=finished),
         wins=Count("pk", filter=finished & Q(placement=1)),

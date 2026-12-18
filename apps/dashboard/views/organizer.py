@@ -3,7 +3,7 @@ from django.core.paginator import Paginator
 from django.shortcuts import render, get_object_or_404
 from django.db.models import Count, Q
 from apps.tournaments.services import checklist
-from ..services.workspace import events, health
+from ..services.workspace import event_summary, events, health
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 from apps.tournaments.models import TournamentRegistration as Entry
@@ -42,10 +42,11 @@ def overview(request):
     selection = request.GET.get("view", "all")
     if selection not in {"all", "live", "pending", "disputed"}:
         selection = "all"
+    context["portfolio"] = event_summary(owned)
     context["numbers"] = Entry.objects.filter(tournament__in=owned).aggregate(
         total=Count("pk"), accepted=Count("pk", filter=Q(status="accepted")),
         attended=Count("pk", filter=Q(status="accepted", checked_in_at__isnull=False)),
-        waitlist=Count("pk", filter=Q(status="waitlist")), teams=Count("team", distinct=True),
+        waitlist=Count("pk", filter=Q(status="waitlist")), teams=Count("team", distinct=True, filter=Q(status="accepted")),
     )
     subsets = {"live": live, "pending": owned.filter(pk__in=pending.values("tournament_id")),
                "disputed": owned.filter(pk__in=disputed.values("tournament_id"))}
@@ -58,7 +59,8 @@ def overview(request):
         "dashboard_role": "organizer", "active_page": "organizer", "page_title": "Tournament control",
         **context, "page_obj": page, "selection": selection,
         "cards": [
-            metric("All tournaments", request.user.events.count() if slug else owned.count(), "trophy", "?view=all"),
+            metric("Confirmed teams", context["numbers"]["teams"], "people", "#insights") if slug else
+            metric("All tournaments", context["portfolio"]["total"], "trophy", "?view=all"),
             metric("Live now", live.count(), "broadcast", "#insights" if slug else "?view=live", tone="green"),
             metric("Pending entries", pending.count(), "clipboard-check", "#desk" if slug else "?view=pending", tone="gold"),
             metric("Open disputes", disputed.count(), "flag", event.get_absolute_url() + "#bracket" if slug else "?view=disputed", tone="red"),

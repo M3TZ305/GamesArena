@@ -22,7 +22,7 @@ def spaces(request):
     available = []
     if user.is_superuser or "Administrator" in groups:
         available.append("administrator")
-    if "Moderator" in groups:
+    if user.is_superuser or "Moderator" in groups:
         available.append("moderator")
     if ("Organizers" in groups or user.is_superuser) and user.has_perm("tournaments.add_tournament"):
         available.append("organizer")
@@ -51,7 +51,7 @@ def context(request):
     if name in choices:
         active = name
     elif name == "report":
-        active = preferred(request)
+        active = "player"
     elif name in {"management_list", "management_action", "record"} and moderation_mode(request):
         active = "moderator"
     elif "administrator" in choices:

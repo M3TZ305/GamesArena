@@ -16,6 +16,12 @@ class TeamTests(TestCase):
         self.team = Team.objects.get()
         self.url = "/teams/orbit/action/"
 
+    def test_unavailable_friendly_feedback(self):
+        for key in ["", "99999"]:
+            response = self.client.post("/teams/orbit/friendly/", {"action": "accept", "id": key}, follow=True)
+            self.assertContains(response, "This friendly is no longer available")
+            self.assertContains(response, "alert-danger")
+
     def test_invite_permissions_and_capacity(self):
         self.assertEqual(self.team.members.get(), self.captain)
         self.client.post(self.url, {"action": "invite", "username": "user"})

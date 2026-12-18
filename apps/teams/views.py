@@ -232,10 +232,15 @@ def friendly(request, slug):
         messages.success(request, "Challenge sent.")
     else:
         pk = request.POST.get("id", "")
-        if not pk.isascii() or not pk.isdigit() or len(pk) > 18:
+        row = None
+        if pk.isascii() and pk.isdigit() and len(pk) <= 18:
+            row = Friendly.objects.select_for_update().filter(
+                Q(host=team) | Q(guest=team), pk=pk, starts__gt=timezone.now(),
+                status__in=["pending", "accepted"],
+            ).first()
+        if row is None:
+            messages.error(request, "This friendly is no longer available. Refresh the schedule and try again.")
             return redirect(target)
-        row = get_object_or_404(Friendly.objects.select_for_update().filter(Q(host=team) | Q(guest=team)),
-                                pk=pk, starts__gt=timezone.now(), status__in=["pending", "accepted"])
         if action == "cancel" and (row.host_id == team.pk or row.status == "accepted"):
             row.status = "cancelled"
         elif row.guest_id == team.pk and row.status == "pending" and action in ("accept", "decline"):
@@ -255,7 +260,7 @@ def friendly(request, slug):
         rival = row.host if row.guest_id == team.pk else row.guest
         notify_team(rival.captain, rival, "Friendly update", f"{team} · {row.get_status_display()}",
                     topic="friendly", tab="?tab=friendlies")
-        messages.success(request, row.get_status_display())
+        messages.success(request, f"Friendly challenge {row.get_status_display().lower()}.")
     return redirect(target)
 
 

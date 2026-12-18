@@ -177,6 +177,49 @@ class WorkspaceTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(self.player.bans.exists())
 
+    def test_staff_report_navigation_and_moderation_switch(self):
+        self.client.force_login(self.root)
+        admin = self.page("administrator")
+        self.assertContains(admin, "Review reports")
+        self.assertNotContains(admin, "My reports")
+        self.assertEqual(admin.context["accounts"]["moderators"], 1)
+        moderators = self.page("management_list", "users", status="enabled_moderator")
+        self.assertContains(moderators, self.mod.username)
+        self.assertNotContains(moderators, self.player.username)
+        self.assertContains(self.page("moderator"), "Community")
+        self.assertEqual(self.page("management_list", "tournaments").status_code, 403)
+        self.page("administrator")
+        self.assertEqual(self.page("management_list", "tournaments").status_code, 200)
+        self.assertContains(self.page("player"), "My reports")
+
+    def test_overdue_alert_and_filter_follow_event_state(self):
+        self.client.force_login(self.root)
+        Tournament.objects.filter(pk=self.event.pk).update(end_date=timezone.now() - timedelta(hours=1))
+        overview = self.page("administrator")
+        self.assertEqual(overview.context["portfolio"]["overdue"], 1)
+        self.assertContains(overview, "Past scheduled end")
+        self.assertContains(self.page("management_list", "tournaments", status="overdue"), "Open cup")
+        Tournament.objects.filter(pk=self.event.pk).update(status="completed")
+        self.assertNotContains(self.page("management_list", "tournaments", status="overdue"), "Open cup")
+        self.assertEqual(self.page("administrator").context["portfolio"]["overdue"], 0)
+
+    def test_onboarding_opens_gaming_profile(self):
+        self.client.force_login(self.mod)
+        page = self.page("player")
+        url = reverse("accounts:profile", query={"edit": "gaming"})
+        self.assertContains(page, url)
+        self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_host_history_does_not_grant_management(self):
+        self.event.organizer = self.player
+        self.event.save()
+        self.client.force_login(self.player)
+        self.assertContains(self.page("player"), "Hosted tournaments (1)")
+        self.assertEqual(self.page("organizer").status_code, 403)
+        self.assertEqual(self.page("moderator").status_code, 403)
+        self.client.force_login(self.host)
+        self.assertEqual(self.page("organizer").context["portfolio"]["total"], 0)
+
     def test_multi_role_switch_and_revocation(self):
         self.host.groups.add(Group.objects.get(name="Moderator"))
         self.client.force_login(self.host)

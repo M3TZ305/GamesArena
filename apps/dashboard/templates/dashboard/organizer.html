@@ -25,6 +25,8 @@
 {% include "dashboard/includes/pagination.html" %}
 {% endif %}
 <section id="insights" class="ws-panel ws-wide"><h2>My analytics</h2>
+{% if not event %}<p>{{ portfolio.completed }} completed · {{ portfolio.cancelled }} cancelled · Published prize pools {{ portfolio.pool|floatformat:"-2g" }} SAR</p>{% endif %}
+{% if portfolio.overdue %}<p class="alert alert-warning">{{ portfolio.overdue }} tournament{{ portfolio.overdue|pluralize }} past the scheduled end. Check outstanding results and disputes.</p>{% endif %}
 <p>Confirmed entries · {{ numbers.accepted }} / {{ numbers.total }} registrations</p>
 <div class="ws-bar"><div style="width:{% widthratio numbers.accepted numbers.total 100 %}%"></div></div>
 <div class="ws-between mt-3"><span>{{ numbers.attended }} checked in</span><span>{{ numbers.teams }} distinct teams</span><span>{{ numbers.waitlist }} waitlisted</span></div>

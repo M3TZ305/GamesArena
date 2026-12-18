@@ -6,6 +6,8 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
+from apps.accounts.models import User
+from apps.teams.models import Team
 from apps.moderation.models import TeamBan, UserBan, Warning
 from apps.tournaments.models import Contest
 from ..models import AuditLog, Report
@@ -21,6 +23,10 @@ def moderator(request):
     user = request.user
     cards = []
     data = {}
+    if user.has_perm("accounts.view_user"):
+        data["user_count"] = User.objects.count()
+    if user.has_perm("teams.view_team"):
+        data["team_count"] = Team.objects.count()
     if user.has_perm("dashboard.view_report"):
         reports = Report.objects.filter(status="open").order_by("created_at")
         cards.append(metric("Open reports", reports.count(), "flag", link("reports", "open"), tone="gold"))

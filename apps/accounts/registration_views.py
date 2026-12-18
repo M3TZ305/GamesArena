@@ -133,6 +133,7 @@ def verify_email(request):
     user = get_pending_user(request)
 
     if user is None:
+        messages.info(request, "Enter your email to resume verification. Your previous session is no longer active.")
         return redirect("accounts:resume_registration")
 
     form = OTPVerificationForm(
@@ -220,6 +221,7 @@ def resend_otp(request):
     user = get_pending_user(request)
 
     if user is None:
+        messages.info(request, "Enter your email to resume verification. Your previous session is no longer active.")
         return redirect("accounts:resume_registration")
 
     try:

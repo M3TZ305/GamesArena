@@ -36,14 +36,18 @@
                 <span class="dashboard-user-avatar">
                 {% if user.profile.avatar_url %}<img src="{{ user.profile.avatar_url }}" alt="">{% else %}<i class="bi bi-person-fill"></i>{% endif %}
                 </span>
-                <span class="dashboard-user-details"><strong>{{ user.username }}</strong><small>{% if user.is_superuser and space == 'administrator' %}Super admin{% else %}{{ space|title }}{% endif %}</small></span>
+                <span class="dashboard-user-details"><strong>{{ user.profile.gaming_name|default:user.username }}</strong><small>{% if user.is_superuser and space == 'administrator' %}Super admin{% else %}{{ space|title }}{% endif %}</small></span>
             </button>
             <div class="dropdown-menu dropdown-menu-end">
                 <span class="dropdown-header">{{ user.username }}</span>
                 <a class="dropdown-item" href="{% url 'accounts:profile' %}">My profile</a>
                 <a class="dropdown-item" href="{% url 'notifications:list' %}">Notifications</a>
                 <a class="dropdown-item" href="{% url 'accounts:password_change' %}">Account security</a>
-                <a class="dropdown-item" href="{% url 'dashboard:report' %}">My reports</a>
+                {% if space == "administrator" or space == "moderator" %}
+                    {% if perms.dashboard.view_report %}<a class="dropdown-item" href="{% url 'dashboard:management_list' 'reports' %}?status=open">Review reports</a>{% endif %}
+                {% else %}
+                    <a class="dropdown-item" href="{% url 'dashboard:report' %}">My reports</a>
+                {% endif %}
                 <hr class="dropdown-divider">
                 <form action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}<button class="dropdown-item text-danger" type="submit">Logout</button></form>
             </div>

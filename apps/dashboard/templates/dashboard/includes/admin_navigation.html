@@ -1,3 +1,6 @@
+{% if user.is_superuser %}
+<a class="dashboard-nav-link" href="{% url 'dashboard:moderator' %}"><i class="bi bi-shield-check"></i><span>Moderation center</span></a>
+{% endif %}
 {% if perms.tournaments.view_tournamentregistration %}
 <a class="dashboard-nav-link {% if active_page == 'analytics' %}active{% endif %}" href="{% url 'dashboard:analytics' %}"><i class="bi bi-graph-up"></i><span>Analytics</span></a>
 {% endif %}

@@ -49,6 +49,8 @@ def profile(request, slug):
         if record:
             record.delete()
             messages.success(request, "Your game profile was removed.")
+        else:
+            messages.info(request, "This game profile has already been removed.")
         return redirect(game)
     form = PlayerForm(request.POST if request.method == "POST" else None, game=game,
                       instance=record or PlayerGameProfile(game=game, user=request.user),

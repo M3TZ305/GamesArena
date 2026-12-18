@@ -4,6 +4,7 @@ from django.utils import timezone
 
 from apps.accounts.models import EmailVerification
 from apps.moderation.models import TeamBan, UserBan
+from .statistics import past_end_date
 
 COLUMNS = {
     "users": ("Account", "Email", "Roles", "Status"),
@@ -31,6 +32,22 @@ LABELS = {
     "unban": "Lift ban", "deactivate": "Deactivate account", "dismiss": "Dismiss report",
     "close": "Resolve report", "review": "Review application",
 }
+ACTION_FEEDBACK = {
+    "add": "Record created.", "edit": "Changes saved.",
+    "activate": "Account activated.", "deactivate": "Account deactivated.",
+    "logout": "Account sessions ended.", "reset": "Password reset requested.",
+    "groups": "Account roles updated.", "permissions": "Account permissions updated.",
+    "revoke_organizer": "Organizer role removed.", "warn": "Warning issued.",
+    "ban": "Ban issued.", "unban": "Ban lifted.", "review": "Application reviewed.",
+    "remove": "Member removed from the team.", "disband": "Team disbanded.",
+    "pause_recruitment": "Team recruitment paused.", "transfer": "Ownership transferred.",
+    "suspend": "Tournament suspended.", "resume": "Tournament resumed.",
+    "cancel": "Tournament cancelled.", "disqualify": "Entry disqualified.",
+    "resolve": "Match dispute resolved.", "close": "Report resolved.",
+    "dismiss": "Report dismissed.", "escalate": "Report escalated to an administrator.",
+    "send": "Announcement submitted.",
+}
+
 RESTRICTED = {
     ("users", "deactivate"): "suspend_account", ("users", "activate"): "suspend_account",
     ("users", "reset"): "send_reset", ("users", "logout"): "end_sessions",
@@ -76,6 +93,7 @@ def filters(section, model):
     if section in {"applications", "reports", "entries", "tournaments"}:
         choices = {key: (label, Q(status=key)) for key, label in model._meta.get_field("status").choices}
         if section == "tournaments":
+            choices["overdue"] = ("Past scheduled end", past_end_date())
             choices["readiness"] = ("Readiness alerts", Q())
             choices["suspended"] = ("Suspended", Q(is_suspended=True))
             choices["ongoing"] = ("Live", Q(status="ongoing", is_suspended=False))
@@ -91,6 +109,12 @@ def filters(section, model):
             "inactive": ("Deactivated", Q(is_active=False, banned=False)),
             "verified": ("Verified", Q(verified=True)), "unverified": ("Unverified", Q(verified=False)),
             "banned": ("Banned", Q(banned=True)),
+            "enabled_player": ("Enabled players", Q(groups__name="Player", is_active=True)),
+            "enabled_organizer": ("Enabled organizers", Q(groups__name="Organizers", is_active=True)),
+            "enabled_moderator": ("Enabled moderators", Q(groups__name="Moderator", is_active=True)),
+            "enabled_admin": ("Enabled administrators", Q(is_active=True) & (
+                Q(is_superuser=True) | Q(groups__name="Administrator")
+            )),
             "player": ("Players", Q(groups__name="Player")),
             "organizer": ("Organizers", Q(groups__name="Organizers")),
             "moderator": ("Moderators", Q(groups__name="Moderator")),

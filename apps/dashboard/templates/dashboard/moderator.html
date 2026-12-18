@@ -2,6 +2,14 @@
 {% block content %}
 <div class="dashboard-page-heading"><div><h1>Moderation center</h1><p>Review reports and disputed results. Temporary bans are limited to seven days.</p></div></div>
 {% include "dashboard/includes/metrics.html" %}
+{% if user_count != None or team_count != None %}
+<section class="ws-panel ws-wide">
+    <div class="ws-between"><h2>Community</h2>
+        {% if user_count != None %}<a href="{% url 'dashboard:management_list' 'users' %}">{{ user_count }} accounts</a>{% endif %}
+        {% if team_count != None %}<a href="{% url 'dashboard:management_list' 'teams' %}">{{ team_count }} teams</a>{% endif %}
+    </div>
+</section>
+{% endif %}
 <div class="ws-split">
 {% if perms.dashboard.view_report %}
 <section class="ws-panel"><div class="ws-between"><h2>Open reports</h2><a href="{% url 'dashboard:management_list' 'reports' %}?status=open">View queue →</a></div>

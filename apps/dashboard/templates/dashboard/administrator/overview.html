@@ -17,6 +17,20 @@
     {% endif %}
 </section>
 {% include "dashboard/includes/metrics.html" %}
+{% if accounts or portfolio %}
+{% if active_page == "overview" %}
+<section class="ws-panel ws-wide">
+    <div class="ws-between">
+        {% if accounts %}<a href="{% url 'dashboard:management_list' 'users' %}?status=enabled_moderator">{{ accounts.moderators }} enabled moderators</a>{% endif %}
+        {% if portfolio %}
+        <a href="{% url 'dashboard:management_list' 'tournaments' %}">{{ portfolio.total }} tournaments · {{ portfolio.hosts }} hosts</a>
+        <span>{{ portfolio.completed }} completed · {{ portfolio.cancelled }} cancelled</span>
+        <span>Published prize pools · {{ portfolio.pool|floatformat:"-2g" }} SAR</span>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+{% endif %}
 <div class="ws-split">
 {% if active_page == "overview" %}
 <section class="ws-panel" id="attention">
@@ -66,9 +80,10 @@
     </section>
     <section class="ws-panel"><h2>Accounts today</h2>
         <a href="{% url 'dashboard:management_list' 'users' %}" class="ws-line"><strong>Total users</strong>{{ accounts.total }}</a>
-        <a href="{% url 'dashboard:management_list' 'users' %}?status=player" class="ws-line"><strong>Enabled players</strong>{{ accounts.players }}</a>
-        <a href="{% url 'dashboard:management_list' 'users' %}?status=organizer" class="ws-line"><strong>Enabled organizers</strong>{{ accounts.organizers }}</a>
-        <a href="{% url 'dashboard:management_list' 'users' %}?status=admin" class="ws-line"><strong>Enabled administrators</strong>{{ accounts.administrators }}</a>
+        <a href="{% url 'dashboard:management_list' 'users' %}?status=enabled_player" class="ws-line"><strong>Enabled players</strong>{{ accounts.players }}</a>
+        <a href="{% url 'dashboard:management_list' 'users' %}?status=enabled_organizer" class="ws-line"><strong>Enabled organizers</strong>{{ accounts.organizers }}</a>
+        <a href="{% url 'dashboard:management_list' 'users' %}?status=enabled_moderator" class="ws-line"><strong>Enabled moderators</strong>{{ accounts.moderators }}</a>
+        <a href="{% url 'dashboard:management_list' 'users' %}?status=enabled_admin" class="ws-line"><strong>Enabled administrators</strong>{{ accounts.administrators }}</a>
         <small>{{ accounts.inactive }} disabled accounts · Roles can overlap.</small>
     </section>
 </div>

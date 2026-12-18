@@ -124,18 +124,23 @@ def notification_action(request, operation, pk=None):
     try:
         if pk is None:
             if operation == "read-all":
-                mark_all_as_read(user)
+                updated = mark_all_as_read(user)
+                feedback = "All notifications marked as read." if updated else "No unread notifications."
             elif operation == "delete-selected":
                 ids = request.POST.getlist("selected")
                 if not 1 <= len(ids) <= 15 or any(not x.isascii() or not x.isdigit() or len(x)>18 for x in ids):
                     raise ValidationError("Select one or more notifications.")
-                filtered(request)[0].filter(pk__in=ids).delete()
+                deleted, _ = filtered(request)[0].filter(pk__in=ids).delete()
+                if not deleted:
+                    raise ValidationError("No selected notifications are available. Refresh your inbox.")
+                feedback = f"Deleted {deleted} notification{'s' if deleted != 1 else ''}."
             elif operation in ("delete-read", "delete-all-read"):
                 chosen = rows if operation == "delete-all-read" else filtered(request)[0]
                 chosen = chosen.filter(read_at__isnull=False)
                 if str(chosen.count()) != request.POST.get("expected"):
                     raise ValidationError("Your inbox changed. Refresh before deleting.")
-                chosen.delete()
+                deleted, _ = chosen.delete()
+                feedback = f"Deleted {deleted} read notification{'s' if deleted != 1 else ''}."
             else:
                 return HttpResponseBadRequest()
         else:
@@ -149,10 +154,13 @@ def notification_action(request, operation, pk=None):
                 mark_as_read(user, pk)
             elif operation == "read":
                 mark_as_read(user, pk)
+                feedback = "Notification marked as read."
             elif operation == "unread":
                 mark_as_unread(user, pk)
+                feedback = "Notification marked as unread."
             elif operation == "delete":
                 delete_notification(user, pk)
+                feedback = "Notification deleted."
             else:
                 return HttpResponseBadRequest()
     except (ValidationError, ObjectDoesNotExist, PermissionDenied) as exc:

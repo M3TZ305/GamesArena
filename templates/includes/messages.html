@@ -1,7 +1,12 @@
 {% if messages %}
 <div class="arena-container pt-3" aria-live="polite">
-  {% for message in messages %}
-    <div role="status" class="alert alert-{% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}danger{% else %}{{ message.tags|default:'info' }}{% endif %}">{{ message }}</div>
-  {% endfor %}
+    {% for message in messages %}
+    <div class="alert alert-{% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}danger{% else %}{{ message.level_tag|default:'info' }}{% endif %} alert-dismissible d-flex gap-2 text-break"
+         role="{% if message.level >= DEFAULT_MESSAGE_LEVELS.WARNING %}alert{% else %}status{% endif %}">
+        <i aria-hidden="true" class="bi {% if message.level >= DEFAULT_MESSAGE_LEVELS.WARNING %}bi-exclamation-triangle{% elif message.level == DEFAULT_MESSAGE_LEVELS.SUCCESS %}bi-check-circle{% else %}bi-info-circle{% endif %}"></i>
+        <span>{{ message }}</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss message"></button>
+    </div>
+    {% endfor %}
 </div>
 {% endif %}

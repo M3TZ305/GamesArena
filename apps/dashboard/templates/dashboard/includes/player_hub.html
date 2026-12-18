@@ -6,10 +6,13 @@
 {% endif %}
 {% for entry in active_entries %}{% if entry.tournament_id != next_match.tournament_id %}
 <a class="ws-line" href="{{ entry.tournament.get_absolute_url }}#bracket"><strong>{{ entry.tournament.display_title }}<small>{{ entry.team }}</small></strong>Live bracket →</a>{% endif %}{% endfor %}
+{% for entry in awaiting %}
+<a class="ws-line" href="{{ entry.tournament.get_absolute_url }}"><strong>{{ entry.tournament.display_title }}<small>{{ entry.team }}</small></strong>Awaiting start</a>
+{% endfor %}
 {% for entry in upcoming %}<a class="ws-line" href="{{ entry.tournament.get_absolute_url }}#entry">
 <strong>{{ entry.tournament.display_title }}<small>{{ entry.team }} · {{ entry.tournament.start_date|date:"j M, H:i T" }}</small></strong>
 {% if entry.checked_in_at %}Checked in{% elif entry.tournament.checking_in and entry.team.captain_id == user.pk %}Check in{% else %}View entry{% endif %} →</a>
-{% empty %}{% if not next_match and not active_entries %}<p class="ws-empty">No upcoming matches. <a href="{% url 'tournaments:list' %}">Explore tournaments →</a></p>{% endif %}{% endfor %}
+{% empty %}{% if not next_match and not active_entries and not awaiting %}<p class="ws-empty">No upcoming matches. <a href="{% url 'tournaments:list' %}">Explore tournaments →</a></p>{% endif %}{% endfor %}
 </section>
 <section class="ws-panel" id="my-teams"><h2>My teams</h2>
 {% for item in requests %}<a class="ws-line" href="{% url 'teams:list' %}?scope=requests"><strong>{{ item.team.name }}<small>{{ item.get_kind_display }} · {{ item.user.username }}</small></strong>Review →</a>{% endfor %}

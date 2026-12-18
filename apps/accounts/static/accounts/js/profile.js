@@ -553,12 +553,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (modalElement.dataset.openOnLoad === "true") {
         modal.show();
 
-    } else if (editSection === "notifications") {
+    } else if (["notifications", "personal", "gaming"].includes(editSection)) {
         modalElement.addEventListener(
             "shown.bs.modal",
             () => {
                 const tab = document.getElementById(
-                    "edit-notifications-tab"
+                    `edit-${editSection}-tab`
                 );
 
                 if (tab) {

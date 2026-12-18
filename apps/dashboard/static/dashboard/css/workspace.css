@@ -47,6 +47,7 @@
 .ws-between { justify-content: space-between; }
 .ws-metrics,.ws-split,.ws-games { display: grid; gap: 18px; grid-template-columns: repeat(4,minmax(0,1fr)); }
 .ws-split { grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); }
+.ws-results { max-height: 21rem; overflow-y: auto; scrollbar-width: thin; }
 .ws-split>:only-child { grid-column: 1/-1; }
 .ws-split,.ws-wide,.ws-games { margin-top: 20px; }
 .ws-games { grid-template-columns: repeat(3,minmax(0,1fr)); margin-bottom: 20px; }

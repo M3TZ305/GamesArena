@@ -9,7 +9,7 @@
 
 {% block content %}
 
-{% url 'accounts:edit_profile' as edit_profile_url %}
+{% url 'accounts:profile' as edit_profile_url %}
 {% url 'tournaments:dashboard' as organizer_dashboard_url %}
 
 <section class="arena-section organizer-page">
@@ -190,7 +190,7 @@
                 {% else %}
 
                     {% if edit_profile_url %}
-                        <a href="{{ edit_profile_url }}"
+                        <a href="{{ edit_profile_url }}?edit=personal"
                            class="btn btn-outline-primary w-100 mb-2">
                             Review Your Profile
                         </a>

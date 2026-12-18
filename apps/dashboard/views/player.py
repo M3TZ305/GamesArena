@@ -5,13 +5,13 @@ from django.views.decorators.http import require_GET
 
 from apps.notifications.services.in_app import get_notifications
 
-from django.db.models import Q
+from django.db.models import OuterRef, Q, Subquery
 from django.urls import reverse
 from django.utils import timezone
-from apps.tournaments.models import Contest, TournamentRegistration
+from apps.tournaments.models import Contest, TournamentPrize
 from apps.teams.models import TeamRequest
 from ..permissions import dashboard_role_required
-from ..services.statistics import get_player_statistics
+from ..services.statistics import confirmed_entries, get_player_statistics
 from ..services.workspace import metric
 
 
@@ -21,10 +21,14 @@ from ..services.workspace import metric
 @dashboard_role_required("player")
 def overview(request):
     user = request.user
-    stats = get_player_statistics(user)
-    entries = TournamentRegistration.objects.filter(
-        lineup__player=user, status="accepted", tournament__is_suspended=False,
-    ).select_related("tournament__game", "team").distinct()
+    now = timezone.now()
+    stats = get_player_statistics(user, now)
+    entries = confirmed_entries(user).select_related("tournament__game", "team")
+    scheduled = entries.filter(tournament__status__in=["open", "closed"]).order_by("tournament__start_date")
+    prizes = TournamentPrize.objects.filter(tournament_id=OuterRef("tournament_id"), place=OuterRef("placement"))
+    results = entries.filter(tournament__status="completed", placement__isnull=False).annotate(
+        team_prize=Subquery(prizes.values("amount")[:1])
+    ).order_by("-tournament__start_date", "-pk")
     matches = Contest.objects.filter(
         Q(left__in=entries) | Q(right__in=entries)
     ).select_related("tournament", "left__team", "right__team")
@@ -41,10 +45,10 @@ def overview(request):
     stats.update(teams=len(my_teams), saved_games=len(saved_games), saved_teams=len(saved_teams),
                  saved_tournaments=len(saved_events))
     onboarding = []
-    if not stats["finished"] and not stats["active_tournaments"] and not stats["upcoming_tournaments"]:
+    if not stats["entries"]:
         profile = getattr(user, "profile", None)
         onboarding = [
-            ("Set your gaming name", bool(profile and profile.gaming_name), reverse("accounts:edit_profile")),
+            ("Set your gaming name", bool(profile and profile.gaming_name), reverse("accounts:profile", query={"edit": "gaming"})),
             ("Choose a game", bool(stats["saved_games"] or user.game_profiles.exists()), reverse("games:list")),
             ("Join or create a team", bool(stats["teams"]), reverse("teams:list")),
             ("Join a tournament lineup", bool(stats["entries"]), reverse("tournaments:list")),
@@ -73,10 +77,13 @@ def overview(request):
                 metric("Invitations", stats["pending_invitations"], "envelope", "#my-teams", "Awaiting response", "gold"),
             ],
             "next_match": matches.filter(tournament__status="ongoing", reviewer=None).order_by("tournament__start_date", "-stage", "slot").first() if stats["active_tournaments"] else None,
-            "upcoming": entries.filter(tournament__status__in=["open", "closed"], tournament__start_date__gte=timezone.now()).order_by("tournament__start_date")[:5] if stats["upcoming_tournaments"] else [],
-            "results": entries.filter(tournament__status="completed", placement__isnull=False).order_by("-tournament__start_date")[:5] if stats["finished"] else [],
+            "upcoming": scheduled.filter(tournament__start_date__gte=now) if stats["upcoming_tournaments"] else [],
+            "awaiting": scheduled.filter(tournament__start_date__lt=now) if stats["awaiting_start"] else [],
+            "hosted": user.events.exclude(status="draft").filter(is_suspended=False).select_related(
+                "game", "game_mode").order_by("-start_date"),
+            "results": results if stats["finished"] else [],
             "requests": requests.order_by("-created_at")[:6] if stats["pending_invitations"] or stats["pending_join_requests"] else [],
-            "active_entries": active[:6] if stats["active_tournaments"] else [],
+            "active_entries": active if stats["active_tournaments"] else [],
             "my_teams": my_teams,
             "recent_notifications": notifications,
         },
