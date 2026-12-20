@@ -1,11 +1,5 @@
-{% load static %}
 {% if banner %}<img src="{{ banner.url }}" alt="" decoding="async">
 {% elif game.cover %}<img src="{{ game.cover.url }}" alt="" decoding="async">
 {% elif game.art %}
-  {% with variant=game.responsive_art %}
-  <img src="{% static game.art %}" alt="" decoding="async"
-       {% if variant and not thumbnail %}srcset="{% static game.art %} {{ variant.0 }}w, {% static variant.1 %} {{ variant.2 }}w"
-       sizes="{% if hero_art %}(max-width: 900px) 94vw, (max-width: 1500px) 52vw, 780px{% else %}(max-width: 600px) 94vw, (max-width: 1000px) 46vw, 390px{% endif %}"{% endif %}
-       {% if not hero_art %}loading="lazy"{% endif %}>
-  {% endwith %}
+  {% include "arena/static_art.html" with art=game.art variant=game.responsive_art %}
 {% endif %}

@@ -385,3 +385,72 @@ class WorkspaceTests(TestCase):
         self.assertEqual(first, set(group.permissions.values_list("codename", flat=True)))
         self.assertTrue({"view_user", "view_team", "view_tournament", "view_auditlog"} <= first)
         self.assertFalse({"permanent_ban", "disband_team", "export_records", "change_platformsettings"} & first)
+
+    def test_custom_admin_navigation_and_game_counts(self):
+        self.client.force_login(self.root)
+        response = self.page("administrator")
+        self.assertNotContains(response, reverse("admin:index"))
+        self.assertContains(response, "1 active games / 1 total")
+        self.client.force_login(self.admin)
+        self.assertNotContains(self.page("administrator"), "active games /")
+
+    def test_player_suggestions_are_not_registrations(self):
+        self.entry.lineup.all().delete()
+        self.client.force_login(self.player)
+        response = self.page("player")
+        self.assertContains(response, "Open for registration")
+        self.assertEqual(response.context["stats"]["entries"], 0)
+        TournamentRoster.objects.create(entry=self.entry, player=self.player, approved_at=timezone.now())
+        self.assertNotContains(self.page("player"), "Open for registration")
+        self.event.is_suspended = True
+        self.event.save()
+        self.assertNotContains(self.page("player"), "Open cup")
+
+    def test_profile_and_hub_share_final_results(self):
+        from apps.tournaments.models import TournamentPrize, Contest
+        PlayerCard.objects.create(user=self.player, public=True)
+        self.event.status = "completed"
+        self.event.winner = self.team
+        self.event.end_date = self.event.start_date + timedelta(hours=2)
+        self.event.season_key = "history:test:0"
+        self.event.save()
+        self.entry.placement = 1
+        self.entry.save()
+        for person in (self.player, self.host):
+            TournamentRoster.objects.get_or_create(entry=self.entry, player=person, defaults={'approved_at': timezone.now()})
+        TournamentPrize.objects.create(tournament=self.event, place=1, amount=900)
+        for place in range(2, 5):
+            other = Team.objects.create(name=f"Club {place}", tag=f"C{place}", game=self.game, captain=self.host)
+            rival = TournamentRegistration.objects.create(
+                team=other, tournament=self.event, status="accepted", placement=place)
+        self.client.force_login(self.player)
+        response = self.page("player")
+        public = self.client.get(reverse("teams:player", args=[self.player.username]))
+        self.assertEqual(response.context["record"], public.context["record"])
+        self.assertEqual(response.context["record"]["total"], 450)
+        self.assertEqual([m["result"] for m in response.context["recent_matches"]], ["Win", "Win"])
+        game = Contest.objects.create(tournament=self.event, stage=4, slot=1, left=self.entry,
+                                      right=rival, left_score=2, right_score=1)
+        self.assertEqual(self.page("player").context["recent_matches"], [])
+        game.reviewer = self.host
+        game.save()
+        self.assertEqual(self.page("player").context["recent_matches"][0]["result"], "2 – 1")
+
+    def test_moderator_profile_role(self):
+        self.client.force_login(self.mod)
+        self.assertEqual(self.client.get(reverse("accounts:profile")).context["role"], "Moderator")
+
+    def test_organizer_summary_matches_owned_entries(self):
+        self.client.force_login(self.host)
+        data = self.page("organizer").context["numbers"]
+        self.assertEqual((data["accepted"], data["games"], data["upcoming"]), (1, 1, 1))
+
+    def test_admin_email_summary_tracks_current_address(self):
+        from apps.accounts.models import EmailVerification
+        self.client.force_login(self.root)
+        total = User.objects.count()
+        self.assertContains(self.page("administrator"), f"{total} unverified emails")
+        EmailVerification.objects.create(user=self.player, email=self.player.email, verified_at=timezone.now())
+        self.assertContains(self.page("administrator"), f"{total - 1} unverified emails")
+        User.objects.filter(pk=self.player.pk).update(email="changed@example.org")
+        self.assertContains(self.page("administrator"), f"{total} unverified emails")

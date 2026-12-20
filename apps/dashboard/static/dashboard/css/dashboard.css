@@ -604,10 +604,10 @@
 
 .management-game img,
 .management-game-placeholder {
-    width: 72px;
-    height: 48px;
+    width: 80px;
+    aspect-ratio: 16/9;
     flex-shrink: 0;
-    object-fit: cover;
+    object-fit: contain;
     border-radius: 7px;
 }
 

@@ -1,5 +1,6 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.paginator import Paginator
+from django.utils import timezone
 from django.shortcuts import render, get_object_or_404
 from django.db.models import Count, Q
 from apps.tournaments.services import checklist
@@ -44,10 +45,15 @@ def overview(request):
         selection = "all"
     context["portfolio"] = event_summary(owned)
     context["numbers"] = Entry.objects.filter(tournament__in=owned).aggregate(
-        total=Count("pk"), accepted=Count("pk", filter=Q(status="accepted")),
+        total=Count("pk"), pending=Count("pk", filter=Q(status="pending")), accepted=Count("pk", filter=Q(status="accepted")),
         attended=Count("pk", filter=Q(status="accepted", checked_in_at__isnull=False)),
         waitlist=Count("pk", filter=Q(status="waitlist")), teams=Count("team", distinct=True, filter=Q(status="accepted")),
     )
+    context["numbers"].update(owned.aggregate(
+        games=Count("game", distinct=True),
+        upcoming=Count("pk", filter=Q(status__in=["open", "closed"], is_suspended=False,
+                                     start_date__gt=timezone.now())),
+    ))
     subsets = {"live": live, "pending": owned.filter(pk__in=pending.values("tournament_id")),
                "disputed": owned.filter(pk__in=disputed.values("tournament_id"))}
     qs = subsets.get(selection, owned)
@@ -62,7 +68,7 @@ def overview(request):
             metric("Confirmed teams", context["numbers"]["teams"], "people", "#insights") if slug else
             metric("All tournaments", context["portfolio"]["total"], "trophy", "?view=all"),
             metric("Live now", live.count(), "broadcast", "#insights" if slug else "?view=live", tone="green"),
-            metric("Pending entries", pending.count(), "clipboard-check", "#desk" if slug else "?view=pending", tone="gold"),
+            metric("Pending entries", context["numbers"]["pending"], "clipboard-check", "#desk" if slug else "?view=pending", tone="gold"),
             metric("Open disputes", disputed.count(), "flag", event.get_absolute_url() + "#bracket" if slug else "?view=disputed", tone="red"),
         ],
     })

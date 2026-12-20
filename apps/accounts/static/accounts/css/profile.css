@@ -158,6 +158,11 @@
     gap: 8px;
 }
 
+.profile-actions .btn-outline-secondary {
+    --bs-btn-color: var(--arena-text);
+    --bs-btn-border-color: var(--arena-muted);
+}
+
 .profile-actions .btn {
     font-size: 13px;
     font-weight: 600;
@@ -694,12 +699,34 @@
         animation-duration: 0.01ms !important;
     }
 }
-.profile-cover:has(img[src*="/season/covers/"]) {
-    height:auto;
-    aspect-ratio:3/1;
-    background:linear-gradient(110deg,#071521,#133749);
+
+/* Pair season artwork with account details without cropping the game title. */
+.profile-cover-season {
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: #081522;
 }
-.profile-cover img[src*="/season/covers/"] {object-fit:contain;object-position:right}
-@media(max-width:700px) {
-    .profile-cover:has(img[src*="/season/covers/"]) {aspect-ratio:16/9}
+.profile-cover-season img { display: block; object-fit: contain; }
+@media (min-width: 992px) {
+    .profile-hero:has(.profile-cover-season) {
+        display: grid;
+        grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+        grid-template-areas: "identity cover" "stats stats";
+        align-items: center;
+    }
+    .profile-cover-season { grid-area: cover; width: 100%; }
+    .profile-cover-season + .profile-identity {
+        grid-area: identity;
+        flex-wrap: wrap;
+        padding: clamp(18px, 2.2vw, 32px);
+        gap: 18px;
+    }
+    .profile-cover-season + .profile-identity .profile-avatar {
+        width: clamp(78px, 7.5vw, 106px);
+        height: auto;
+        aspect-ratio: 1;
+        margin-top: 0;
+    }
+    .profile-cover-season + .profile-identity .profile-actions { width: 100%; }
+    .profile-cover-season ~ .profile-stats { grid-area: stats; }
 }

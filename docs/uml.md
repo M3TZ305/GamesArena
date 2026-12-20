@@ -45,6 +45,7 @@ class Profile {
     +gaming_name CharField
     +avatar ImageField
     +cover_image ImageField
+    +season_art CharField
     +date_of_birth DateField nullable
     +country CharField
     +bio TextField

@@ -17,9 +17,10 @@
 {% endif %}
 {% if perms.tournaments.view_contest %}
 <section class="ws-panel"><div class="ws-between"><h2>Match disputes</h2><a href="{% url 'dashboard:management_list' 'matches' %}?status=disputed">View queue →</a></div>
-{% for row in disputes %}<a class="ws-line" data-drawer href="{% url 'dashboard:record' 'matches' row.pk %}"><strong>{{ row.left.team.name }} vs {{ row.right.team.name }}<small>{{ row.tournament.display_title }} · {{ row.label }}</small></strong>Review →</a>{% empty %}<p class="ws-empty">No disputed results.</p>{% endfor %}</section>
+{% for row in disputes %}<a class="ws-line" data-drawer href="{% url 'dashboard:record' 'matches' row.pk %}"><strong>{{ row.left.team.name }} vs {{ row.right.team.name }}<small>{{ row.tournament.display_title }} · {{ row.label }}{% if row.tournament.end_date and row.tournament.end_date < review_time %} · Past scheduled end{% endif %}</small></strong>Review →</a>{% empty %}<p class="ws-empty">No disputed results.</p>{% endfor %}</section>
 {% endif %}
 </div>
 <section class="ws-panel ws-wide" id="my-actions"><h2>My recent actions</h2>
-{% for log in history %}<div class="ws-line"><i class="bi bi-clock-history"></i><strong>{{ log.label }}<small>{{ log.target_type }} #{{ log.target_id }}</small></strong>{{ log.created_at|date:"j M · H:i" }}</div>{% empty %}<p class="ws-empty">Your moderation decisions will appear here.</p>{% endfor %}</section>
+{% for item in reviewed %}<div class="ws-between"><span>My reports · {{ item.status|title }}</span><strong>{{ item.total }}</strong></div>{% endfor %}
+{% for log in history %}<div class="ws-line"><i class="bi bi-clock-history"></i><strong>{{ log.label }}<small>{{ log.target_type }} #{{ log.target_id }}</small></strong>{{ log.created_at|date:"j M · H:i" }}</div>{% empty %}<p class="ws-empty">{% if reports %}Start with the oldest open report above.{% elif disputes %}Check the disputed results above.{% else %}Your review queue is clear.{% endif %}</p>{% endfor %}</section>
 {% endblock %}

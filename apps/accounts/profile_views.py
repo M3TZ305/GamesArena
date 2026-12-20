@@ -26,6 +26,9 @@ def get_account_role(user):
     if user.is_superuser or "Administrator" in groups:
         return "Administrator"
 
+    if "Moderator" in groups:
+        return "Moderator"
+
     if "Organizers" in groups:
         return "Organizer"
 
@@ -46,7 +49,7 @@ def get_profile_completion(user, profile):
         "Discord username": profile.discord_username,
         "Steam profile": profile.steam_profile,
         "Profile picture": profile.avatar or profile.avatar_logo != "default",
-        "Cover image": profile.cover_image,
+        "Cover image": profile.cover_image or profile.season_art,
     }
 
     completed = sum(
@@ -64,6 +67,7 @@ def get_profile_completion(user, profile):
 
 def get_gaming_stats(user):
     appearances = user.appearances.filter(
+        entry__tournament__is_suspended=False,
         entry__status="accepted",
         entry__tournament__status__in=[
             "ongoing",

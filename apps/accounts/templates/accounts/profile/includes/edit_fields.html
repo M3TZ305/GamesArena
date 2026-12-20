@@ -333,17 +333,17 @@
 
             <div class="profile-cover-preview"
                  data-image-preview="cover_image"
-                 data-original="{% if profile.cover_image %}{{ profile.cover_image.url }}{% endif %}">
+                 data-original="{{ profile.cover_url }}">
 
                 <img alt="Cover preview"
-                     {% if profile.cover_image %}
-                         src="{{ profile.cover_image.url }}"
+                     {% if profile.cover_image or profile.season_art %}
+                         src="{{ profile.cover_url }}"
                      {% else %}
                          hidden
                      {% endif %}>
 
                 <div data-image-placeholder
-                     {% if profile.cover_image %}hidden{% endif %}>
+                     {% if profile.cover_image or profile.season_art %}hidden{% endif %}>
 
                     <i class="bi bi-image"></i>
                     <span>No cover image selected</span>
@@ -368,7 +368,7 @@
                 {{ form.cover_image.errors }}
             </div>
 
-            {% if profile.cover_image %}
+            {% if profile.cover_image or profile.season_art %}
 
                 <div class="form-check mt-2">
 

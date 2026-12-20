@@ -20,6 +20,7 @@ from .models import PlayerCard
 
 def cards():
     played = Q(user__appearances__entry__status="accepted",
+               user__appearances__entry__tournament__is_suspended=False,
                user__appearances__entry__tournament__status__in=["ongoing", "completed"])
     won = Q(user__appearances__entry__tournament__status="completed",
             user__appearances__entry__tournament__winner=F("user__appearances__entry__team"))
@@ -98,7 +99,7 @@ def player(request, username):
     pool = cards() if preview else cards().filter(public=True)
     card = decorate(get_object_or_404(pool, user__username=username), viewer)
     person = card.user
-    appearances = person.appearances.filter(entry__status="accepted",
+    appearances = person.appearances.filter(entry__status="accepted", entry__tournament__is_suspended=False,
         entry__tournament__status__in=["completed", "ongoing"]).select_related(
             "entry__tournament", "entry__team").order_by("-entry__tournament__start_date")
     appearances = list(appearances.annotate(lineup_size=Count("entry__lineup")))

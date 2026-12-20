@@ -1,10 +1,11 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
-from django.db.models import Count, Q
+from django.db.models import Count, Exists, F, OuterRef, Q
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
+from apps.accounts.models import EmailVerification
 from apps.notifications.services.in_app import get_unread_count
 from apps.teams.models import TeamRequest
 from apps.tournaments.models import TournamentRegistration
@@ -54,9 +55,16 @@ def past_end_date():
     return Q(status__in=["open", "closed", "ongoing"], end_date__lt=timezone.now())
 
 
+def verified_email():
+    return Exists(EmailVerification.objects.filter(
+        user_id=OuterRef("pk"), email=OuterRef("email"), verified_at__isnull=False,
+    ))
+
+
 def account_summary():
-    users = get_user_model().objects
+    users = get_user_model().objects.annotate(verified=verified_email())
     return users.aggregate(
+        unverified=Count("pk", filter=Q(verified=False), distinct=True),
         total=Count("pk", distinct=True),
         enabled=Count("pk", filter=Q(is_active=True), distinct=True),
         inactive=Count("pk", filter=Q(is_active=False), distinct=True),
@@ -86,7 +94,7 @@ def get_player_statistics(user, now=None):
             tournament__start_date__lt=now, tournament__status__in=["open", "closed"])),
         active_tournaments=Count("tournament", distinct=True, filter=Q(tournament__status="ongoing")),
         finished=Count("pk", filter=finished),
-        wins=Count("pk", filter=finished & Q(placement=1)),
+        wins=Count("pk", filter=finished & Q(team_id=F("tournament__winner_id"))),
         podiums=Count("pk", filter=finished & Q(placement__range=(1, 3))),
     )
     stats.update(TeamRequest.objects.filter(

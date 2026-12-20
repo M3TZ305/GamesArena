@@ -1,3 +1,4 @@
+{% load identity %}
 <div class="ws-split">
 <section class="ws-panel" id="my-events"><h2>Match center</h2>
 {% if next_match %}
@@ -13,9 +14,15 @@
 <strong>{{ entry.tournament.display_title }}<small>{{ entry.team }} · {{ entry.tournament.start_date|date:"j M, H:i T" }}</small></strong>
 {% if entry.checked_in_at %}Checked in{% elif entry.tournament.checking_in and entry.team.captain_id == user.pk %}Check in{% else %}View entry{% endif %} →</a>
 {% empty %}{% if not next_match and not active_entries and not awaiting %}<p class="ws-empty">No upcoming matches. <a href="{% url 'tournaments:list' %}">Explore tournaments →</a></p>{% endif %}{% endfor %}
+{% if suggestions %}
+<h3 class="h6 mt-3">Open for registration</h3>
+{% for event in suggestions %}
+<a class="ws-line" href="{{ event.get_absolute_url }}#entry"><strong>{{ event.display_title }}<small>{{ event.game.name }} · Registration ends {{ event.registration_end|date:"j M, H:i T" }}</small></strong>View event →</a>
+{% endfor %}
+{% endif %}
 </section>
 <section class="ws-panel" id="my-teams"><h2>My teams</h2>
-{% for item in requests %}<a class="ws-line" href="{% url 'teams:list' %}?scope=requests"><strong>{{ item.team.name }}<small>{{ item.get_kind_display }} · {{ item.user.username }}</small></strong>Review →</a>{% endfor %}
+{% for item in requests %}<a class="ws-line" href="{% url 'teams:list' %}?scope=requests"><strong>{{ item.team.name }}<small>{{ item.get_kind_display }} · {% player_name item.user %}</small></strong>Review →</a>{% endfor %}
 {% for team in my_teams %}<a class="ws-line" href="{{ team.get_absolute_url }}"><strong>{{ team.name }}<small>{{ team.game }}</small></strong>{% if team.captain_id == user.pk %}Captain{% else %}Member{% endif %} →</a>
 {% empty %}<a class="ws-line" href="{% url 'teams:list' %}">Find your team →</a>{% endfor %}</section>
 </div>

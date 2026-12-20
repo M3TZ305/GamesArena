@@ -1,0 +1,5 @@
+{% if profile.cover_image %}
+    <img src="{{ profile.cover_url }}" alt="{{ label }}" decoding="async">
+{% elif profile.season_art %}
+    {% include "arena/static_art.html" with art=profile.season_art variant=profile.season_variant art_alt=label profile_art=True only %}
+{% endif %}

@@ -3,7 +3,7 @@
 <a class="th-back" href="{% url 'teams:community' %}">&larr; Players</a>
 {% if preview %}<p class="ga-box">Visitor preview · {% if card.public %}<a href="{{ card.get_absolute_url }}">Return to my card</a>{% else %}This card is private.{% endif %}</p>{% endif %}
 <section class="th-hero th-{{ cover.slug }} pc-hero {% if card.wins %}pc-winner{% endif %}">
-{% if person.profile.cover_image %}<img src="{{ person.profile.cover_image.url }}" alt="">{% endif %}
+{% include "accounts/profile/includes/cover.html" with profile=person.profile label="" only %}
 <div class="ga-overline"><span></span>{% if card.demo_index %}Season player{% else %}Player profile{% endif %} / {{ person.profile.country|default:"Global" }}</div>
 <div class="th-brand">{% include "teams/avatar.html" with player=person %}<div><small>@{{ person.username }}{% if card.leader %} &middot; <i class="bi bi-star-fill"></i> Captain{% endif %}</small>
 <h1>{{ title }}</h1>{% with seat=card.roster.0 %}{% if seat %}<a href="{{ seat.team.get_absolute_url }}">{{ seat.team }}</a> · {{ seat.role|default:"Flex" }} · {{ seat.team.game }}{% endif %}{% endwith %}</div></div>

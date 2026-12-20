@@ -226,7 +226,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 .vscode/
-# Rebuild fictional covers with seed_player_profiles. Keep all uploads local.
+# Never commit local user uploads or database snapshots.
 /media/
 /shared/*.sqlite3
 /staticfiles/

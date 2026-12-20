@@ -65,7 +65,6 @@ img.crest-dark {background:#081927}
 img:is(.crest-light,.crest-dark) {object-fit:contain;border-radius:inherit}
 .notice-symbol img:is(.crest-light,.crest-dark),
 .main-search-result-image img:is(.crest-light,.crest-dark) {padding:3px}
-.ga .ga-card:hover .ga-cover>img {transform:none}
 
 .gx-lineup {
     filter:brightness(.94);

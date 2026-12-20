@@ -31,11 +31,17 @@ def moderator(request):
         reports = Report.objects.filter(status="open").order_by("created_at")
         cards.append(metric("Open reports", reports.count(), "flag", link("reports", "open"), tone="gold"))
         data["reports"] = reports[:6]
+        data["reviewed"] = Report.objects.filter(reviewer=user).values("status").annotate(
+            total=Count("pk")
+        ).order_by("status")
     if user.has_perm("tournaments.view_contest"):
         disputed = Contest.objects.filter(reviewer=None).exclude(dispute="")
         cards.append(metric("Match disputes", disputed.count(), "shield-exclamation",
                             link("matches", "disputed"), tone="red"))
-        data["disputes"] = disputed.select_related("tournament", "left__team", "right__team")[:6]
+        data["review_time"] = timezone.now()
+        data["disputes"] = disputed.select_related("tournament", "left__team", "right__team").order_by(
+            "tournament__end_date", "pk"
+        )[:6]
     bans = []
     for model, section in [(UserBan, "user-bans"), (TeamBan, "team-bans")]:
         if user.has_perm("moderation.view_" + model._meta.model_name):
@@ -71,12 +77,12 @@ def captain(request):
         team = (owned.filter(slug=key).first() if key else None) or owned.first()
     if not team:
         raise PermissionDenied
-    requests = team.requests.filter(status="pending").select_related("user", "team").order_by("created_at")
+    requests = team.requests.filter(status="pending").select_related("user__profile", "user__player_card", "team").order_by("created_at")
     entries = team.registrations.select_related("tournament").filter(
         tournament__status__in=["open", "closed", "ongoing"],
         status__in=["accepted", "pending", "waitlist"],
     ).order_by("tournament__start_date")
-    roster = list(team.roster.select_related("user", "role").order_by("joined_at"))
+    roster = list(team.roster.select_related("user__profile", "user__player_card", "role").order_by("joined_at"))
     counts = requests.aggregate(joins=Count("pk", filter=Q(kind="join")), invites=Count("pk", filter=Q(kind="invite")))
     return render(request, "dashboard/captain.html", {
         "page_title": "Team management", "active_page": "captain", "dashboard_role": "captain",

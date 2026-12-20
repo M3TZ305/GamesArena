@@ -25,11 +25,10 @@
 .gx-data {gap:clamp(16px,2.6vw,40px);margin-top:20px;flex-wrap:wrap}
 .gx-data div {display:grid;font-size:.8rem;color:#d6e2ec}
 .gx-data strong {font-size:1.35rem;color:white}
-.gx-switch {position:absolute;right:22px;bottom:22px;gap:8px}
+.gx-switch {position:absolute;bottom:12px;gap:8px}
 .gx .gx-switch button,.gx .gx-save button {border-radius:10px;background:#06141fc9;color:white;border:1px solid #fff6;overflow:hidden;padding:0;height:43px;width:43px}
-.gx .gx-switch button[data-pick] {width:76px}
-.gx-switch img {width:100%;height:100%;object-fit:contain}
-.gx .gx-switch button[aria-pressed=true] {border:2px solid #00e5e5;transform:translateY(-4px)}
+.gx-switch img {display:block;width:100%;height:100%;object-fit:contain}
+.gx .gx-switch button[aria-pressed=true] {border-color:#00e5e5;box-shadow:0 0 0 1px #00e5e5;transform:translateY(-4px)}
 .gx-save {position:absolute;top:14px;right:14px;z-index:1}
 .gx .gx-save button[aria-pressed=true] {color:#00e5e5}
 .gx .gx-save button:hover {border-color:#00e5e5}
@@ -41,7 +40,7 @@
 .gx-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .gx-card {display:flex;flex-direction:column;background:var(--surface);border-radius:16px;border:var(--rule);transition:.25s ease}
 .gx-card:hover,.gx-card:focus-within {border-color:var(--glow);box-shadow:0 8px 28px color-mix(in srgb,var(--glow) 17%,transparent);transform:translateY(-4px)}
-.gx-cover {display:block;aspect-ratio:16/9;background:linear-gradient(130deg,#07141e,var(--glow))}
+.gx-cover {display:block;flex:none;width:100%;aspect-ratio:16/9;background:#081522}
 
 .gx-cover :is(img,.gx-overwatch-art) {display:block;width:100%;height:100%;object-fit:contain}
 /* Preserve the original capsule edges beyond the high-resolution scene. */
@@ -70,8 +69,6 @@
 @media(min-width:901px) and (max-width:1150px){.gx-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){
     .gx-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-    .gx-switch {right:12px;bottom:14px}
-    .gx .gx-switch button[data-pick] {width:46px;height:26px}
     .gx-copy {max-width:75%}
     .gx-copy .ga-actions {margin-bottom:46px}
 }
@@ -81,7 +78,6 @@
     .gx-copy .ga-actions {gap:12px;margin-bottom:0}
     .gx-reel .gx-copy {padding-bottom:80px}
     .gx-copy h1 {font-size:2rem}
-    .gx-switch {left:19px;right:auto}
     .gx-tag {font-size:.63rem}
     .gx-data div {font-size:.7rem}
     .gx-body {padding:0 10px 12px}
@@ -116,17 +112,13 @@
 .gx .gx-copy .ga-actions {margin-top:16px;gap:14px}
 .gx .gx-copy p {margin-bottom:12px}
 .gx .gx-reel .gx-data {display:none}
-.gx .gx-switch {bottom:12px;right:14px}
-.gx .gx-switch button[data-pick] {width:54px;height:36px}
 .gx .gx-reel {margin:10px 0 20px}
-.gx .gx-cover {aspect-ratio:16/9}
 .gx .gx-body {padding:16px}
 .gx .gx-copy a:not(.ga-btn) {text-shadow:0 1px 6px #03111d}
 .gx .gx-reel .gx-copy {max-width:60%}
 @media(max-width:900px){
  .gx .gx-reel .gx-copy {max-width:100%;padding:20px 18px 64px}
- .gx .gx-switch {left:18px;right:auto;gap:6px}
- .gx .gx-switch button[data-pick] {width:clamp(38px,12vw,54px);height:38px}
+ .gx .gx-switch {gap:6px}
  .gx .gx-copy {max-width:none;padding:20px 18px}
  .gx .gx-copy .ga-actions {margin-bottom:0}
  .gx .gx-copy p {max-width:80%}
@@ -142,13 +134,11 @@
  .gx .gx-card .gx-meta {margin-bottom:6px}
 }
 
-.gx .gx-grid .gx-cover {flex:none;width:100%;background:#081522}
 .gx .gx-reel .gx-copy {max-width:none;padding-bottom:76px}
 .gx .gx-copy {max-width:none;min-width:0}
 .gx .gx-switch {left:clamp(18px,2.6vw,36px);right:auto;max-width:calc(100% - 40px)}
 .gx .gx-switch button[data-pick] {width:clamp(42px,5.2vw,78px);height:auto;aspect-ratio:16/9}
 .gx .gx-switch button[data-pause] {flex:none;width:36px;height:36px}
-.gx .gx-switch img {display:block}
 @media(max-width:900px){
  .gx .gx-copy p {max-width:none}
  .gx .gx-switch button[data-pick] {width:clamp(36px,13vw,68px)}

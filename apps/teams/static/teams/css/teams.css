@@ -86,8 +86,7 @@ details:not([open]) > .th-toggle span {display:none}
 .th-alert {padding:16px 18px;margin:12px 0;background:var(--arena-primary-soft);border-radius:14px}
 .th-card {overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .25s,border-color .25s}
 .th-card:is(:hover,:focus-within) {border-color:var(--glow);box-shadow:0 6px 28px color-mix(in srgb,var(--glow) 15%,transparent)}
-.th-cover {position:relative;aspect-ratio:2.25;background:linear-gradient(125deg,#091d29,var(--glow))}
-.th-cover>img {width:100%;height:100%;position:absolute;object-fit:cover}
+.th-cover {position:relative;height:82px;background:linear-gradient(125deg,#091d29,var(--glow))}
 .th-cover:after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--surface),transparent 36%);pointer-events:none}
 .th-cover .ga-crest {position:absolute;bottom:-29px;left:20px;border-color:var(--glow);z-index:1;margin:0;box-shadow:0 5px 16px #0005}
 .th-cover .th-save {position:absolute;right:12px;top:12px}
@@ -233,7 +232,6 @@ border:2px solid var(--surface);background:var(--arena-primary-soft);color:var(-
  color:white;padding:6px;font-size:.85rem;
 }
 .th .club-shield svg {filter:brightness(0) invert(1);width:78%;height:78%}
-.th .th-cover {height:82px;aspect-ratio:auto}
 .th .club-tag {position:absolute;left:106px;top:0;font:700 58px/1.38 "Space Grotesk",sans-serif;letter-spacing:-.04em;color:#ffffff32}
 .th .th-cover .ga-crest {width:68px;height:68px;bottom:-17px}
 .th .th-body {padding:24px 18px 16px}
@@ -353,13 +351,14 @@ border:2px solid var(--surface);background:var(--arena-primary-soft);color:var(-
 .th .th-cover:has(>img,>.gx-overwatch-art)::after {content:none}
 .th .th-cover .club-tag {max-width:calc(100% - 162px);overflow:hidden;font-size:clamp(32px,3.6vw,54px);line-height:82px}
 .th .th-brand .ga-crest {width:clamp(72px,8vw,102px);height:auto;aspect-ratio:1}
-.th .pc-hero>img {object-fit:contain;object-position:right center;width:52%}
+.th .pc-hero>img {object-fit:contain;object-position:center;width:52%;height:auto;aspect-ratio:16/9;top:50%;transform:translateY(-50%);border-radius:12px}
 .th .pc-hero:has(>img)::after {content:none}
-@media(min-width:761px){
+@media(min-width:961px){
+ .th .pc-hero:has(>img) {min-height:min(28vw,356px)}
  .th .pc-hero:has(>img)>:not(img) {max-width:47%;overflow-wrap:anywhere}
 }
-@media(max-width:760px){
- .th .pc-hero>img {position:static;opacity:1;display:block;width:100%;height:auto;aspect-ratio:16/9;margin-bottom:18px;border-radius:12px}
+@media(max-width:960px){
+ .th .pc-hero>img {position:static;transform:none;opacity:1;display:block;width:100%;margin-bottom:18px}
 }
 
 /* The toolbar follows the available text column, including split cover layouts. */

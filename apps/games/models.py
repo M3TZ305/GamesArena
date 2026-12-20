@@ -5,7 +5,7 @@ from django.db import models
 from django.urls import reverse
 
 from apps.arena import check_image, unique_slug
-from .catalog import MODES, SOURCES
+from .catalog import ART_VARIANTS, MODES, SOURCES
 
 
 class Game(models.Model):
@@ -65,12 +65,7 @@ class Game(models.Model):
 
     @property
     def responsive_art(self):
-        # Only list real publisher exports of the same composition.
-        return {
-            "valorant": (960, "games/art/valorant-hd.jpeg", 3840),
-            "rocket-league": (1280, "games/art/rocket-league-hd.webp", 1920),
-            "ea-sports-fc": (616, "games/art/ea-sports-fc-hd.jpeg", 1232),
-        }.get(self.slug)
+        return ART_VARIANTS.get(self.art)
 
     @property
     def official_site(self):

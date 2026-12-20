@@ -20,5 +20,5 @@
         </div>
     </div>
 </article>
-{% empty %}<p>No tournaments in this view.</p>{% endfor %}
+{% empty %}<p>No tournaments in this view. {% if selection != "all" %}<a href="{% url 'dashboard:organizer' %}">See all my tournaments</a>{% elif platform_settings.tournament_creation_enabled and perms.tournaments.add_tournament %}<a href="{% url 'tournaments:create' %}">Create a tournament</a>{% endif %}</p>{% endfor %}
 </div>

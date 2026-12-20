@@ -75,7 +75,29 @@ class CommunityTests(TestCase):
                 self.assertFalse(person.profile.avatar)
                 self.assertNotEqual(person.profile.avatar_logo, "default")
                 self.assertIn(person.profile.avatar_logo, dict(person.profile.LOGOS))
-                self.assertTrue(Path(person.profile.cover_image.path).exists())
+                self.assertFalse(person.profile.cover_image)
+                self.assertTrue(finders.find(person.profile.season_art))
+                self.assertIn("/games/art/", person.profile.cover_url)
+            self.assertFalse(list(Path(directory).rglob("*")))
+
+    def test_season_cover_can_be_replaced_and_removed(self):
+        user = self.card.user
+        self.client.force_login(user)
+        url = reverse("accounts:edit_profile")
+        data = {"first_name": "Test", "last_name": "Player", "gaming_name": "Captain"}
+        with TemporaryDirectory() as directory, self.settings(MEDIA_ROOT=directory, DEBUG=True):
+            call_command("seed_player_profiles")
+            user.refresh_from_db()
+            self.assertTrue(user.profile.season_art)
+            cover = SimpleUploadedFile("cover.jpeg", Path(finders.find(self.team.game.art)).read_bytes(), "image/jpeg")
+            self.client.post(url, {**data, "cover_image": cover})
+            user.refresh_from_db()
+            self.assertFalse(user.profile.season_art)
+            self.assertTrue(user.profile.cover_image)
+            self.assertEqual(user.profile.cover_url, user.profile.cover_image.url)
+            self.client.post(url, {**data, "remove_cover": "on"})
+            user.refresh_from_db()
+            self.assertEqual(user.profile.cover_url, "")
 
     def test_local_player_access(self):
         from secrets import token_hex

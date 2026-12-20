@@ -40,6 +40,12 @@ class Profile(models.Model):
         key = self.avatar_logo if self.avatar_logo in dict(self.LOGOS) else "default"
         return static(f"accounts/avatars/{key}.png")
 
+    @property
+    def season_variant(self):
+        from apps.games.catalog import ART_VARIANTS
+
+        return ART_VARIANTS.get(self.season_art) if not self.cover_image else None
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -49,6 +55,14 @@ class Profile(models.Model):
     gaming_name = models.CharField(max_length=50, blank=True)
     avatar = models.ImageField(upload_to="profiles/avatars/", blank=True)
     cover_image = models.ImageField(upload_to="profiles/covers/", blank=True)
+    season_art = models.CharField(max_length=100, blank=True, editable=False)
+
+    @property
+    def cover_url(self):
+        if self.cover_image:
+            return self.cover_image.url
+        return static(self.season_art) if self.season_art else ""
+
     date_of_birth = models.DateField(null=True, blank=True)
     country = models.CharField(max_length=100, blank=True)
     bio = models.TextField(max_length=500, blank=True)

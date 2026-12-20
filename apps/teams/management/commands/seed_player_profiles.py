@@ -1,12 +1,9 @@
 """Complete only the reserved, non-login players from seed_community."""
 from datetime import date, timedelta
-from pathlib import Path
 from random import Random
 
 from django.conf import settings
 from django.contrib.staticfiles import finders
-from django.core.files import File
-from django.core.files.storage import default_storage
 from django.core.management import BaseCommand, CommandError
 from django.db import transaction
 
@@ -46,15 +43,10 @@ def media(profile, index, game):
     if not profile.avatar and profile.avatar_logo == "default":
         profile.avatar_logo = Random(index).choice(Profile.LOGOS[1:])[0]
 
-    if not profile.cover_image or not default_storage.exists(profile.cover_image.name):
-        source = finders.find(game.art) if game.art else None
-        if not source:
+    if not profile.cover_image and not profile.season_art:
+        if not game.art or not finders.find(game.art):
             raise CommandError(f"Missing game cover for {game}.")
-        path = "profiles/season/covers/" + Path(source).name
-        if not default_storage.exists(path):
-            with open(source, "rb") as image:
-                path = default_storage.save(path, File(image))
-        profile.cover_image = path
+        profile.season_art = game.art
 
 
 class Command(BaseCommand):

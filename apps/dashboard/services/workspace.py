@@ -6,6 +6,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.models import OrganizerApplication
+from apps.games.models import Game
 from apps.teams.models import Team
 from apps.tournaments.models import Tournament, Contest, TournamentRegistration as Entry
 from ..models import Report, AuditLog
@@ -107,6 +108,10 @@ def overview(user):
         data["accounts"] = counts
         cards.append(metric("Total users", counts["total"], "people", link("users"),
                             f'{counts["enabled"]} enabled accounts'))
+    if can("games.view_game"):
+        data["library"] = Game.objects.aggregate(
+            total=Count("pk"), active=Count("pk", filter=Q(is_active=True)),
+        )
     if can("teams.view_team"):
         cards.append(metric("Teams", Team.objects.count(), "shield", link("teams"), "All registered teams", "blue"))
     if can("tournaments.view_tournament"):

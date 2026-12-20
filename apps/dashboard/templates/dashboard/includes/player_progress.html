@@ -1,9 +1,13 @@
 <div class="ws-split">
 <section id="matches" class="ws-panel"><h2>My matches</h2>
-{% for match in recent_matches %}<a class="ws-line" href="{{ match.tournament.get_absolute_url }}#bracket"><strong>{{ match.left.team.name }} vs {{ match.right.team.name }}<small>{{ match.tournament.display_title }} · {{ match.label }}</small></strong>{{ match.left_score }} – {{ match.right_score }}</a>
+{% for match in recent_matches %}<a class="ws-line" href="{{ match.tournament.get_absolute_url }}#bracket"><strong>{{ match.left.name }} vs {{ match.right.name }}<small>{{ match.tournament.display_title }} · {{ match.label }}</small></strong>{{ match.result }}</a>
 {% empty %}<p class="ws-empty">{% if results %}No match scores recorded. <a href="#progress">View tournament standings</a>{% else %}Final scores will appear here.{% endif %}</p>{% endfor %}</section>
 <section class="ws-panel" id="progress"><h2>Stats & achievements</h2>
 <p>{{ progress.finished }} completed events · {{ progress.wins }} wins · {{ progress.podiums }} podiums</p>
+{% if record.finished %}
+<div class="ws-between"><span>Event win rate</span><strong>{{ record.rate }}%</strong></div>
+<div class="ws-between"><span>My virtual prize share</span><strong>{{ record.total|floatformat:"-2g" }} SAR</strong></div>
+{% endif %}
 {% if results %}
 <details open>
     <summary>Event results ({{ results|length }})</summary>
@@ -12,7 +16,7 @@
         <a class="ws-line" href="{{ entry.tournament.get_absolute_url }}#bracket">
             <i class="bi {% if entry.placement <= 3 %}bi-trophy ws-icon gold{% else %}bi-flag ws-icon{% endif %}"></i>
             <strong>{{ entry.tournament.display_title }}
-                <small>{{ entry.team.name }}{% if entry.team_prize %} · Team prize {{ entry.team_prize|floatformat:"-2g" }} SAR{% endif %}</small>
+                <small>{{ entry.team.name }}{% if entry.award %} · Team prize {{ entry.award|floatformat:"-2g" }} SAR{% endif %}</small>
             </strong>
             Rank #{{ entry.placement }}
         </a>
@@ -26,7 +30,7 @@
 {% for game in saved_games %}<a class="ws-line" href="{{ game.get_absolute_url }}"><i class="bi bi-controller"></i>{{ game.name }}</a>{% endfor %}
 {% for team in saved_teams %}<a class="ws-line" href="{{ team.get_absolute_url }}"><i class="bi bi-people"></i>{{ team.name }}</a>{% endfor %}
 {% for bookmark in saved_events %}<a class="ws-line" href="{{ bookmark.tournament.get_absolute_url }}"><i class="bi bi-trophy"></i>{{ bookmark.tournament.display_title }}</a>{% endfor %}
-{% if not saved_games and not saved_teams and not saved_events %}<p class="ws-empty">Bookmark games, teams and tournaments to find them here.</p>{% endif %}</section>
+{% if not saved_games and not saved_teams and not saved_events %}<p class="ws-empty"><a href="{% url 'games:list' %}">Explore games</a> · <a href="{% url 'teams:list' %}">Find teams</a> · <a href="{% url 'tournaments:list' %}">Browse tournaments</a></p>{% endif %}</section>
 {% if hosted %}
 <details class="ws-panel ws-wide">
     <summary>Hosted tournaments ({{ hosted|length }})</summary>

@@ -17,11 +17,16 @@
     {% endif %}
 </section>
 {% include "dashboard/includes/metrics.html" %}
-{% if accounts or portfolio %}
+{% if accounts or portfolio or library %}
 {% if active_page == "overview" %}
 <section class="ws-panel ws-wide">
     <div class="ws-between">
-        {% if accounts %}<a href="{% url 'dashboard:management_list' 'users' %}?status=enabled_moderator">{{ accounts.moderators }} enabled moderators</a>{% endif %}
+        {% if library %}<a href="{% url 'dashboard:game_list' %}">{{ library.active }} active games / {{ library.total }} total</a>{% endif %}
+        {% if accounts %}<a href="{% url 'dashboard:management_list' 'users' %}?status=enabled_player">{{ accounts.players }} enabled players</a>
+        <a href="{% url 'dashboard:management_list' 'users' %}?status=enabled_organizer">{{ accounts.organizers }} enabled organizers</a>
+        <a href="{% url 'dashboard:management_list' 'users' %}?status=enabled_moderator">{{ accounts.moderators }} enabled moderators</a>
+        {% if accounts.unverified %}<a href="{% url 'dashboard:management_list' 'users' %}?status=unverified">{{ accounts.unverified }} unverified emails</a>{% endif %}
+        {% endif %}
         {% if portfolio %}
         <a href="{% url 'dashboard:management_list' 'tournaments' %}">{{ portfolio.total }} tournaments · {{ portfolio.hosts }} hosts</a>
         <span>{{ portfolio.completed }} completed · {{ portfolio.cancelled }} cancelled</span>

@@ -340,6 +340,9 @@ class ProfileEditForm(NotificationPreferencesForm):
             self.profile.avatar = ""
             self.profile.avatar_logo = "default" if data["remove_avatar"] else data["avatar_logo"]
 
+        if data["remove_cover"] or data.get("cover_image"):
+            self.profile.season_art = ""
+
         if data["remove_cover"]:
             self.profile.cover_image = ""
 

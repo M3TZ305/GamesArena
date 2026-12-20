@@ -1,10 +1,9 @@
 <div class="profile-hero">
 
-    <div class="profile-cover">
+    <div class="profile-cover{% if profile.season_art %} profile-cover-season{% endif %}">
 
-        {% if profile.cover_image %}
-            <img src="{{ profile.cover_image.url }}"
-                 alt="Profile cover">
+        {% if profile.cover_image or profile.season_art %}
+            {% include "accounts/profile/includes/cover.html" with profile=profile label="Profile cover" only %}
         {% else %}
             <div class="profile-cover-default">
                 GAMEARENA

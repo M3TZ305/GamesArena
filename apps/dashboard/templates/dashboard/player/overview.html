@@ -12,9 +12,14 @@
     <div>
         <span class="dashboard-eyebrow">PLAYER CENTER</span>
 
-        <h1>Welcome back, {{ user.first_name|default:user.username }}</h1>
+        <h1>Welcome back, {{ user.profile.gaming_name|default:user.username }}</h1>
 
-        <p>Manage your gaming activities from one place.</p>
+        <div class="ws-buttons">
+            <a href="{% url 'accounts:profile' %}">My profile</a>
+            {% if user.player_card.public %}<a href="{{ user.player_card.get_absolute_url }}">Player page</a>
+            {% elif user.player_card %}<a href="{{ user.player_card.get_absolute_url }}?preview=1">Preview private card</a>{% endif %}
+            {% for game in saved_games|slice:":3" %}<a href="{{ game.get_absolute_url }}">{{ game.name }}</a>{% endfor %}
+        </div>
     </div>
 
 </section>
@@ -89,7 +94,7 @@
 
                     <i class="bi bi-bell-slash"></i>
 
-                    <p>No notifications yet.</p>
+                    <p>You're up to date. <a href="{% url 'notifications:list' %}">Open inbox</a></p>
 
                 </div>
 
@@ -125,6 +130,10 @@
                 <strong>{{ stats.saved_tournaments }}</strong>
             </div>
 
+            <div class="dashboard-detail">
+                <span>Team invitations</span>
+                <strong>{{ stats.pending_invitations }}</strong>
+            </div>
             <div class="dashboard-detail">
                 <span>Pending join requests to review</span>
                 <strong>{{ stats.pending_join_requests }}</strong>

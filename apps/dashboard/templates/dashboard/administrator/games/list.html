@@ -1,5 +1,4 @@
 {% extends "dashboard/base.html" %}
-{% load static %}
 
 {% block title %}Games Management | GameArena{% endblock %}
 
@@ -136,16 +135,8 @@
                         <td data-label="Game">
                             <div class="management-game">
 
-                                {% if game.cover %}
-
-                                    <img src="{{ game.cover.url }}"
-                                         alt="{{ game.name }}">
-
-                                {% elif game.art %}
-
-                                    <img src="{% static game.art %}"
-                                         alt="{{ game.name }}">
-
+                                {% if game.cover or game.art %}
+                                    {% include "arena/art.html" with game=game thumbnail=True only %}
                                 {% else %}
 
                                     <div class="management-game-placeholder">

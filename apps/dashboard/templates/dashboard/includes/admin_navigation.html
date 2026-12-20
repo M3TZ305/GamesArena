@@ -1,6 +1,3 @@
-{% if user.is_staff %}
-<a class="dashboard-nav-link" href="{% url 'admin:index' %}"><i class="bi bi-gear"></i><span>Django Admin</span></a>
-{% endif %}
 {% if user.is_superuser %}
 <a class="dashboard-nav-link" href="{% url 'dashboard:moderator' %}"><i class="bi bi-shield-check"></i><span>Moderation center</span></a>
 {% endif %}

@@ -70,7 +70,8 @@ class InboxTests(TestCase):
         self.assertEqual(result["unread_count"], 0)
 
     def test_bulk_scope(self):
-        a, b, c = self.note(), self.note("match"), self.note(recipient=self.other)
+        self.note()
+        b, c = self.note("match"), self.note(recipient=self.other)
         self.client.post("/notifications/actions/read-all/")
         self.client.post("/notifications/actions/delete-read/?category=team", {"expected":"1"})
         self.assertEqual(set(Notification.objects.values_list("pk", flat=True)), {b.pk,c.pk})

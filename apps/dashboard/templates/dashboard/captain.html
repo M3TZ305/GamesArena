@@ -1,4 +1,5 @@
 {% extends "dashboard/base.html" %}
+{% load identity %}
 {% block content %}
 <div class="dashboard-page-heading">
 <div><h1>{{ team.name }}</h1><p>{{ team.game.name }} · {{ team.capacity }} starters · {{ team.reserve_slots }} reserves</p></div>
@@ -8,10 +9,10 @@
 {% include "dashboard/includes/metrics.html" %}
 <div class="ws-split">
 <section class="ws-panel" id="roster"><div class="ws-between"><h2>Team roster</h2><a href="{{ team.get_absolute_url }}?tab=roster">Manage roster →</a></div>
-{% for seat in roster %}<div class="ws-line"><i class="bi bi-person ws-icon"></i><strong>{{ seat.user.username }}<small>{{ seat.role.name|default:"Flex" }}</small></strong>{% if seat.user_id == user.pk %}<span class="ws-badge">Captain</span>{% endif %}</div>{% empty %}<p>No players yet.</p>{% endfor %}
+{% for seat in roster %}<div class="ws-line"><i class="bi bi-person ws-icon"></i><strong>{% if seat.user.is_active and seat.user.player_card.public %}<a href="{{ seat.user.player_card.get_absolute_url }}">{% player_name seat.user %}</a>{% else %}{% player_name seat.user %}{% endif %}<small>{{ seat.role.name|default:"Flex" }}</small></strong>{% if seat.user_id == user.pk %}<span class="ws-badge">Captain</span>{% endif %}</div>{% empty %}<p>No players yet.</p>{% endfor %}
 </section>
 <section class="ws-panel" id="requests"><div class="ws-between"><h2>Requests & invitations</h2>{% if not banned %}<a href="{{ team.get_absolute_url }}?tab=recruit">Invite player →</a>{% endif %}</div>
-{% for item in requests %}<div class="ws-line"><strong>{{ item.user.username }}<small>{{ item.get_kind_display }} · {{ item.created_at|date:"j M" }}</small></strong>
+{% for item in requests %}<div class="ws-line"><strong>{% player_name item.user %}<small>{{ item.get_kind_display }} · {{ item.created_at|date:"j M" }}</small></strong>
 {% if not banned %}<form method="post" class="ws-buttons" action="{% url 'teams:action' team.slug %}">{% csrf_token %}<input type="hidden" name="id" value="{{ item.pk }}"><input type="hidden" name="next" value="{{ team.get_absolute_url }}?tab=recruit">
 {% if item.kind == "join" %}<button class="btn btn-sm btn-primary" name="action" value="accept">Accept</button><button class="btn btn-sm btn-outline-danger" name="action" value="decline" onclick="return confirm('Decline this request?')">Decline</button>{% else %}<button class="btn btn-sm btn-outline-secondary" name="action" value="cancel" onclick="return confirm('Cancel this invitation?')">Cancel</button>{% endif %}</form>{% endif %}</div>
 {% empty %}<p class="ws-empty">No pending requests or invitations.</p>{% endfor %}</section>

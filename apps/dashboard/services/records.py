@@ -2,9 +2,8 @@
 from django.db.models import Count, Exists, OuterRef, Q
 from django.utils import timezone
 
-from apps.accounts.models import EmailVerification
 from apps.moderation.models import TeamBan, UserBan
-from .statistics import past_end_date
+from .statistics import past_end_date, verified_email
 
 COLUMNS = {
     "users": ("Account", "Email", "Roles", "Status"),
@@ -65,8 +64,7 @@ def optimize(qs, section):
     if section == "users":
         return qs.select_related("profile").prefetch_related("groups").annotate(
             banned=Exists(UserBan.objects.active().filter(user_id=OuterRef("pk"))),
-            verified=Exists(EmailVerification.objects.filter(
-                user_id=OuterRef("pk"), email=OuterRef("email"), verified_at__isnull=False)),
+            verified=verified_email(),
             team_count=Count("teams", distinct=True),
         )
     if section == "teams":
