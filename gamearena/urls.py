@@ -33,7 +33,7 @@ def public_media(request, path, document_root):
     return serve(request, path, document_root=document_root)
 
 
-if settings.DEBUG:
+if settings.DEBUG and not settings.USE_R2_STORAGE:
     urlpatterns += static(
         settings.MEDIA_URL, view=public_media,
         document_root=settings.MEDIA_ROOT,

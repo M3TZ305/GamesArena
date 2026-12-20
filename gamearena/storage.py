@@ -2,6 +2,7 @@ from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.contrib.staticfiles.storage import StaticFilesStorage
+from django.core.files.storage import default_storage, storages
 from django.core.exceptions import ImproperlyConfigured
 from django.utils.encoding import filepath_to_uri
 
@@ -17,3 +18,7 @@ class PublicStaticStorage(StaticFilesStorage):
                 raise ImproperlyConfigured("PUBLIC_ASSET_CDN must be an HTTPS directory URL.")
             return f"{base}/{filepath_to_uri(name)}"
         return super().url(name)
+
+
+def match_evidence_storage():
+    return storages["r2_private"] if settings.USE_R2_STORAGE else default_storage

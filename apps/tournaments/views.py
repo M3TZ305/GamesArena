@@ -81,6 +81,7 @@ def export(request, slug):
     return response
 
 
+@never_cache
 def detail(request, slug):
     if slug.startswith("demo-series-"):
         original = visible(request.user).filter(season_key="legacy:"+slug).first()
