@@ -200,6 +200,13 @@ class WorkspaceTests(TestCase):
         self.assertEqual(overview.context["portfolio"]["overdue"], 1)
         self.assertContains(overview, "Past scheduled end")
         self.assertContains(self.page("management_list", "tournaments", status="overdue"), "Open cup")
+        Tournament.objects.filter(pk=self.event.pk).update(status="ongoing")
+        overview = self.page("administrator")
+        self.event.refresh_from_db()
+        self.assertEqual(self.event.status, "ongoing")
+        self.assertEqual(overview.context["portfolio"]["overdue"], 1)
+        self.assertContains(overview, "Past scheduled end")
+
         Tournament.objects.filter(pk=self.event.pk).update(status="completed")
         self.assertNotContains(self.page("management_list", "tournaments", status="overdue"), "Open cup")
         self.assertEqual(self.page("administrator").context["portfolio"]["overdue"], 0)

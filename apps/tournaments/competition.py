@@ -53,11 +53,25 @@ def start(event):
 
     pair(event, len(entries), entries)
 
+def result_approved(game):
+    # Dispute text is retained; a reviewer records its resolution.
+    if not game.reporter_id or not game.reviewer_id:
+        return False
+    if game.left_score is None or game.right_score is None:
+        return False
+    return game.left_score != game.right_score
 
 def advance(event, stage):
+    if event.status != "ongoing":
+        return
+    if stage > 3 and event.contests.filter(stage__in=[2, 3]).exists():
+        stage = 2
+
     games = list(event.contests.select_related("left", "right").filter(
         stage__in=[2, 3] if stage <= 3 else [stage]))
-    if any(not game.reviewer_id for game in games):
+    if not games or any(not result_approved(game) for game in games):
+        return
+    if stage <= 3 and (len(games) != 2 or {game.stage for game in games} != {2, 3} or any(not result_approved(game) for game in event.contests.all())):
         return
     winners, losers = [], []
     for game in games:
