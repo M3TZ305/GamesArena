@@ -133,6 +133,11 @@ USE_TZ = True
 
 CSRF_FAILURE_VIEW = "apps.main.errors.csrf_failure"
 STATIC_URL = "/static/"
+PUBLIC_ASSET_CDN = os.getenv("PUBLIC_ASSET_CDN", "").strip().rstrip("/")
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "gamearena.storage.PublicStaticStorage"},
+}
 
 STATICFILES_DIRS = [
     BASE_DIR / "static",

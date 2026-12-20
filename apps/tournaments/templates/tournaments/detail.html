@@ -25,7 +25,7 @@
 {% elif event.accepting %}<a class="ga-btn" href="#entry">{% if options|length == 1 and options.0.short %}Complete roster{% else %}Register team{% endif %}</a>{% endif %}
 <button type="button" data-share><i class="bi bi-share"></i> Share</button>
 {% if request.user.pk != event.organizer_id %}
-    {% include "includes/report.html" with report_type="Tournament" report_reference=event.slug %}
+    {% include "includes/report.html" with report_type="Tournament" report_id=event.pk %}
 {% endif %}</div>
 </div>
 </header>

@@ -1,5 +1,5 @@
 {% extends "arena/base.html" %}
 {% load static %}
-{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'games/css/games.css' %}"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&amp;display=swap">
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'games/css/games.css' %}?v=3"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&amp;display=swap">
 <link rel="stylesheet" href="{% static 'games/css/arena-ui.css' %}">{% endblock %}
 {% block extra_js %}{{ block.super }}<script defer src="{% static 'games/js/games.js' %}"></script>{% endblock %}

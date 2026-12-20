@@ -1,0 +1,11 @@
+{% for report in reports %}
+<details id="ticket-{{ report.pk }}" {% if selected %}open{% endif %}>
+    <summary>
+        <span>#{{ report.pk }} · {{ report.subject }}</span>
+        <span class="report-status status-{{ report.status }}">{{ report.get_status_display }}</span>
+    </summary>
+    <small>Submitted {{ report.created_at|date:"j M Y, H:i" }}{% if report.reviewed_at %} · Updated {{ report.reviewed_at|date:"j M Y, H:i" }}{% endif %}</small>
+    <p>{{ report.details|linebreaksbr }}</p>
+    <strong>{{ report.response|default:"Waiting for review" }}</strong>
+</details>
+{% empty %}<p class="ws-empty">No reports yet.</p>{% endfor %}

@@ -8,7 +8,7 @@ from django.utils import timezone
 from apps.accounts.models import User, PermissionOverride
 from apps.games.models import Game
 from apps.moderation.services import ban_user
-from apps.teams.models import Team, TournamentRoster
+from apps.teams.models import PlayerCard, Team, TournamentRoster
 from apps.tournaments.models import Tournament, TournamentRegistration
 from .models import AuditLog, Report
 from .services.statistics import get_player_statistics
@@ -88,7 +88,7 @@ class WorkspaceTests(TestCase):
 
     def test_reports_and_moderation(self):
         self.client.force_login(self.player)
-        self.client.post(reverse("dashboard:report"), {"subject": "Roster issue", "details": "Duplicate registration"})
+        self.client.post(reverse("dashboard:report"), {"category": "other", "subject": "Roster issue", "details": "Duplicate registration"})
         report = Report.objects.get()
         self.assertEqual(self.page("management_list", "reports").status_code, 403)
         self.client.force_login(self.mod)
@@ -99,6 +99,7 @@ class WorkspaceTests(TestCase):
         report.refresh_from_db()
         self.assertEqual(report.reviewer, self.mod)
         self.assertEqual(report.status, "resolved")
+        self.assertTrue(self.player.notifications.filter(title="Report resolved").exists())
         self.assertEqual(self.action("reports", report.pk, "dismiss", reason="Again").status_code, 403)
         self.assertTrue(AuditLog.objects.filter(action="report_resolved").exists())
         self.assertEqual(self.action("users", self.player.pk, "deactivate", reason="Denied").status_code, 403)
@@ -276,6 +277,92 @@ class WorkspaceTests(TestCase):
         self.assertNotIn("expires_at", form.fields)
         self.assertEqual(self.action("users", self.player.pk, "ban", reason="Denied", duration="30d").status_code, 200)
         self.assertFalse(self.player.bans.exists())
+
+    def test_reports_require_login_and_valid_input(self):
+        url = reverse("dashboard:report", args=["team", self.team.pk])
+        payload = {"category": "abuse", "details": "Offensive messages in chat."}
+        for path in (url, reverse("dashboard:report")):
+            for response in (self.client.get(path), self.client.post(path, payload)):
+                self.assertRedirects(response, reverse("accounts:login") + "?next=" + path, fetch_redirect_response=False)
+        self.client.force_login(self.player)
+        self.assertEqual(self.client.post(url, payload).status_code, 404)
+        self.client.force_login(self.host)
+        for invalid in ({"category": "unknown"}, {"category": ""}, {"details": "   "}):
+            response = self.client.post(url, {**payload, **invalid})
+            self.assertTrue(response.context["form"].errors)
+        self.assertFalse(Report.objects.exists())
+
+    def test_inline_report_and_live_status(self):
+        url = reverse("dashboard:report", args=["tournament", self.event.pk])
+        self.client.force_login(self.player)
+        form = self.client.get(url, HTTP_X_REPORT="form")
+        self.assertContains(form, "data-report-form")
+        self.assertNotContains(form, "<body")
+        self.assertContains(form, "csrfmiddlewaretoken")
+        invalid = self.client.post(url, {"category": "abuse"}, HTTP_X_REPORT="form")
+        self.assertContains(invalid, "errorlist")
+        self.assertFalse(Report.objects.exists())
+        receipt = self.client.post(url, {"category": "abuse", "details": "Offensive team chat."},
+                                   HTTP_X_REPORT="form")
+        self.assertEqual(receipt.status_code, 201)
+        ticket = Report.objects.get()
+        self.assertIn(f"#{ticket.pk}", receipt.json()["receipt"])
+        self.assertContains(self.page("player"), ticket.subject)
+        self.assertTrue(self.player.notifications.filter(title="Report received").exists())
+        for actor, action, status, reason in (
+            (self.mod, "escalate", "escalated", "Internal note"),
+            (self.admin, "close", "resolved", "Action taken"),
+        ):
+            self.client.force_login(actor)
+            self.assertEqual(self.action("reports", ticket.pk, action, reason=reason).status_code, 302)
+            self.client.force_login(self.player)
+            rows = self.client.get(reverse("dashboard:report"), HTTP_X_REPORT="hub")
+            self.assertContains(rows, f"status-{status}")
+            self.assertNotContains(rows, "Internal note")
+            self.assertTrue(self.player.notifications.filter(title=f"Report {status}").exists())
+        self.assertContains(rows, "Action taken")
+        self.client.force_login(self.host)
+        self.assertNotContains(self.client.get(reverse("dashboard:report"), HTTP_X_REPORT="hub"), ticket.details)
+
+    def test_report_targets_and_visibility(self):
+        self.client.force_login(self.player)
+        card, _ = PlayerCard.objects.update_or_create(user=self.host, defaults={"public": False})
+        player_url = reverse("dashboard:report", args=["player", self.host.pk])
+        self.assertEqual(self.client.get(player_url).status_code, 404)
+        card.public = True
+        card.save(update_fields=["public"])
+        for kind, target, category, label in (
+            ("player", self.host, "abuse", "@host"),
+            ("tournament", self.event, "sabotage", "Open cup"),
+        ):
+            url = reverse("dashboard:report", args=[kind, target.pk])
+            self.assertContains(self.client.get(url), label)
+            response = self.client.post(url, {"category": category, "details": "Incident in the second round."})
+            self.assertRedirects(response, reverse("dashboard:report"))
+            self.assertTrue(Report.objects.filter(reporter=self.player, subject__contains=label).exists())
+        self.client.force_login(self.host)
+        self.assertEqual(self.client.get(player_url).status_code, 404)
+        self.assertEqual(self.page("report", "tournament", self.event.pk).status_code, 404)
+
+    def test_team_report_receipt_and_moderator_inbox(self):
+        self.client.force_login(self.host)
+        url = reverse("dashboard:report", args=["team", self.team.pk])
+        self.assertContains(self.client.get(url), "Falcons")
+        response = self.client.post(url, {
+            "category": "cheating", "subject": "Forged", "details": "Cheating during round two.",
+        })
+        self.assertRedirects(response, reverse("dashboard:report"))
+        ticket = Report.objects.get(reporter=self.host, status="open")
+        self.assertIn("Falcons", ticket.subject)
+        self.assertIn("Cheating", ticket.subject)
+        self.assertNotIn("Forged", ticket.subject)
+        receipt = self.host.notifications.get(title="Report received")
+        self.assertContains(self.client.get(receipt.url), ticket.details)
+        self.client.force_login(self.player)
+        self.assertNotContains(self.client.get(receipt.url), ticket.details)
+        self.client.force_login(self.mod)
+        alert = self.mod.notifications.get(title="New report for review")
+        self.assertContains(self.client.get(alert.url), ticket.details)
 
     def test_escalation_note_is_not_public(self):
         ticket = Report.objects.create(reporter=self.player, subject="Match", details="Issue")

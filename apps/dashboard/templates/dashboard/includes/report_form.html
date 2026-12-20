@@ -1,0 +1,15 @@
+    <form method="post" action="{{ request.path }}" class="ws-panel report-form" data-report-form>
+        {% csrf_token %}
+        <h2 id="report-heading"><i class="bi bi-flag" aria-hidden="true"></i> Submit a report</h2>
+        {% if target %}<div class="report-target">{{ target }}</div>{% endif %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <div data-field="{{ field.name }}">
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <p>10–1,200 characters. Keep passwords and private contact details out of your report.</p>
+        <button class="btn btn-primary" type="submit">Send to moderators</button>
+    </form>

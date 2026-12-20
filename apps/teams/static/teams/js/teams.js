@@ -31,9 +31,29 @@
     const share = document.querySelector("[data-share]");
     if (share) share.addEventListener("click", async () => {
         const url = location.origin + location.pathname;
+        if (navigator.share) {
+            try {
+                await navigator.share({title: document.title, url});
+                return;
+            } catch (error) {
+                if (error.name === "AbortError") return;
+            }
+        }
         try {
             await navigator.clipboard.writeText(url);
-            share.textContent = "Link copied";
+            const status = document.querySelector("[data-share-status]");
+            if (status) {
+                status.textContent = "Link copied";
+                share.title = "Link copied";
+                share.querySelector("i").className = "bi bi-check-lg";
+                setTimeout(() => {
+                    share.querySelector("i").className = "bi bi-box-arrow-up";
+                    share.title = "Share profile";
+                    status.textContent = "";
+                }, 2000);
+            } else {
+                share.textContent = "Link copied";
+            }
         } catch {
             window.prompt("Copy this profile link", url);
         }

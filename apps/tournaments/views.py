@@ -1,27 +1,48 @@
+import csv
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import Avg, Count, F, Prefetch, Q
+from django.db.models import Avg, Count, Prefetch, Q
 from django.db.models.functions import Coalesce
-from apps.teams.models import Attendance, TournamentRoster
-from django.http import Http404, HttpResponse, JsonResponse
-import csv
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from apps.dashboard.services.platform import get_support_email
-
-from apps.notifications.services.events import (
-    notify_tournament_participants,
-)
-from .discovery import discover
 from apps.games.models import Game
+from apps.notifications.services.events import notify_tournament_participants
+from apps.teams.models import Attendance, TournamentRoster
+
 from . import services
+from .discovery import discover
 from .forms import TournamentForm
-from .models import Tournament, TournamentRegistration, TournamentRating
+from .models import Contest, Tournament, TournamentRegistration, TournamentRating
+
+
+@never_cache
+@login_required
+@require_GET
+def evidence(request, pk):
+    from apps.dashboard.permissions import get_dashboard_role
+
+    match = get_object_or_404(
+        Contest.objects.select_related("tournament", "left__team", "right__team"), pk=pk
+    )
+    user = request.user
+    reviewer = get_dashboard_role(user) in {"administrator", "moderator"} and user.has_perm("tournaments.view_contest")
+    organizer = match.tournament.organizer_id == user.pk and user.has_perm("tournaments.add_tournament")
+    captain = user.pk in (match.left.team.captain_id, match.right.team.captain_id)
+    if not match.proof or not (reviewer or organizer or captain):
+        raise Http404
+    try:
+        return FileResponse(match.proof.open("rb"), as_attachment=True)
+    except FileNotFoundError as exc:
+        raise Http404 from exc
 
 
 def visible(user):
@@ -374,23 +395,24 @@ def action(request, slug):
 
 
 @login_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
 def delete(request, slug):
-    if not request.user.has_perm(
-        "tournaments.add_tournament"
-    ):
+    if not request.user.has_perm("tournaments.add_tournament"):
         raise Http404
-
     event = get_object_or_404(
-        Tournament,
-        slug=slug,
-        organizer=request.user,
+        Tournament.objects.select_for_update(), slug=slug, organizer=request.user,
+        status="draft", is_suspended=False,
     )
-    messages.info(
-        request,
-        "Tournament records are preserved. "
-        "Use cancellation or contact GameArena support.",
-    )
-    return redirect(event)
+    if event.registrations.exists() or event.contests.exists():
+        messages.error(request, "Drafts with entries or match history cannot be deleted.")
+        return redirect(event)
+    if request.method == "POST" and request.POST.get("confirm") == str(event.pk):
+        title = event.title
+        event.delete()
+        messages.success(request, f'Draft "{title}" deleted.')
+        return redirect("tournaments:dashboard")
+    return render(request, "tournaments/delete_draft.html", {"event": event})
 
 
 @login_required

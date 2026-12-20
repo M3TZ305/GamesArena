@@ -28,3 +28,17 @@ class ErrorPageTests(TestCase):
             response = Client(raise_request_exception=False).get(reverse("main:about"))
         self.assertContains(response, "Something went wrong", status_code=500)
         self.assertNotContains(response, "private diagnostic", status_code=500)
+
+
+class SubmissionTests(TestCase):
+    def test_staff_can_search_tournament_admin(self):
+        staff = User.objects.create_superuser("staff", email="staff@example.org")
+        self.client.force_login(staff)
+        url = reverse("admin:tournaments_tournament_changelist")
+        self.assertContains(self.client.get(url, {"q": "Cup"}), "searchbar")
+
+    @override_settings(PUBLIC_ASSET_CDN="https://cdn.example.org/files")
+    def test_public_art_origin(self):
+        from django.templatetags.static import static
+        self.assertEqual(static("games/art/test.jpeg"), "https://cdn.example.org/files/games/art/test.jpeg")
+        self.assertEqual(static("js/base.js"), "/static/js/base.js")

@@ -34,7 +34,8 @@
           rel="stylesheet">
 
     <!-- Global CSS -->
-    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}?v=reports1">
+    {% if user.is_authenticated %}<link rel="stylesheet" href="{% static 'dashboard/css/reports.css' %}?v=2">{% endif %}
 
     {% if user.is_authenticated %}
 
@@ -47,7 +48,7 @@
     <link rel="stylesheet" href="{% static 'css/posters.css' %}">
 </head>
 
-<body>
+<body id="page-top">
 
     <!-- Navigation -->
     {% include "includes/navbar.html" %}
@@ -84,7 +85,13 @@
 
     {% if user.is_authenticated %}
 
-        <script src="{% static 'notifications/js/notifications.js' %}"></script>
+        <dialog class="report-dialog" id="report-dialog" aria-label="Report a violation">
+            <button class="report-close" type="button" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+            <div data-report-body></div>
+            <div role="alert" data-report-error hidden></div>
+        </dialog>
+        <script src="{% static 'notifications/js/notifications.js' %}?v=reports"></script>
+        <script src="{% static 'js/report-dialog.js' %}"></script>
 
     {% endif %}
 

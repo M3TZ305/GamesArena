@@ -17,6 +17,7 @@ urlpatterns = [
     path("moderation/", workspaces.moderator, name="moderator"),
     path("captain/", workspaces.captain, name="captain"),
     path("reports/", records.report, name="report"),
+    path("reports/<str:kind>/<int:target_id>/", records.report, name="report"),
     path("administrator/record/<str:section>/<int:pk>/", records.record, name="record"),
     path("administrator/analytics/", administrator.analytics, name="analytics"),
 

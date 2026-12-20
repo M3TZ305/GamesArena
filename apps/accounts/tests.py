@@ -61,3 +61,26 @@ class AvatarTests(TestCase):
                 user.refresh_from_db()
                 self.assertFalse(user.profile.avatar)
                 self.assertTrue(user.profile.avatar_url.endswith(f"/{key}.png"))
+
+
+class ProfileSaveTests(TestCase):
+    def test_edit_retry_and_change_avatar_without_losing_text(self):
+        user = User.objects.create_user("profile-check", email="profile@example.org")
+        self.client.force_login(user)
+        url = reverse("accounts:edit_profile")
+        headers = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
+        data = dict(first_name="Ali", last_name="Salem", gaming_name="A", bio="Team captain")
+        invalid = self.client.post(url, data, **headers)
+        self.assertEqual(invalid.status_code, 400)
+        self.assertIn("gaming_name", invalid.json()["errors"])
+
+        data["gaming_name"] = "NewAlias"
+        for logo in ("default", "frost"):
+            data["avatar_logo"] = logo
+            response = self.client.post(url, data, **headers)
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(response.json()["success"])
+            user.refresh_from_db()
+            self.assertEqual(user.profile.avatar_logo, logo)
+            self.assertEqual(user.profile.bio, "Team captain")
+            self.assertContains(self.client.get(reverse("accounts:profile")), "NewAlias")

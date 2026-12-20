@@ -1,4 +1,3 @@
-from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
@@ -9,10 +8,7 @@ from apps.accounts.models import (
     PermissionOverride,
     User,
 )
-from apps.accounts.services import (
-    review_organizer_application,
-    revoke_organizer_role,
-)
+from apps.accounts.services import revoke_organizer_role
 from apps.moderation.services import (
     active_user_ban,
     active_team_ban,

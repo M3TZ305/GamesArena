@@ -1,9 +1,37 @@
 <section class="th-hero th-{{ game.slug }} club-banner {% if directory %}club-feature{% endif %}" data-club="{{ team.tag }}">
-<div class="ga-overline"><span></span>{% if team.demo_index %}Season / {% endif %}{% if directory %}{% if team.mine %}My team{% else %}Team spotlight{% endif %}{% else %}Team hub{% endif %} &nbsp; / &nbsp; {{ game }} &middot; {{ team.format_label }}</div>
-<div class="th-brand">{% include "teams/badge.html" %}<div><small>[{{ team.tag }}] &middot; {{ team.state }}</small>{% if directory %}<h2>{{ team }}</h2>{% else %}<h1>{{ team }}</h1>{% endif %}</div></div>
+{% if directory %}
+<div class="th-brand">
+    {% include "teams/badge.html" %}
+    <div>
+        <h2>{{ team }}</h2>
+        <div class="th-feature-game">
+            {% if team.mine %}My team{% else %}Team spotlight{% endif %}
+            <span>{{ game }} &middot; {{ team.format_label }}</span>
+        </div>
+        <div class="th-feature-state">
+            [{{ team.tag }}] <span{% if team.open %} class="is-open"{% endif %}>{{ team.state }}</span>
+        </div>
+    </div>
+</div>
+<div class="th-feature-stats">
+    <span><i class="bi bi-people" aria-hidden="true"></i>
+        {% if team.size < team.capacity %}{{ team.size }}/{% endif %}{{ team.capacity }} starter{{ team.capacity|pluralize }}
+    </span>
+    {% if team.size >= team.capacity and team.reserve_slots %}
+    <span><i class="bi bi-layers" aria-hidden="true"></i>
+        {% if team.vacancies > 0 %}{{ team.vacancies }} reserve spot{{ team.vacancies|pluralize }}{% else %}Reserves full{% endif %}
+    </span>
+    {% endif %}
+    <span><i class="bi bi-trophy" aria-hidden="true"></i> {{ team.wins }} title{{ team.wins|pluralize }}</span>
+    {% if waiting %}<a href="{{ team.get_absolute_url }}?tab=recruit">{{ waiting }} request{{ waiting|pluralize }}</a>{% endif %}
+</div>
+{% else %}
+<div class="ga-overline"><span></span>{% if team.demo_index %}Season / {% endif %}Team hub &nbsp; / &nbsp; {{ game }} &middot; {{ team.format_label }}</div>
+<div class="th-brand">{% include "teams/badge.html" %}<div><small>[{{ team.tag }}] &middot; {{ team.state }}</small><h1>{{ team }}</h1></div></div>
 <div class="ga-actions"><b><i class="bi bi-people"></i> {% include "teams/size.html" %}</b>
 <b><i class="bi bi-trophy"></i> {{ team.wins }} titles</b>
 {% if waiting %}<a href="{{ team.get_absolute_url }}?tab=recruit">{{ waiting }} requests</a>{% endif %}</div>
+{% endif %}
 {% if next_entry %}<p>Next &middot; <a href="{{ next_entry.tournament.get_absolute_url }}">{{ next_entry.tournament }}</a> <b data-until="{{ next_entry.tournament.start_date|date:'c' }}">{{ next_entry.tournament.start_date|date:"j M H:i" }}</b></p>{% endif %}
 <div class="ga-actions">
 {% if user.pk == team.captain_id %}

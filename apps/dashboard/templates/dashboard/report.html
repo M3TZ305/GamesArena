@@ -1,4 +1,11 @@
-{% extends "dashboard/base.html" %}{% block content %}
+{% extends "dashboard/base.html" %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard/css/reports.css' %}?v=2">{% endblock %}
+{% block extra_js %}<script src="{% static 'dashboard/js/report-status.js' %}"></script>{% endblock %}
+{% block content %}
 <div class="dashboard-page-heading"><h1>My reports</h1></div>
-<div class="ws-split"><form method="post" class="ws-panel">{% csrf_token %}<h2>Submit a report</h2><p>Include the player, team or tournament name and what happened. Never include a password.</p>{{ form.as_p }}<button class="btn btn-primary">Submit report</button></form>
-<section class="ws-panel"><h2>Recent reports</h2>{% for report in reports %}<details><summary>{{ report.subject }} · {{ report.get_status_display }}</summary><p>{{ report.details }}</p><b>{{ report.response|default:"Waiting for review" }}</b></details>{% empty %}<p class="ws-empty">No reports yet.</p>{% endfor %}</section></div>{% endblock %}
+<div class="ws-split report-layout">
+    {% include "dashboard/includes/report_form.html" %}
+    {% include "dashboard/includes/report_history.html" %}
+</div>
+{% endblock %}

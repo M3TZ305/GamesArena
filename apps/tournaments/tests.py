@@ -110,6 +110,32 @@ class TournamentTests(TestCase):
         self.assertEqual(self.event.status, "ongoing")
         self.assertEqual(self.act(user, "withdraw", team=team.pk).status_code, 403)
 
+    def test_owner_must_confirm_draft_deletion(self):
+        url = self.url + "delete/"
+        self.assertContains(self.client.get(url), "Keep draft")
+        self.client.post(url, {})
+        self.assertTrue(Tournament.objects.filter(pk=self.event.pk).exists())
+        self.assertEqual(self.client.post(url, {"confirm": self.event.pk}).status_code, 302)
+        self.assertFalse(Tournament.objects.filter(pk=self.event.pk).exists())
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_match_evidence_requires_participation_or_review_rights(self):
+        from tempfile import TemporaryDirectory
+        from django.core.files.base import ContentFile
+        from django.urls import reverse
+
+        self.test_lifecycle()
+        match = self.event.contests.first()
+        with TemporaryDirectory() as folder, self.settings(MEDIA_ROOT=folder):
+            match.proof.save("result.png", ContentFile(b"sample"))
+            url = reverse("tournaments:evidence", args=[match.pk])
+            self.client.force_login(self.player("outsider"))
+            self.assertEqual(self.client.get(url).status_code, 404)
+            self.client.force_login(match.left.team.captain)
+            response = self.client.get(url)
+            self.assertEqual(b"".join(response.streaming_content), b"sample")
+            response.close()
+
     def test_private_draft_and_owner(self):
         actor = self.player("other")
         self.client.force_login(actor)

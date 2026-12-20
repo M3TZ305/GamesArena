@@ -5,7 +5,7 @@
 <div class="ga-row">{% include "teams/badge.html" with team=match.right.team %}<a href="{{ match.right.team.get_absolute_url }}">{{ match.right.team }}</a><b>{{ match.right_score|default_if_none:"–" }}</b></div>
 {% if match.can_inspect %}
 {% if match.reporter_id and not match.reviewer_id %}<p>Reported by {% if match.reporter_id == match.left.team.captain_id %}{{ match.left.team }}{% else %}{{ match.right.team }}{% endif %}</p>{% endif %}
-{% if match.proof %}<a href="{{ match.proof.url }}" target="_blank" rel="noopener">View evidence ↗</a>{% endif %}
+{% if match.proof %}<a href="{% url 'tournaments:evidence' match.pk %}" target="_blank" rel="noopener">View evidence ↗</a>{% endif %}
 {% if match.dispute %}<p>{{ match.dispute }}</p>{% endif %}
 {% if event.status == "ongoing" and not match.reviewer_id %}
 <form class="ga-actions" method="post" enctype="multipart/form-data" action="{% url 'tournaments:action' event.slug %}">

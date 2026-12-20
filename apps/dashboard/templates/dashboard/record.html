@@ -11,7 +11,7 @@
 <dt>Starts</dt><dd>{{ item.start_date|date:"j M Y · H:i T" }}</dd><dt>Prize pool</dt><dd>{{ item.prize_pool }} SAR</dd>
 <dt>Registrations</dt><dd>{{ item.filled }}/{{ item.max_teams }} accepted · {{ item.waiting }} pending</dd>
 {% if item.status != "draft" %}<div class="ws-buttons"><a href="{{ item.get_absolute_url }}">Overview</a><a href="{{ item.get_absolute_url }}#participants">Participants</a><a href="{{ item.get_absolute_url }}#bracket">Bracket</a><a href="{{ item.get_absolute_url }}#prizes">Prizes</a></div>{% endif %}
-{% elif section == "matches" %}<dt>Dispute</dt><dd>{{ item.dispute|default:"None" }}</dd>{% if item.proof %}<a href="{{ item.proof.url }}" target="_blank" rel="noopener">View submitted evidence</a>{% endif %}
+{% elif section == "matches" %}<dt>Dispute</dt><dd>{{ item.dispute|default:"None" }}</dd>{% if item.proof %}<a href="{% url 'tournaments:evidence' item.pk %}" target="_blank" rel="noopener">View submitted evidence</a>{% endif %}
 {% elif section == "reports" %}{% if escalation %}<dt>Escalation · {{ escalation.actor_username }}</dt><dd>{{ escalation.description }}</dd>{% endif %}<dt>Response</dt><dd>{{ item.response|default:"Pending review" }}</dd>
 {% elif section == "audit" %}<dt>Target</dt><dd>{{ item.target_type }} {{ item.target_id }}</dd>
 {% elif section == "groups" and perms.auth.view_permission %}<dt>Granted permissions</dt><dd>{% for perm in item.permissions.all %}{{ perm.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>

@@ -7,10 +7,7 @@ from django.utils import timezone
 
 from apps.notifications.services.in_app import get_unread_count
 from apps.teams.models import TeamRequest
-from apps.tournaments.models import (
-    Tournament,
-    TournamentRegistration,
-)
+from apps.tournaments.models import TournamentRegistration
 
 
 def get_user_growth(days=7):

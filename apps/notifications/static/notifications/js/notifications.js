@@ -135,6 +135,10 @@ document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("visibilitychange", () => document.hidden ? controller?.abort() : refresh());
     window.addEventListener("pageshow", e => {if (e.persisted) refresh(true);});
     if (channel) channel.onmessage = () => refresh(true);
+    document.addEventListener("arena:report-sent", () => {
+        channel?.postMessage("refresh");
+        refresh(true);
+    });
     refresh();
     setInterval(() => refresh(), 30000);
 });

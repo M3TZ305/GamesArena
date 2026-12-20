@@ -1,4 +1,5 @@
 from django import forms
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.games.forms import ModeFormMixin
@@ -35,14 +36,32 @@ class TournamentForm(ModeFormMixin, forms.ModelForm):
         if self.instance.pk:
             for prize in self.instance.prizes.all():
                 self.initial[("first", "second", "third")[prize.place - 1]] = prize.amount
-        self.fields["game"].queryset = self.fields["game"].queryset.filter(is_active=True)
+        # Keep existing selections valid when the catalog retires a game or mode.
+        game = self.fields["game"]
+        game.queryset = game.queryset.filter(Q(is_active=True) | Q(pk=self.instance.game_id))
+        if self.instance.pk:
+            original = self.instance.registration_end
+            self.fields["registration_end"].widget.attrs["data-original"] = (
+                timezone.localtime(original).strftime("%Y-%m-%dT%H:%M")
+            )
+            mode = self.fields["game_mode"]
+            mode.queryset = mode.queryset.model.objects.filter(
+                Q(is_active=True) | Q(pk=self.instance.game_mode_id)
+            ).select_related("game")
         if self.instance.pk and self.instance.registrations.exists():
-            for name in ("entry_fee", "game", "game_mode", "max_teams", "registration_start", "registration_end", "start_date", "end_date", "check_in_start", "check_in_end", "platform", "mode", "region"):
+            for name in (
+                "entry_fee", "game", "game_mode", "max_teams", "registration_start",
+                "registration_end", "start_date", "end_date", "check_in_start",
+                "check_in_end", "platform", "mode", "region",
+            ):
                 self.fields[name].disabled = True
 
     def clean_registration_end(self):
         end = self.cleaned_data["registration_end"]
-        if not self.fields['registration_end'].disabled and end <= timezone.now():
+        original = self.instance.registration_end
+        if self.instance.pk and (end == original or end == original.replace(second=0, microsecond=0)):
+            return original
+        if end <= timezone.now():
             raise forms.ValidationError("Choose a future closing time.")
         return end
 

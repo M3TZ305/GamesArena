@@ -12,6 +12,23 @@ from .models import Game
 
 
 class CatalogTests(TestCase):
+    def test_recent_shortcuts_and_clear(self):
+        call_command("seed_arena")
+        catalog = reverse("games:list")
+        game = Game.objects.get(slug="rocket-league")
+        self.client.get(game.get_absolute_url())
+        response = self.client.get(catalog)
+        self.assertContains(response, "Recently viewed")
+        self.assertContains(response, 'value="clear_recent"')
+        strip = response.content.decode().split('id="game-shortcuts"')[1].split("</section>")[0]
+        self.assertIn(game.get_absolute_url(), strip)
+        self.assertIn("rocket-league.webp", strip)
+        self.assertIn("recent_games", self.client.cookies)
+        response = self.client.post(catalog, {"action": "clear_recent"}, follow=True)
+        self.assertNotContains(response, "Recently viewed")
+        self.assertContains(response, reverse("games:compare"))
+        self.assertTrue(Game.objects.filter(pk=game.pk).exists())
+
     def test_catalog_and_filters(self):
         call_command("seed_arena")
         call_command("seed_arena")

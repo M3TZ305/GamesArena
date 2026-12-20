@@ -1,12 +1,6 @@
 # Community demo
 
-Run these commands from the repository root with the project environment activated.
-
-```sh
-python manage.py migrate
-python manage.py seed_community --mode competition
-python manage.py runserver
-```
+[Fresh installation and demo data](../README.md#demo-data)
 
 Open [Teams](http://127.0.0.1:8000/teams/) or [Players](http://127.0.0.1:8000/teams/community/players/). Example profiles include [Vortex Five](http://127.0.0.1:8000/teams/vortex/) and [G-Rakan](http://127.0.0.1:8000/teams/community/players/g-rakan/).
 

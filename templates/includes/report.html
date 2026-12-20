@@ -1,12 +1,5 @@
-{% if request.user.is_authenticated and support_email %}
-
-    <a href="mailto:{{ support_email }}?subject=GameArena%20Report%3A%20{{ report_type|urlencode }}%20{{ report_reference|urlencode }}"
-       class="btn btn-sm btn-outline-danger">
-
-        <i class="bi bi-flag me-1"></i>
-
-        Report {{ report_type }}
-
+{% if request.user.is_authenticated %}
+    <a href="{% url 'dashboard:report' report_type|lower report_id %}" data-report-open aria-haspopup="dialog" class="arena-report btn-outline-danger">
+        <i class="bi bi-flag" aria-hidden="true"></i> Report {{ report_type }}
     </a>
-
 {% endif %}

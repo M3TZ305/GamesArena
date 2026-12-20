@@ -1,0 +1,11 @@
+<section class="ws-panel report-history" id="my-reports">
+    <div class="ws-between">
+        <h2>{% if hub %}My reports{% elif selected %}Report details{% else %}Recent reports{% endif %}</h2>
+        {% if hub or selected %}<a href="{% url 'dashboard:report' %}">View recent reports</a>{% endif %}
+    </div>
+    <div data-report-list="{% if hub %}hub{% else %}history{% endif %}"
+         data-url="{% url 'dashboard:report' %}{% if selected %}?ticket={{ selected.pk }}{% endif %}"
+         aria-live="polite">
+        {% include "dashboard/includes/report_rows.html" %}
+    </div>
+</section>

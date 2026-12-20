@@ -12,6 +12,7 @@ from apps.tournaments.models import Contest, TournamentPrize
 from apps.teams.models import TeamRequest
 from ..permissions import dashboard_role_required
 from ..services.statistics import confirmed_entries, get_player_statistics
+from ..services.reports import recent_reports
 from ..services.workspace import metric
 
 
@@ -64,6 +65,7 @@ def overview(request):
             "dashboard_role": "player",
             "active_page": "player",
             "page_title": "Player Overview",
+            "reports": recent_reports(user)[:5],
             "stats": stats, "progress": stats, "onboarding": onboarding,
             "completed_steps": sum(done for _, done, _ in onboarding),
             "saved_games": saved_games,

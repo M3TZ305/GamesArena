@@ -50,7 +50,7 @@ def main():
         print("Updated shared/db.sqlite3")
         return
 
-    if not LIVE.exists() or args.restore:
+    if args.restore:
         if not SHARED.is_file():
             raise SystemExit("Missing shared/db.sqlite3")
         if LIVE.exists():
@@ -60,15 +60,20 @@ def main():
             copy_database(LIVE, backup)
             print("Local backup:", backup.name)
         copy_database(SHARED, LIVE)
-    else:
-        print("Keeping existing local database. Use --restore to load shared data.")
+    elif LIVE.exists():
+        print("Keeping existing local database.")
 
     env = ROOT / ".env"
     if not env.exists():
         with env.open("x", encoding="utf8") as file:
             file.write("SECRET_KEY=" + secrets.token_urlsafe(48) + "\n")
             file.write((ROOT / ".env.example").read_text(encoding="utf8"))
-    for action in (["migrate", "--noinput"], ["check"]):
+    # Re-running setup must not restore permissions deliberately removed by staff.
+    actions = [["migrate", "--noinput"]]
+    if not LIVE.exists() or LIVE.stat().st_size == 0:
+        actions.extend([["setup_groups"], ["setup_dashboard"]])
+    actions.append(["check"])
+    for action in actions:
         subprocess.run([sys.executable, "manage.py", *action], check=True)
 
 

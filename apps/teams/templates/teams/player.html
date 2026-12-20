@@ -9,19 +9,53 @@
 <h1>{{ title }}</h1>{% with seat=card.roster.0 %}{% if seat %}<a href="{{ seat.team.get_absolute_url }}">{{ seat.team }}</a> · {{ seat.role|default:"Flex" }} · {{ seat.team.game }}{% endif %}{% endwith %}</div></div>
 {% if card.availability %}<div class="th-pills"><b>{{ card.get_availability_display }}</b></div>{% endif %}
 <p>{{ person.profile.bio }}</p>
-<div class="ga-actions">
-{% if viewer.is_authenticated and viewer != person %}
-<form method="post" action="{% url 'teams:watch' person.username %}">{% csrf_token %}
-<button name="watch" value="{{ watching|yesno:'no,yes' }}"><i class="bi bi-bookmark"></i> {{ watching|yesno:"Remove from watchlist,Watch player" }}</button></form>{% endif %}
-{% if not preview %}<button type="button" class="ga-btn" data-share>Share profile</button>{% endif %}
-{% if viewer == person %}<a href="?preview=1">Preview public profile</a><a href="?tab=badges">Customize card</a>{% endif %}
-{% if viewer.is_authenticated %}<a href="{% url 'teams:compare' %}?player={{ person.username|urlencode }}">Compare</a>
-{% if card.open_profiles and viewer != person %}<a href="?tab=games">Invite player &rarr;</a>{% endif %}{% endif %}
-{% if viewer == person %}<form action="{% url 'teams:visibility' %}" method="post">{% csrf_token %}<button data-confirm="Hide your public player card?">Make profile private</button></form>{% endif %}
-{% if request.user.pk != person.pk %}
-    {% include "includes/report.html" with report_type="Player" report_reference=person.username %}
+{% if not preview %}
+<div class="pc-toolbar">
+    <div class="pc-buttons" role="group" aria-label="Player actions">
+        {% if viewer == person %}
+        <a class="pc-action pc-primary" href="?tab=badges"><i class="bi bi-pencil" aria-hidden="true"></i>Customize</a>
+        {% elif viewer.is_authenticated %}
+        <form method="post" action="{% url 'teams:watch' person.username %}">
+            {% csrf_token %}
+            <button class="pc-action pc-primary" name="watch" value="{{ watching|yesno:'no,yes' }}"
+                    aria-pressed="{{ watching|yesno:'true,false' }}" aria-label="{{ watching|yesno:'Remove from watchlist,Watch Player' }}">
+                <i class="bi {{ watching|yesno:'bi-check-lg,bi-bookmark' }}" aria-hidden="true"></i>
+                {% if watching %}Watching{% else %}<span>Watch<span class="pc-long"> Player</span></span>{% endif %}
+            </button>
+        </form>
+        {% endif %}
+        {% if viewer.is_authenticated %}
+        <a class="pc-action" href="{% url 'teams:compare' %}?player={{ person.username|urlencode }}">
+            <i class="bi bi-arrow-left-right" aria-hidden="true"></i>Compare
+        </a>
+        {% endif %}
+        <button type="button" class="pc-action pc-square" data-share title="Share profile" aria-label="Share profile">
+            <i class="bi bi-box-arrow-up" aria-hidden="true"></i>
+        </button>
+        {% if viewer == person or viewer.is_authenticated and card.open_profiles or viewer.is_authenticated and support_email %}
+        <div class="dropdown">
+            <button type="button" class="pc-action pc-square" data-bs-toggle="dropdown" aria-expanded="false"
+                    title="More options" aria-label="More player options">
+                <i class="bi bi-three-dots" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end pc-options">
+                {% if viewer == person %}
+                <a href="?preview=1"><i class="bi bi-eye"></i>Preview public profile</a>
+                <form action="{% url 'teams:visibility' %}" method="post">{% csrf_token %}
+                    <button data-confirm="Hide your public player card?"><i class="bi bi-lock"></i>Make profile private</button>
+                </form>
+                {% else %}
+                    {% if card.open_profiles %}<a href="?tab=games"><i class="bi bi-person-plus"></i>Invite player</a>{% endif %}
+                    {% include "includes/report.html" with report_type="Player" report_id=person.pk %}
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    <span class="visually-hidden" role="status" data-share-status></span>
+</div>
 {% endif %}
-</div></section>
+</section>
 <div class="th-stats pc-numbers"><div><b>{{ card.wins }}</b>Titles</div><div><b>{{ card.games_played }}</b>Tournaments</div><div><b>{{ record.podiums }}</b>Podiums</div></div>
 <nav class="th-tabs" aria-label="Player sections">{% for key,label in tabs %}<a href="?tab={{ key }}{% if preview %}&amp;preview=1{% endif %}" {% if tab == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
 {% if tab == "badges" or tab == "overview" %}

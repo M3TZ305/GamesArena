@@ -4,7 +4,7 @@ from django.utils import timezone
 
 from apps.accounts.forms import RegisterForm
 from apps.accounts.models import User
-from apps.dashboard.models import PlatformSettings, Report
+from apps.dashboard.models import PlatformSettings
 from apps.teams.models import Team
 from apps.tournaments.models import Tournament
 
@@ -312,8 +312,23 @@ class PlatformSettingsForm(
 
         return email
 
-class ReportForm(ManagementFormMixin, forms.ModelForm):
-    class Meta:
-        model = Report
-        fields = ["subject", "details"]
-        widgets = {"details": forms.Textarea(attrs={"rows": 5})}
+
+class ReportForm(ManagementFormMixin, forms.Form):
+    categories = (
+        ("abuse", "Abuse or harassment"),
+        ("cheating", "Cheating or hacking"),
+        ("sabotage", "Sabotage or griefing"),
+        ("fraud", "Impersonation or scams"),
+        ("other", "Other violation"),
+    )
+    category = forms.ChoiceField(choices=[("", "Select a category"), *categories])
+    subject = forms.CharField(label="Who or what are you reporting?", max_length=70)
+    details = forms.CharField(
+        label="What happened?", min_length=10, max_length=1200,
+        widget=forms.Textarea(attrs={"rows": 5, "placeholder": "Describe the incident, when it happened and any match reference."}),
+    )
+
+    def __init__(self, *args, targeted=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if targeted:
+            self.fields.pop("subject")

@@ -69,17 +69,10 @@
             and a description of the incident.
         </p>
 
-        {% if support_email %}
-
-            <a href="mailto:{{ support_email }}?subject=Platform%20Report"
-               class="home-section-link">
-
-                Submit Report by Email
-                <i class="bi bi-arrow-right"></i>
-
-            </a>
-
-        {% endif %}
+        <a href="{% url 'dashboard:report' %}" {% if user.is_authenticated %}data-report-open aria-haspopup="dialog"{% endif %} class="home-section-link">
+            {% if user.is_authenticated %}Submit a report{% else %}Sign in to report{% endif %}
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
 
     </div>
 

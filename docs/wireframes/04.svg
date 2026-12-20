@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="554" viewBox="0 0 960 554" font-family="Arial,sans-serif" role="img"><title>Game catalog</title><rect width="100%" height="100%" fill="#f0f4f8"/>
+<rect x="18" y="8" width="924" height="40" rx="6" fill="#f0f4f8"/><text x="30" y="35.14" fill="#142c45" font-size="21" font-weight="700">04   /   Game catalog</text>
+<rect x="18" y="56" width="455" height="232" rx="6" fill="#ffffff"/><text x="30" y="176.76" fill="#253950" font-size="14" font-weight="400"></text>
+<rect x="28" y="66" width="435" height="33" rx="6" fill="#19324b"/><text x="40" y="87.94" fill="#ffffff" font-size="16" font-weight="700">15   Browse games</text>
+<rect x="28" y="105" width="435" height="25" rx="6" fill="#d2deea"/><text x="40" y="121.58" fill="#314766" font-size="12" font-weight="400">Logo     /     Navigation      ·      Search      ·      Account</text>
+<rect x="28" y="136" width="435" height="37" rx="6" fill="#d4f0eb"/><text x="40" y="159.6" fill="#155852" font-size="15" font-weight="600">Search and saved filters</text>
+<rect x="28" y="179" width="435" height="47" rx="6" fill="#e6edf4"/><text x="40" y="207.26" fill="#253950" font-size="14" font-weight="400">Game artwork and metrics</text>
+<rect x="28" y="232" width="213" height="44" rx="6" fill="#e6edf4"/><text x="40" y="258.42" fill="#253950" font-size="13" font-weight="400">Favorite action</text>
+<rect x="247" y="232" width="216" height="44" rx="6" fill="#cee2f7"/><text x="259" y="258.42" fill="#184671" font-size="13" font-weight="600">Compare and browse</text>
+<rect x="487" y="56" width="455" height="232" rx="6" fill="#ffffff"/><text x="499" y="176.76" fill="#253950" font-size="14" font-weight="400"></text>
+<rect x="497" y="66" width="435" height="33" rx="6" fill="#19324b"/><text x="509" y="87.94" fill="#ffffff" font-size="16" font-weight="700">16   Game hub</text>
+<rect x="497" y="105" width="435" height="25" rx="6" fill="#d2deea"/><text x="509" y="121.58" fill="#314766" font-size="12" font-weight="400">Logo     /     Navigation      ·      Search      ·      Account</text>
+<rect x="497" y="136" width="435" height="37" rx="6" fill="#d4f0eb"/><text x="509" y="159.6" fill="#155852" font-size="15" font-weight="600">Cover and title</text>
+<rect x="497" y="179" width="435" height="47" rx="6" fill="#e6edf4"/><text x="509" y="207.26" fill="#253950" font-size="14" font-weight="400">Modes and team listings</text>
+<rect x="497" y="232" width="213" height="44" rx="6" fill="#e6edf4"/><text x="509" y="258.42" fill="#253950" font-size="13" font-weight="400">Event links</text>
+<rect x="716" y="232" width="216" height="44" rx="6" fill="#cee2f7"/><text x="728" y="258.42" fill="#184671" font-size="13" font-weight="600">Players and invites</text>
+<rect x="18" y="303" width="455" height="232" rx="6" fill="#ffffff"/><text x="30" y="423.76" fill="#253950" font-size="14" font-weight="400"></text>
+<rect x="28" y="313" width="435" height="33" rx="6" fill="#19324b"/><text x="40" y="334.94" fill="#ffffff" font-size="16" font-weight="700">17   Game profile</text>
+<rect x="28" y="352" width="435" height="25" rx="6" fill="#d2deea"/><text x="40" y="368.58" fill="#314766" font-size="12" font-weight="400">Logo     /     Navigation      ·      Search      ·      Account</text>
+<rect x="28" y="383" width="435" height="37" rx="6" fill="#d4f0eb"/><text x="40" y="406.6" fill="#155852" font-size="15" font-weight="600">Account identity</text>
+<rect x="28" y="426" width="435" height="47" rx="6" fill="#e6edf4"/><text x="40" y="454.26" fill="#253950" font-size="14" font-weight="400">Alias and game preferences</text>
+<rect x="28" y="479" width="213" height="44" rx="6" fill="#e6edf4"/><text x="40" y="505.42" fill="#253950" font-size="13" font-weight="400">Save listing</text>
+<rect x="247" y="479" width="216" height="44" rx="6" fill="#cee2f7"/><text x="259" y="505.42" fill="#184671" font-size="13" font-weight="600">Confirm deletion</text>
+<rect x="487" y="303" width="455" height="232" rx="6" fill="#ffffff"/><text x="499" y="423.76" fill="#253950" font-size="14" font-weight="400"></text>
+<rect x="497" y="313" width="435" height="33" rx="6" fill="#19324b"/><text x="509" y="334.94" fill="#ffffff" font-size="16" font-weight="700">18   Compare games</text>
+<rect x="497" y="352" width="435" height="25" rx="6" fill="#d2deea"/><text x="509" y="368.58" fill="#314766" font-size="12" font-weight="400">Logo     /     Navigation      ·      Search      ·      Account</text>
+<rect x="497" y="383" width="435" height="37" rx="6" fill="#d4f0eb"/><text x="509" y="406.6" fill="#155852" font-size="15" font-weight="600">Selected titles</text>
+<rect x="497" y="426" width="435" height="47" rx="6" fill="#e6edf4"/><text x="509" y="454.26" fill="#253950" font-size="14" font-weight="400">Side by side metrics</text>
+<rect x="497" y="479" width="213" height="44" rx="6" fill="#e6edf4"/><text x="509" y="505.42" fill="#253950" font-size="13" font-weight="400">Activity and prizes</text>
+<rect x="716" y="479" width="216" height="44" rx="6" fill="#cee2f7"/><text x="728" y="505.42" fill="#184671" font-size="13" font-weight="600">Open game</text>
+</svg>

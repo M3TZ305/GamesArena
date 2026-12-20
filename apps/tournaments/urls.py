@@ -4,6 +4,7 @@ from . import views, schedule
 
 app_name = "tournaments"
 urlpatterns = [
+    path("matches/<int:pk>/evidence/", views.evidence, name="evidence"),
     path("<slug:slug>/rating/", views.rate, name="rate"),
     path("schedule/calendar/", schedule.calendar, name="calendar"),
     path("", views.catalog, name="list"),

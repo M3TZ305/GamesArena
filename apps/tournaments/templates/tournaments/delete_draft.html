@@ -1,0 +1,12 @@
+{% extends "tournaments/base.html" %}
+{% block arena %}
+<section class="ga-editor ga-box">
+    <h1>Delete draft?</h1>
+    <p>This permanently removes <strong>{{ event.title }}</strong> and its unpublished settings.</p>
+    <form method="post" class="ga-actions">
+        {% csrf_token %}
+        <a class="ga-btn" href="{{ event.get_absolute_url }}">Keep draft</a>
+        <button class="btn btn-danger" name="confirm" value="{{ event.pk }}">Delete draft</button>
+    </form>
+</section>
+{% endblock %}

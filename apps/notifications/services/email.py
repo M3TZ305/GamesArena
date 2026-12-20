@@ -150,10 +150,8 @@ def notify_after_commit(sender, *args):
                 logger.warning(
                     "Notification email was not submitted."
                 )
-        except Exception:
-            logger.warning(
-                "Notification email delivery failed."
-            )
+        except (OSError, RuntimeError):
+            logger.exception("Notification email delivery failed.")
 
     transaction.on_commit(deliver)
 

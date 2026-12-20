@@ -226,12 +226,8 @@ __marimo__/
 .streamlit/secrets.toml
 
 .vscode/
-# Share the current season covers, keep personal uploads local.
-/media/*
-!/media/profiles/
-/media/profiles/*
-!/media/profiles/season/
-/media/profiles/season/*
-!/media/profiles/season/covers/
+# Rebuild fictional covers with seed_player_profiles. Keep all uploads local.
+/media/
+/shared/*.sqlite3
 /staticfiles/
 !/static/vendor/bootstrap/dist/

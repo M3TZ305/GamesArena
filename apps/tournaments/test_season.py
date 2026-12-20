@@ -6,7 +6,6 @@ from django.core.management import call_command
 from django.db.models import F, Sum
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from django.utils import timezone
 
 from apps.teams.community import cards
 from .models import Tournament, TournamentRegistration

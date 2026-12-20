@@ -5,7 +5,7 @@ from threading import Event, Lock, Thread
 
 from django.apps import AppConfig
 from django.conf import settings
-from django.db import connections
+from django.db import DatabaseError, connections
 from django.utils import timezone
 
 logger = logging.getLogger(__name__)
@@ -19,7 +19,7 @@ def local_reminders(stop):
             count = deliver(timezone.now(), email=False)
             if count:
                 logger.info("Processed %s local reminders", count)
-        except Exception:
+        except (DatabaseError, OSError, RuntimeError):
             logger.exception("Local reminders failed. Retrying in one minute.")
         finally:
             connections.close_all()

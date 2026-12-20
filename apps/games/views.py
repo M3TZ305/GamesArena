@@ -14,6 +14,10 @@ from .models import Game, PlayerGameProfile
 
 
 def catalog(request):
+    if request.method == "POST" and request.POST.get("action") == "clear_recent":
+        response = redirect(request.get_full_path() + "#game-shortcuts")
+        response.delete_cookie("recent_games", samesite="Lax")
+        return response
     return render(request, "games/list.html", hub.discover(request))
 
 

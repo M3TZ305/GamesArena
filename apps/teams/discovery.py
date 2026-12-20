@@ -1,5 +1,3 @@
-from datetime import timedelta
-
 from django import forms
 from django.core.paginator import Paginator
 from django.db.models import Count, Exists, F, Max, OuterRef, Prefetch, Q
@@ -102,11 +100,7 @@ def directory(request, scope):
         all_teams = all_teams.annotate(saved=Exists(user.saved_teams.filter(pk=OuterRef("pk"))),
             applied=Exists(user.team_requests.filter(team_id=OuterRef("pk"), status="pending")))
     opened = all_teams.filter(is_recruiting=True, vacancies__gt=0, frozen=False)
-    stats = list(opened.values_list("vacancies", flat=True))
-    recent = timezone.now() - timedelta(days=30)
-    context.update(total=all_teams.count(), recruiting=len(stats), spots=sum(stats),
-        active=TeamMembership.objects.filter(team__game__is_active=True).filter(
-            Q(joined_at__gte=recent) | Q(user__last_login__gte=recent)).values("user_id").distinct().count())
+    context.update(total=all_teams.count(), recruiting=opened.count())
     mine = all_teams.filter(pk__in=user.teams.values("pk")) if signed else all_teams.none()
     if not scope and not request.GET:
         hero = (mine.filter(captain=user).first() or mine.first()) if signed else None

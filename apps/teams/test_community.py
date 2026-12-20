@@ -177,6 +177,28 @@ class CommunityTests(TestCase):
             self.assertContains(response, event.title)
         self.assertContains(self.client.get(reverse("tournaments:list"), {"scope": "completed"}), self.team.name)
 
+    def test_player_toolbar_by_viewer(self):
+        url = self.card.get_absolute_url()
+        guest = self.client.get(url)
+        self.assertContains(guest, 'title="Share profile"')
+        self.assertNotContains(guest, 'name="watch"')
+        self.client.force_login(self.owner)
+        page = self.client.get(url)
+        self.assertContains(page, 'aria-label="Watch Player"')
+        self.assertContains(page, 'aria-label="More player options"')
+        self.assertContains(page, 'Report Player')
+        self.assertContains(page, reverse("teams:compare") + "?player=" + self.card.user.username)
+        watch = reverse("teams:watch", args=[self.card.user.username])
+        self.client.post(watch, {"watch": "yes"})
+        self.assertContains(self.client.get(url), 'aria-pressed="true"')
+        self.client.post(watch, {"watch": "no"})
+        self.assertContains(self.client.get(url), 'aria-pressed="false"')
+        self.client.force_login(self.card.user)
+        own = self.client.get(url)
+        self.assertContains(own, "Preview public profile")
+        self.assertNotContains(own, "Report Player")
+        self.assertNotContains(self.client.get(url, {"preview": 1}), 'class="pc-toolbar"')
+
     def test_watch_privacy_and_passport(self):
         event = self.team.titles.get()
         url = reverse("tournaments:rate", args=[event.slug])

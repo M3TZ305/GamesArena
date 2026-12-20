@@ -55,7 +55,7 @@ def deliver_otp(request, user, code):
         if send_verification_otp(user, code) != 1:
             raise RuntimeError("Email not submitted.")
 
-    except Exception:
+    except (OSError, RuntimeError):
         logger.warning(
             "Verification email delivery failed for user %s",
             user.pk,

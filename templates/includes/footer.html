@@ -1,127 +1,77 @@
+{% load account_tags %}
+{% account_role user as footer_role %}
 {% url 'matches:leaderboard' as leaderboard_url %}
 
 <footer class="arena-footer">
-
     <div class="arena-container footer-content">
-
         <div class="footer-main">
-
             <div class="footer-brand">
-
                 {% include "includes/brand.html" only %}
-
                 {% if social_links or support_email %}
                     <nav class="footer-socials" aria-label="Social links and email">
                         {% for social in social_links %}
-                            <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer"
-                               aria-label="{{ social.name }}" title="{{ social.name }}">
-                                <i class="bi {{ social.icon }}" aria-hidden="true"></i>
-                            </a>
+                            {% if social.url %}
+                                <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer"
+                                   aria-label="{{ social.name }}" title="{{ social.name }}">
+                                    <i class="bi {{ social.icon }}" aria-hidden="true"></i>
+                                </a>
+                            {% else %}
+                                <span role="img" aria-label="{{ social.name }} unavailable" title="{{ social.name }} unavailable">
+                                    <i class="bi {{ social.icon }}" aria-hidden="true"></i>
+                                </span>
+                            {% endif %}
                         {% endfor %}
                         {% if support_email %}
-                            <a href="mailto:{{ support_email }}" aria-label="Email support"
-                               title="Email support">
+                            <a href="mailto:{{ support_email }}" aria-label="Email support" title="Email support">
                                 <i class="bi bi-envelope" aria-hidden="true"></i>
                             </a>
                         {% endif %}
                     </nav>
                 {% endif %}
-
-                <p class="footer-description">
-                    Your Arena. Your Victory.
-                </p>
-
             </div>
 
-            <div class="footer-column">
+            <nav class="footer-column" aria-labelledby="footer-explore">
+                <h2 id="footer-explore">Explore</h2>
+                <a href="{% url 'main:home' %}">Home</a>
+                <a href="{% url 'games:list' %}">Games</a>
+            </nav>
 
-                <h2>Explore</h2>
-
-                <a href="{% url 'main:home' %}">
-                    Home
-                </a>
-
-                <a href="{% url 'games:list' %}">
-                    Games
-                </a>
-
-                <a href="{% url 'tournaments:list' %}">
-                    Tournaments
-                </a>
-
+            <nav class="footer-column" aria-labelledby="footer-compete">
+                <h2 id="footer-compete">Compete</h2>
+                <a href="{% url 'tournaments:list' %}">Tournaments</a>
+                <a href="{% url 'tournaments:calendar' %}">Tournament Calendar</a>
                 {% if leaderboard_url %}
-
-                    <a href="{{ leaderboard_url }}">
-                        Leaderboard
-                    </a>
-
+                    <a href="{{ leaderboard_url }}">Leaderboard</a>
                 {% endif %}
+            </nav>
 
-            </div>
-
-            <div class="footer-column">
-
-                <h2>Community</h2>
-
-                <a href="{% url 'teams:list' %}">
-                    Teams
-                </a>
-
-                <a href="{% url 'teams:community' %}">
-                    Players
-                </a>
-
-                {% if platform_settings.organizer_applications_enabled %}
-
-                    <a href="{% url 'accounts:organizer_overview' %}">
-                        Become an Organizer
+            <nav class="footer-column" aria-labelledby="footer-community">
+                <h2 id="footer-community">Community</h2>
+                <a href="{% url 'teams:list' %}">Teams</a>
+                <a href="{% url 'teams:community' %}">Players</a>
+                {% if platform_settings.organizer_applications_enabled and footer_role != "organizer" and footer_role != "administrator" and footer_role != "moderator" %}
+                    <a class="footer-apply" href="{% url 'accounts:organizer_overview' %}">
+                        Become an Organizer <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                     </a>
-
                 {% endif %}
+            </nav>
 
-            </div>
-
-            <div class="footer-column">
-
-                <h2>Support</h2>
-
-                <a href="{% url 'main:about' %}">
-                    About Us
-                </a>
-
-                <a href="{% url 'main:contact' %}">
-                    Contact & Support
-                </a>
-
-            </div>
-
+            <nav class="footer-column" aria-labelledby="footer-support">
+                <h2 id="footer-support">Support</h2>
+                <a href="{% url 'main:about' %}">About Us</a>
+                <a href="{% url 'main:contact' %}">Contact &amp; Support</a>
+            </nav>
         </div>
 
         <div class="footer-bottom">
-
-            <p class="footer-copyright">
-
-                &copy; {% now "Y" %}
-                {{ platform_settings.platform_name }}.
-                All rights reserved.
-
-            </p>
-
-            <nav class="footer-legal"
-                 aria-label="Legal information">
-
-                <a href="{% url 'main:terms' %}">
-                    Terms of Service
-                </a>
-
-                <a href="{% url 'main:privacy' %}">
-                    Privacy Policy
-                </a>
-
+            <p class="footer-copyright">&copy; {% now "Y" %} {{ platform_settings.platform_name }}. All rights reserved.</p>
+            <nav class="footer-legal" aria-label="Legal information">
+                <a href="{% url 'main:terms' %}">Terms of Service</a>
+                <a href="{% url 'main:privacy' %}">Privacy Policy</a>
             </nav>
-
+            <a class="footer-top" href="#page-top" aria-label="Back to top" title="Back to top">
+                <i class="bi bi-arrow-up" aria-hidden="true"></i>
+            </a>
         </div>
-
     </div>
-
 </footer>

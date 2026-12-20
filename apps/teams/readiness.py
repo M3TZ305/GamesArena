@@ -7,9 +7,9 @@ from apps.moderation.services import (
     ensure_players_allowed,
     ensure_team_allowed,
 )
-from apps.tournaments.models import Tournament, TournamentRegistration
+from apps.tournaments.models import Tournament
 from apps.tournaments.services import eligibility
-from .models import Attendance, Team, TeamReadiness
+from .models import Attendance, Team
 
 
 def available(event):

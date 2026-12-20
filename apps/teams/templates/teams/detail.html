@@ -47,11 +47,12 @@
 {% endwith %}
 {% if personal %}{% include "teams/inbox.html" with page=personal_list %}{% endif %}
 <nav class="th-tabs" aria-label="Team sections">{% for key,label in tabs %}<a href="?tab={{ key }}" {% if tab == key %}aria-current="page"{% endif %}>{{ label }}{% if key == "recruit" and waiting %} <b>{{ waiting }}</b>{% endif %}</a>{% endfor %}</nav>
-<div class="ga-actions utility"><a href="{% url 'teams:compare_teams' %}?pick={{ team.slug }}">Compare teams</a>
-<a href="{% url 'tournaments:calendar' %}?team={{ team.slug }}">Team calendar</a></div>
+<div class="ga-actions utility team-tools"><a href="{% url 'teams:compare_teams' %}?pick={{ team.slug }}">Compare teams</a>
+<a href="{% url 'tournaments:calendar' %}?team={{ team.slug }}">Team calendar</a>
 {% if not captain %}
-    {% include "includes/report.html" with report_type="Team" report_reference=team.slug %}
+    {% include "includes/report.html" with report_type="Team" report_id=team.pk %}
 {% endif %}
+</div>
 {% if tab == "overview" %}
 <div class="th-split"><section class="ga-box"><div class="ga-overline">Team profile</div>
 <h2>{{ team.get_goal_display|default:"Open play" }}</h2><p>{{ team.description|default:"No bio yet." }}</p>

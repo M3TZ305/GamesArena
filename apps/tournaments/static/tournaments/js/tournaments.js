@@ -118,19 +118,22 @@
 
         const extra = one(".cup-more");
 
-        extra.hidden = !all(
-            ".cup-more select, .cup-more input:checked"
-        ).some(input => input.value);
-
-        filter.ariaExpanded = String(!extra.hidden);
-
-        filter.onclick = () => {
-
-            extra.hidden = !extra.hidden;
-
-            filter.ariaExpanded = String(!extra.hidden);
-
-        };
+        const badge = filter.querySelector("[data-count]");
+        function updateCount() {
+            const count = all(".cup-more select, .cup-more input:checked")
+                .filter(input => input.value).length;
+            badge.textContent = String(count);
+            badge.hidden = count === 0;
+        }
+        function setExpanded(open) {
+            extra.hidden = !open;
+            filter.setAttribute("aria-expanded", String(open));
+        }
+        updateCount();
+        setExpanded(!badge.hidden);
+        extra.addEventListener("change", updateCount);
+        window.addEventListener("pageshow", updateCount);
+        filter.onclick = () => setExpanded(extra.hidden);
 
     }
 
@@ -405,7 +408,8 @@
 
         const future = riyadhNextMinute();
 
-        if (!closes.disabled) {
+        closes.removeAttribute("min");
+        if (!closes.disabled && closes.value !== closes.dataset.original) {
 
             min(
                 closes,

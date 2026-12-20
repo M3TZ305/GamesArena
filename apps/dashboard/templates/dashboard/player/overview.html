@@ -1,5 +1,8 @@
 {% extends "dashboard/base.html" %}
 
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard/css/reports.css' %}?v=2">{% endblock %}
+{% block extra_js %}<script src="{% static 'dashboard/js/report-status.js' %}"></script>{% endblock %}
 {% block title %}Player Dashboard | GameArena{% endblock %}
 
 {% block content %}
@@ -18,6 +21,7 @@
 
 {% if onboarding %}{% include "dashboard/includes/onboarding.html" %}{% else %}{% include "dashboard/includes/metrics.html" %}{% endif %}
 {% include "dashboard/includes/player_hub.html" %}
+{% include "dashboard/includes/report_history.html" with hub=True %}
 <div class="row g-4 mt-1">
 
     <div class="col-xl-8">

@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
@@ -9,9 +9,10 @@ from apps.moderation.models import Warning, UserBan, TeamBan
 from apps.tournaments.models import TournamentRegistration
 from apps.tournaments.services import checklist
 from ..management_forms import ReportForm
-from ..models import Report, AuditLog
+from ..models import AuditLog
 from ..permissions import dashboard_role_required, get_dashboard_role
 from ..services.spaces import limit_management
+from ..services.reports import recent_reports, report_target, submit_report
 from ..services.records import COLUMNS, optimize, record_actions
 from ..services.workspace import events, health
 from .management import available_actions, get_module, model_permission, check_permission, row_data
@@ -85,16 +86,31 @@ def record(request, section, pk):
 @login_required
 @require_http_methods(["GET", "POST"])
 @dashboard_role_required("player", "organizer", "administrator", "moderator")
-def report(request):
-    form = ReportForm(request.POST if request.method == "POST" else None)
+def report(request, kind=None, target_id=None):
+    fragment = request.headers.get("X-Report")
+    if target_id is not None and target_id > 2**63 - 1:
+        raise Http404
+    target = report_target(request.user, kind, target_id) if kind else None
+    form = ReportForm(request.POST if request.method == "POST" else None, targeted=bool(target))
     if request.method == "POST" and form.is_valid():
-        item = form.save(commit=False)
-        item.reporter = request.user
-        item.save()
-        messages.success(request, "Report submitted for review.")
+        item = submit_report(request.user, form, target)
+        receipt = f"Report #{item.pk} received. Our moderation team will review it."
+        if fragment == "form":
+            return JsonResponse({"receipt": receipt}, status=201)
+        messages.success(request, receipt)
         return redirect("dashboard:report")
+    if fragment == "form":
+        return render(request, "dashboard/includes/report_form.html", {"target": target, "form": form})
+    reports = recent_reports(request.user)
+    ticket = request.GET.get("ticket", "")
+    selected = reports.filter(pk=int(ticket)).first() if ticket.isascii() and ticket.isdigit() and len(ticket) <= 18 else None
+    if fragment in {"history", "hub"}:
+        return render(request, "dashboard/includes/report_rows.html", {
+            "reports": [selected] if selected else reports[:5 if fragment == "hub" else 15],
+            "selected": selected,
+        })
     return render(request, "dashboard/report.html", {
-        "form": form, "page_title": "My reports", "active_page": "my-reports",
+        "form": form, "target": target, "page_title": "My reports", "active_page": "my-reports",
         "dashboard_role": get_dashboard_role(request.user),
-        "reports": Report.objects.filter(reporter=request.user)[:15],
+        "reports": [selected] if selected else reports[:15], "selected": selected,
     })

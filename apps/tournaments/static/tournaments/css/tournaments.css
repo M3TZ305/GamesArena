@@ -1,6 +1,6 @@
 .cups {--edge:var(--arena-border); --accent:var(--tone)}
 .cups [hidden] {display:none!important}
-.cups .cup-top,.cups .cup-facts,.cup-search,.cup-more,.cup-pager {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cups .cup-top,.cups .cup-facts,.cup-more,.cup-pager {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .cups .cup-top {justify-content:space-between}
 .cups .cup-top h1,.cup-editor h1 {font-size:clamp(2.1rem,4vw,3.2rem)}
 .cup-reel,.cup-banner {position:relative}
@@ -24,10 +24,87 @@
 .cups .ga-tabs {scroll-margin-top:95px;margin-top:18px}
 .cups .ga-tabs a {font-size:.85rem}
 .cups .ga-tabs b {font-size:.74rem;margin-left:3px}
-.cup-search {background:var(--surface);padding:14px;border-radius:14px;border:var(--rule)}
-.cup-more {width:100%;border-top:var(--rule);padding-top:14px}
+.cup-search {
+    --control-height:52px;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto var(--control-height);
+    gap:12px;
+    margin-block:20px;
+    padding:12px;
+    background:var(--surface);
+    border:var(--rule);
+    border-radius:16px;
+}
+.cup-strip {
+    display:grid;
+    grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr) 140px;
+    background:var(--arena-bg);
+    border-radius:10px;
+    box-shadow:inset 0 0 0 1px var(--arena-border);
+}
+.cup-strip > * {position:relative;min-width:0}
+.cup-strip > * + *::before {
+    content:"";
+    position:absolute;
+    inset:11px auto 11px 0;
+    border-left:var(--rule);
+    pointer-events:none;
+}
+.ga .cup-strip :is(input[type=search],select) {
+    height:var(--control-height);
+    font-size:16px;
+    width:100%;
+    border:0;
+    background:transparent;
+    text-overflow:ellipsis;
+}
+.cup-strip .ga-search i {
+    top:50%;transform:translateY(-50%);left:16px;
+    color:var(--dim);font-size:18px;pointer-events:none;
+}
+.ga .cup-strip .ga-search input[type=search] {padding-left:46px}
+.ga .cup-choice select {appearance:none;padding:0 34px 0 44px;cursor:pointer}
+.cup-choice option {color:var(--ink);background:var(--arena-bg)}
+.cup-choice i {
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    left:16px;
+    font-size:18px;
+    color:var(--tone);
+    pointer-events:none;
+}
+.cup-choice .bi-chevron-down {left:auto;right:12px;font-size:13px}
+.cup-search :is([data-filter],.cup-reset,.ga-btn) {
+    display:flex;align-items:center;justify-content:center;gap:8px;height:var(--control-height);
+}
+.ga.arena-container .cup-search button.ga-btn {font-size:16px;padding-inline:22px}
+.cup-search :is([data-filter],.cup-reset) {color:var(--ink);border-radius:9px;text-decoration:none}
+.cup-search .cup-reset {font-size:20px;border:var(--rule);background:var(--arena-bg)}
+.cup-strip [data-count] {
+    background:var(--tone);color:var(--arena-primary-contrast);
+    min-width:22px;line-height:22px;border-radius:12px;font-size:13px;
+}
+.cup-search :is(.cup-reset:hover,[data-filter]:hover,[aria-expanded=true]) {color:var(--tone)}
+.cup-strip :is(select,[data-filter]):hover {background:color-mix(in srgb,var(--tone) 7%,transparent)}
+.cup-more {grid-column:1/-1;min-width:0;border-top:var(--rule);padding-top:14px}
 .cup-more label {display:flex;gap:9px;align-items:center}
-.cup-search select {flex:1 1 138px}
+.cup-more select {flex:1 1 138px}
+@media(max-width:1050px){
+    .cup-search {grid-template-columns:minmax(0,1fr) var(--control-height)}
+    .cup-strip {grid-column:1/-1;grid-template-columns:minmax(0,1.4fr) 1fr 1fr 132px}
+}
+@media(max-width:820px){
+    .cup-search {--control-height:48px}
+    .cup-strip {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cup-strip > :nth-child(odd)::before {display:none}
+    .cup-strip > :nth-child(n+3) {border-top:var(--rule);border-radius:0}
+}
+@media(max-width:480px){
+    .cup-strip {grid-template-columns:minmax(0,1fr)}
+    .cup-strip > * + *::before {display:none}
+    .cup-strip > * + * {border-top:var(--rule)}
+}
 .cups .ga-card {display:flex;flex-direction:column}
 .cups .ga-cover {aspect-ratio:16/9;flex:none}
 .cups .ga-body {display:flex;flex-direction:column;flex:1}
@@ -71,8 +148,7 @@
     .cups .cup-banner :is(h1,h2) {max-width:100%}
     .cup-pager {bottom:auto;top:14px;right:14px;gap:5px}
     .cup-stats {grid-template-columns:1fr 1fr}
-    .cup-search .ga-search {flex-basis:100%}
-    .cup-search :is(select,button) {flex:1 1 42%;min-width:0;width:42%}
+    .cup-more select {flex:1 1 42%;min-width:0;width:42%}
     .cups .ga-tabs {gap:2px 12px}
     .cups .ga-tabs a {padding:9px 0}
     .cups .ga-tabs b {padding:2px 5px}

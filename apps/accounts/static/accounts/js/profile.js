@@ -42,8 +42,16 @@ document.addEventListener("DOMContentLoaded", () => {
         "image/webp",
     ];
 
+    function getControls(name) {
+        const control = form.elements.namedItem(name);
+        if (!control) return [];
+        // Shared names (avatar presets) return a RadioNodeList, not an element.
+        return control instanceof RadioNodeList ? Array.from(control) : [control];
+    }
+
     function getField(name) {
-        return form.elements.namedItem(name);
+        const controls = getControls(name);
+        return controls.find(control => control.checked) || controls[0];
     }
 
     function getErrorBox(name) {
@@ -68,10 +76,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function clearFieldError(name) {
-        const field = getField(name);
         const errorBox = getErrorBox(name);
 
-        if (field) {
+        for (const field of getControls(name)) {
             field.classList.remove("is-invalid");
             field.removeAttribute("aria-invalid");
         }
@@ -92,10 +99,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function showFieldError(name, message) {
-        const field = getField(name);
         const errorBox = getErrorBox(name);
 
-        if (field) {
+        for (const field of getControls(name)) {
             field.classList.add("is-invalid");
             field.setAttribute("aria-invalid", "true");
         }

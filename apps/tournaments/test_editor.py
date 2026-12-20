@@ -83,3 +83,14 @@ class TournamentReviewChecks(TestCase):
         self.assertFalse(form.fields["prize_pool"].disabled)
         self.assertEqual(form.save(commit=False).rules, "Changed rules")
 
+    def test_expired_deadline_preserves_original_seconds_from_browser(self):
+        deadline = timezone.now().replace(second=47, microsecond=0) - timedelta(hours=1)
+        self.event.registration_end = deadline
+        browser_value = timezone.localtime(deadline).strftime("%Y-%m-%dT%H:%M")
+        form = self.form(title="Corrected title", registration_end=browser_value)
+        self.assertTrue(form.is_valid(), form.errors.as_json())
+        self.assertEqual(form.cleaned_data["registration_end"], deadline)
+
+    def test_new_past_deadline_is_rejected(self):
+        form = self.form(registration_end=timezone.now() - timedelta(minutes=10))
+        self.assertIn("registration_end", form.errors)

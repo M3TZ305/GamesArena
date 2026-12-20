@@ -47,6 +47,7 @@ from ..permissions import (
     require_user_management,
 )
 from ..services import actions, workspace
+from ..services.reports import notify_reporter
 from ..services.spaces import limit_management, MODERATION_ACTIONS, moderation_mode
 from ..services.management import (
     render_management_form,
@@ -750,6 +751,7 @@ def management_action(request, section, pk, action):
                     item.response = "Sent to an administrator for review." if action == "escalate" else reason
                     item.save()
                     actions.audit(actor, "report_" + item.status, item, reason)
+                    notify_reporter(item)
                 elif section == "notifications":
                     actions.send_announcement(
                         actor,
