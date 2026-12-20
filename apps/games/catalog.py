@@ -64,7 +64,7 @@ ROLES = {
 
 # Exports with the same composition can be selected by the browser's srcset.
 ART_VARIANTS = {
-    "games/art/valorant.jpeg": (960, "games/art/valorant-hd.jpeg", 3840),
+    "games/art/valorant.jpeg": (960, "games/art/valorant-hd.jpeg", 1920),
     "games/art/rocket-league.webp": (1280, "games/art/rocket-league-hd.webp", 1920),
     "games/art/ea-sports-fc.jpeg": (616, "games/art/ea-sports-fc-hd.jpeg", 1232),
 }
