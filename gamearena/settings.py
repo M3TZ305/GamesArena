@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -151,6 +152,64 @@ ORGANIZER_MINIMUM_AGE = 18
 MEDIA_URL = "/media/"
 
 MEDIA_ROOT = BASE_DIR / "media"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+
+R2_ENDPOINT_URL = os.getenv("R2_ENDPOINT_URL", "")
+R2_ACCESS_KEY_ID = os.getenv("R2_ACCESS_KEY_ID", "")
+R2_SECRET_ACCESS_KEY = os.getenv("R2_SECRET_ACCESS_KEY", "")
+R2_MEDIA_BUCKET = os.getenv("R2_MEDIA_BUCKET", "gamearena-media")
+R2_PRIVATE_BUCKET = os.getenv("R2_PRIVATE_BUCKET", "gamearena-private")
+
+if all([
+    R2_ENDPOINT_URL,
+    R2_ACCESS_KEY_ID,
+    R2_SECRET_ACCESS_KEY,
+]):
+    R2_OPTIONS = {
+        "endpoint_url": R2_ENDPOINT_URL,
+        "access_key": R2_ACCESS_KEY_ID,
+        "secret_key": R2_SECRET_ACCESS_KEY,
+        "region_name": "auto",
+        "signature_version": "s3v4",
+        "addressing_style": "path",
+        "default_acl": None,
+        "file_overwrite": False,
+        "querystring_auth": True,
+    }
+    STORAGES["r2_media"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            **R2_OPTIONS,
+            "bucket_name": R2_MEDIA_BUCKET,
+        },
+    }
+    STORAGES["r2_private"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            **R2_OPTIONS,
+            "bucket_name": R2_PRIVATE_BUCKET,
+        },
+    }
+
+USE_R2_STORAGE = os.getenv("USE_R2_STORAGE", "False").lower() == "true"
+
+if USE_R2_STORAGE:
+    if not all(
+        alias in STORAGES
+        for alias in ("r2_media", "r2_private")
+    ):
+        raise ImproperlyConfigured(
+            "Cloudflare R2 credentials are missing."
+        )
+    STORAGES["default"] = STORAGES["r2_media"]
 
 AUTH_USER_MODEL = "accounts.User"
 

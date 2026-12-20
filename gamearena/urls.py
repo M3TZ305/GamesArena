@@ -34,7 +34,7 @@ urlpatterns = [
     path("", include("apps.main.urls")),
 ]
 
-if settings.DEBUG:
+if settings.DEBUG and not settings.USE_R2_STORAGE:
     urlpatterns += static(
         settings.MEDIA_URL,
         document_root=settings.MEDIA_ROOT,

@@ -6,6 +6,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.arena import check_image, unique_slug
+from gamearena.storage import match_evidence_storage
 
 
 class Tournament(models.Model):
@@ -191,7 +192,12 @@ class Contest(models.Model):
     right_score = models.PositiveSmallIntegerField(null=True)
     reporter = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="+", on_delete=models.PROTECT, null=True)
     reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="+", on_delete=models.PROTECT, null=True)
-    proof = models.ImageField(upload_to="results/", blank=True, validators=[check_image])
+    proof = models.ImageField(
+        upload_to="results/",
+        storage=match_evidence_storage,
+        blank=True,
+        validators=[check_image],
+    )
     dispute = models.CharField(max_length=300, blank=True)
 
     class Meta:

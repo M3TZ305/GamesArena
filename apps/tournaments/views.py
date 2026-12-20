@@ -10,6 +10,7 @@ import csv
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from apps.dashboard.services.platform import get_support_email
@@ -60,6 +61,7 @@ def export(request, slug):
     return response
 
 
+@never_cache
 def detail(request, slug):
     if slug.startswith("demo-series-"):
         original = visible(request.user).filter(season_key="legacy:"+slug).first()
