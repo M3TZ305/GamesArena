@@ -95,6 +95,13 @@ class RegisterForm(UserCreationForm):
             },
         }
 
+        for name in ("first_name", "last_name", "username"):
+            self.fields[name].error_messages["min_length"] = "Use at least %(limit_value)d characters."
+
+        attributes["username"]["aria-describedby"] = "usernameFeedback"
+        attributes["password2"]["aria-describedby"] = "passwordMatchFeedback"
+        self.fields["avatar"].widget.attrs["aria-describedby"] = "uploadHint uploadError"
+
         for field_name, attrs in attributes.items():
             self.fields[field_name].widget.attrs.update({
                 "class": "form-control",

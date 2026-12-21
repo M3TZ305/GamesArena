@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.staticfiles import finders
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .models import PlayerCard, Team, TeamMembership, TournamentRoster
@@ -63,6 +63,29 @@ class CommunityTests(TestCase):
                 response = self.client.get(path)
                 self.assertNotContains(response, "NewCaptain")
                 self.assertNotContains(response, photo)
+
+    @override_settings(DEBUG=True)
+    def test_individual_season_bios(self):
+        from apps.teams.demo_bios import player_bio
+
+        cards = PlayerCard.objects.filter(demo_index__isnull=False).select_related(
+            "user__profile"
+        ).prefetch_related("user__game_profiles__game", "user__game_profiles__roles")
+        stories = set()
+        for card in cards:
+            listing, = card.user.game_profiles.all()
+            role, = listing.roles.all()
+            bio = card.user.profile.bio
+            self.assertEqual(bio, player_bio(card.demo_index, listing.game, role))
+            self.assertLessEqual(len(bio), 500)
+            stories.add(bio.split(" | ")[1])
+        self.assertEqual(len(stories), 136)
+        profile = self.card.user.profile
+        profile.bio = "My personal introduction"
+        profile.save(update_fields=["bio"])
+        call_command("seed_player_profiles", bios_only=True)
+        profile.refresh_from_db()
+        self.assertEqual(profile.bio, "My personal introduction")
 
     def test_profile_seed_is_repeatable(self):
         from apps.accounts.profile_views import get_profile_completion

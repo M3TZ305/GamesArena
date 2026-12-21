@@ -282,39 +282,58 @@ h6 {
     background: var(--arena-primary-soft);
 }
 
-/* The icon previews the theme selected by the next click. */
-.theme-eclipse:is(:hover, :focus-visible) svg {
-    filter: drop-shadow(0 0 4px var(--arena-primary));
+.theme-prism {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: repeat(2, 1fr);
+    place-items: center;
+    flex: none;
+    width: 70px;
+    height: 37px;
+    padding: 3px;
+    border: 1px solid var(--arena-border);
+    border-radius: 99px;
+    background: var(--arena-surface);
+    color: #a8bdcc;
+    cursor: pointer;
+    direction: ltr;
 }
 
-.theme-eclipse:focus-visible {
+.theme-prism::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: calc(50% - 3px);
+    height: calc(100% - 6px);
+    background: var(--arena-primary);
+    border-radius: 50%;
+    transform: translateX(100%);
+}
+
+.theme-prism svg { position: relative; }
+.theme-prism .prism-sun { transform: rotate(-22.5deg); }
+.theme-prism .prism-moon { color: var(--arena-primary-contrast); }
+
+[data-bs-theme="light"] .theme-prism {
+    background: var(--arena-surface-hover);
+    color: #516678;
+}
+
+[data-bs-theme="light"] .theme-prism::before { transform: translateX(0); }
+[data-bs-theme="light"] .prism-sun { color: var(--arena-primary-contrast); transform: rotate(0); }
+[data-bs-theme="light"] .prism-moon { color: inherit; transform: rotate(15deg); }
+
+.theme-prism:hover { border-color: var(--arena-primary); }
+.theme-prism:focus-visible {
     outline: 2px solid var(--arena-primary);
     outline-offset: 2px;
 }
 
-.theme-eclipse :is(.eclipse-disc, .eclipse-rays) {
-    transform-origin: 12px 12px;
-}
-
-.theme-eclipse .eclipse-disc { transform: scale(.6); }
-.theme-eclipse .eclipse-shadow { transform: translate(12px, -12px); }
-
-html[data-bs-theme="light"] .theme-eclipse .eclipse-disc { transform: scale(1); }
-html[data-bs-theme="light"] .theme-eclipse .eclipse-shadow { transform: translate(0, 0); }
-html[data-bs-theme="light"] .theme-eclipse .eclipse-rays {
-    transform: rotate(45deg) scale(.55);
-    opacity: 0;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-    .theme-eclipse :is(.eclipse-disc, .eclipse-rays, .eclipse-shadow) {
-        transition: transform 300ms cubic-bezier(.2, .7, .25, 1), opacity 180ms ease;
+    .theme-prism::before, .theme-prism svg {
+        transition: transform 220ms ease-in-out, color 180ms ease, background-color 220ms ease;
     }
-    .theme-eclipse svg { transition: filter 180ms ease; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .icon-button.theme-eclipse { transition: none; }
 }
 
 .profile-button {

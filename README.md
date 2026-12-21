@@ -8,7 +8,7 @@ GameArena helps esports captains and organizers run tournaments from registratio
 - [Wireframes](docs/wireframes.md) — page layouts, dialogs and route index
 - [UML class diagrams](docs/uml.md) — models, field types, relationships and multiplicities
 
-The submission includes 46 wireframe sketches and 11 UML diagrams covering 39 application models and 334 fields.
+The submission includes 46 wireframe sketches and 11 UML diagrams covering 40 application models and 347 fields.
 
 ## Completed features
 
@@ -103,3 +103,11 @@ Commit migrations, application static assets, documentation, `.env.example` and 
 - Publisher art, preset avatars, team crests and home videos ship in each app's static directory. Season profiles reference game art directly. Shared styles, scripts, branding and vendor files live in the project static directory. User uploads use the configured media storage. Keep R2 credentials in the local environment.
 - In production, deny direct access to `media/results/` at the web server. The application serves evidence through an authenticated endpoint. Use private storage for confidential uploads.
 - Keep the environment, virtual environment, media and local SQLite snapshots out of the submission.
+
+## Scheduled announcements
+
+Open Announcements in the dashboard. The preview counts distinct accounts and shows eligible in-app and email deliveries separately. Demo players receive no email. A maintenance notice does not change registration settings.
+
+Run `python manage.py notify_reminders --watch` in a separate process with the virtual environment active, or run `python manage.py notify_reminders` once per minute. This worker also sends the existing reminders. With `--in-app-only`, scheduled email and mixed-channel announcements wait for a normal run. Times are shown in Riyadh time.
+
+The worker rechecks permissions, audience membership and notification preferences. It never adds accounts outside the approved list. A changed tournament start time for a relative reminder, an expired event reminder or loss of access puts the announcement in Needs review. Email counts indicate submission to the configured mail backend, not delivery to a mailbox.

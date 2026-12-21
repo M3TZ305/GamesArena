@@ -1,3 +1,59 @@
+.sign-in {
+    display: grid;
+    place-items: center;
+    padding: clamp(22px, 5vh, 54px) 15px;
+}
+
+.sign-in .auth-card {
+    max-width: 466px;
+    padding: clamp(18px, 5vw, 38px);
+    min-width: 0;
+}
+
+.sign-in h1 {
+    margin-bottom: 6px;
+    font-size: clamp(26px, 4vw, 31px);
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.sign-in h1 span { color: var(--arena-primary); }
+
+.sign-in h1 + p {
+    color: var(--arena-muted);
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+.sign-in .auth-footer {
+    margin-top: 20px;
+    padding: 0;
+    border: 0;
+}
+
+.sign-in .auth-recovery-link { margin-top: 10px; }
+.sign-in .auth-recovery-link a { color: var(--arena-muted); font-size: 12px; }
+.sign-in .login-alert { display: flex; gap: 10px; }
+.sign-in #capsWarning:not([hidden]) { display: block; }
+.sign-in .errorlist {
+    padding: 0;
+    margin: 6px 0 0;
+    list-style: none;
+    color: var(--arena-danger);
+    font-size: 13px;
+}
+
+.sign-in .form-control[aria-invalid="true"] { border-color: var(--arena-danger); }
+
+@media (max-width: 576px) {
+    .sign-in .form-control { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .sign-in .auth-card { animation: login-in .2s ease-out; }
+    @keyframes login-in { from { opacity: .5; transform: translateY(6px); } }
+}
+
 .login-container {
     max-width: 460px;
 }

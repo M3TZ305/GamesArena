@@ -1,6 +1,6 @@
 # GameArena · UML class diagrams
 
-The eleven diagrams cover all 39 project models and 334 declared fields. A class with no attributes in a diagram is a reference to a class defined in another section or to Django Auth. Click a model name in the index to inspect its Python source.
+The eleven diagrams cover all 40 project models and 347 declared fields. A class with no attributes in a diagram is a reference to a class defined in another section or to Django Auth. Click a model name in the index to inspect its Python source.
 
 Each association points from the declaring model to its target. Multiplicity at the arrowhead gives the number of targets per source. PK marks a primary key. Nullable fields allow SQL NULL. Form blank values are a separate Django validation rule. Inherited User fields are included. Automatically generated join tables and reverse accessors are omitted.
 
@@ -15,7 +15,7 @@ Each association points from the declaring model to its target. Multiplicity at 
 | [Matches and engagement](#matches-and-engagement) | [Contest](../apps/tournaments/models.py), [ArchivedMatch](../apps/matches/models.py), [TournamentRating](../apps/tournaments/models.py), [TournamentBookmark](../apps/tournaments/models.py) |
 | [Inbox](#inbox) | [Notification](../apps/notifications/models.py), [NotificationPreference](../apps/notifications/models.py), [ReminderDelivery](../apps/notifications/models.py) |
 | [Support tickets](#support-tickets) | [Ticket](../apps/main/models.py), [TicketUpdate](../apps/main/models.py) |
-| [Operations](#operations) | [AuditLog](../apps/dashboard/models.py), [PlatformSettings](../apps/dashboard/models.py), [Report](../apps/dashboard/models.py) |
+| [Operations](#operations) | [Announcement](../apps/dashboard/models.py), [AuditLog](../apps/dashboard/models.py), [PlatformSettings](../apps/dashboard/models.py), [Report](../apps/dashboard/models.py) |
 | [Moderation](#moderation) | [UserBan](../apps/moderation/models.py), [TeamBan](../apps/moderation/models.py), [Warning](../apps/moderation/models.py) |
 
 ## Accounts and access
@@ -495,6 +495,22 @@ TicketUpdate "0..*" --> "0..1" User : author
 ```mermaid
 classDiagram
 direction LR
+class Announcement {
+    +id BigAutoField PK
+    +author ForeignKey nullable
+    +status CharField
+    +submission UUIDField unique
+    +payload JSONField
+    +audience_label TextField
+    +recipients JSONField
+    +scheduled_at DateTimeField nullable
+    +sent_at DateTimeField nullable
+    +created_at DateTimeField
+    +in_app_count PositiveIntegerField
+    +email_count PositiveIntegerField
+    +email_failed PositiveIntegerField
+}
+Announcement "0..*" --> "0..1" User : author
 class AuditLog {
     +id BigAutoField PK
     +actor ForeignKey nullable

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Login | GameArena{% endblock %}
+{% block title %}Sign in | GameArena{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'accounts/css/auth.css' %}">
@@ -9,164 +9,67 @@
 {% endblock %}
 
 {% block content %}
-
-<section class="auth-page">
-    <div class="auth-container login-container">
-
-        <div class="auth-heading">
-
-            <div class="auth-icon">
-                <i class="bi bi-controller"></i>
+<section class="auth-page sign-in" aria-labelledby="loginTitle">
+    <div class="auth-container login-container auth-card">
+        <h1 id="loginTitle">Welcome back<span>.</span></h1>
+        <p>Sign in to GameArena.</p>
+        <form method="post" action="{% url 'accounts:login' %}" id="loginForm">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next|default_if_none:'' }}">
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger login-alert" role="alert" tabindex="-1">
+                    <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                    <div>{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+                </div>
+            {% endif %}
+            <div class="auth-field">
+                <label class="form-label" for="{{ form.username.id_for_label }}">Username or email</label>
+                <div class="auth-input-icon">
+                    <i class="bi bi-person" aria-hidden="true"></i>
+                    {{ form.username }}
+                </div>
+                {{ form.username.errors }}
             </div>
-
-            <span class="auth-eyebrow">
-                ENTER THE ARENA
-            </span>
-
-            <h1>Welcome Back</h1>
-
-            <p>Sign in to continue your gaming journey.</p>
-
+            <div class="auth-field">
+                <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+                <div class="auth-input-icon password-wrapper">
+                    <i class="bi bi-lock" aria-hidden="true"></i>
+                    {{ form.password }}
+                    <button type="button" class="password-toggle" data-password-target="{{ form.password.id_for_label }}"
+                            aria-label="Show password" aria-pressed="false">
+                        <i class="bi bi-eye" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div role="status">
+                    <span class="auth-feedback is-warning" id="capsWarning" hidden>
+                        <i class="bi bi-capslock" aria-hidden="true"></i> Caps Lock is on
+                    </span>
+                </div>
+                {{ form.password.errors }}
+            </div>
+            <div class="login-options">
+                <div class="form-check login-remember">
+                    {{ form.remember_me }}
+                    <label class="form-check-label" for="{{ form.remember_me.id_for_label }}">Remember me</label>
+                </div>
+                <a href="{% url 'accounts:password_reset' %}" class="forgot-password">Forgot password?</a>
+            </div>
+            <button type="submit" class="btn btn-primary auth-submit">
+                <span>Sign in</span>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+        </form>
+        <div class="auth-footer">
+            New to GameArena? <a href="{% url 'accounts:register' %}">Create account</a>
         </div>
-
-        <div class="auth-card">
-
-            <form method="post"
-                  action="{% url 'accounts:login' %}"
-                  id="loginForm">
-
-                {% csrf_token %}
-
-                <input type="hidden"
-                       name="next"
-                       value="{{ next }}">
-
-                {% if form.non_field_errors %}
-
-                    <div class="alert alert-danger login-alert"
-                         role="alert">
-
-                        {% for error in form.non_field_errors %}
-                            <div>{{ error }}</div>
-                        {% endfor %}
-
-                    </div>
-
-                {% endif %}
-
-                <div class="auth-field">
-
-                    <label class="form-label"
-                           for="{{ form.username.id_for_label }}">
-                        Username or Email
-                    </label>
-
-                    <div class="auth-input-icon">
-
-                        <i class="bi bi-person"></i>
-
-                        {{ form.username }}
-
-                    </div>
-
-                    {% for error in form.username.errors %}
-                        <div class="auth-error">{{ error }}</div>
-                    {% endfor %}
-
-                </div>
-
-                <div class="auth-field">
-
-                    <label class="form-label"
-                           for="{{ form.password.id_for_label }}">
-                        Password
-                    </label>
-
-                    <div class="auth-input-icon password-wrapper">
-
-                        <i class="bi bi-lock"></i>
-
-                        {{ form.password }}
-
-                        <button type="button"
-                                class="password-toggle"
-                                data-password-target="{{ form.password.id_for_label }}"
-                                aria-label="Show password"
-                                aria-pressed="false">
-
-                            <i class="bi bi-eye"></i>
-
-                        </button>
-
-                    </div>
-
-                    {% for error in form.password.errors %}
-                        <div class="auth-error">{{ error }}</div>
-                    {% endfor %}
-
-                </div>
-
-                <div class="login-options">
-
-                    <div class="form-check login-remember">
-
-                        {{ form.remember_me }}
-
-                        <label class="form-check-label"
-                               for="{{ form.remember_me.id_for_label }}">
-                            Remember me
-                        </label>
-
-                    </div>
-
-                    <a href="{% url 'accounts:password_reset' %}"
-                       class="forgot-password">
-                        Forgot password?
-                    </a>
-
-                </div>
-
-                <button type="submit"
-                        class="btn btn-primary auth-submit">
-
-                    Sign In
-                    <i class="bi bi-arrow-right"></i>
-
-                </button>
-
-            </form>
-
-            <div class="auth-recovery-link">
-
-                Haven't verified your email?
-
-                <a href="{% url 'accounts:resume_registration' %}">
-                    Resume Registration
-                </a>
-
-            </div>
-
-            <div class="auth-footer">
-
-                New to GameArena?
-
-                <a href="{% url 'accounts:register' %}">
-                    Create Account
-                </a>
-
-            </div>
-
+        <div class="auth-recovery-link">
+            <a href="{% url 'accounts:resume_registration' %}">Finish email verification</a>
         </div>
-
-        <p class="auth-bottom-text">
-            PLAY. COMPETE. WIN.
-        </p>
-
     </div>
 </section>
-
 {% endblock %}
 
 {% block extra_js %}
 <script src="{% static 'accounts/js/auth.js' %}"></script>
+<script src="{% static 'accounts/js/login.js' %}"></script>
 {% endblock %}

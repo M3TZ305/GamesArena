@@ -1,4 +1,4 @@
-"""Complete only the reserved, non-login players from seed_community."""
+"""Complete season profiles or refresh generated bios on reserved demo accounts."""
 from datetime import date, timedelta
 from random import Random
 
@@ -8,6 +8,7 @@ from django.core.management import BaseCommand, CommandError
 from django.db import transaction
 
 from apps.accounts.models import Profile
+from apps.teams.demo_bios import player_bio
 from apps.teams.demo_names import identity
 from apps.teams.models import PlayerCard
 
@@ -21,22 +22,6 @@ FAMILIES = {
     "Qatar": "Alkuwari Almarri Alsulaiti Alkhulaifi Alkhater",
     "United Arab Emirates": "Almansoori Almazrouei Alnuaimi Alshamsi Alketbi",
 }
-FOCUS = {
-    "valorant": ["post-plant setups", "utility timing", "retake calls", "map control"],
-    "fortnite": ["late rotations", "storm routes", "reboot timing", "landing routes"],
-    "overwatch": ["objective control", "ultimate tracking", "team spacing", "payload fights"],
-    "rocket-league": ["backboard reads", "kickoff routines", "boost paths", "aerial passes"],
-    "league-of-legends": ["dragon setups", "wave management", "vision control", "lane swaps"],
-    "counter-strike-2": ["economy calls", "smoke lineups", "map vetoes", "site retakes"],
-    "ea-sports-fc": ["set pieces", "pressing triggers", "quick counters", "passing lanes"],
-    "tekken-8": ["throw breaks", "frame traps", "sidesteps", "wall combos"],
-}
-HABITS = [
-    "I review close rounds after practice.", "I keep a notebook of matchup tips.",
-    "I like short calls and a steady pace.", "I study tournament replays on weekends.",
-    "My warm-up starts with a practice set.", "I test a different strategy every week.",
-    "I keep track of small mistakes between sets.", "I prefer long practice sessions with a clear goal.",
-]
 
 
 def media(profile, index, game):
@@ -52,6 +37,10 @@ def media(profile, index, game):
 class Command(BaseCommand):
     help = "Fill local season accounts without changing passwords, visibility, or real accounts."
 
+    def add_arguments(self, parser):
+        parser.add_argument("--bios-only", action="store_true",
+                            help="Refresh only blank or legacy generated season bios, including demo logins.")
+
     @transaction.atomic
     def handle(self, **options):
         if not settings.DEBUG:
@@ -62,7 +51,7 @@ class Command(BaseCommand):
         completed = 0
         for card in cards:
             user = card.user
-            if user.has_usable_password() or user.is_staff or user.is_superuser:
+            if user.is_staff or user.is_superuser or (not options["bios_only"] and user.has_usable_password()):
                 continue
             index = card.demo_index
             rng = Random(625 + index)
@@ -73,6 +62,20 @@ class Command(BaseCommand):
             game = listing.game
             first, handle = identity(index - 1)
             profile = getattr(user, "profile", None) or Profile(user=user)
+            legacy = (
+                profile.bio.startswith(f"{game} player from ") and " and practice on " in profile.bio
+                or f"{game} / " in profile.bio and ". I work on " in profile.bio and " during " in profile.bio
+            )
+            if not profile.bio or legacy:
+                roles = list(listing.roles.all())
+                if len(games) != 1 or len(roles) != 1:
+                    raise CommandError(f"Expected one game and role for season player {index}.")
+                profile.bio = player_bio(index, game, roles[0])
+                if options["bios_only"]:
+                    Profile.objects.filter(pk=profile.pk).update(bio=profile.bio)
+                    completed += 1
+            if options["bios_only"]:
+                continue
             profile.country = profile.country or ("Saudi Arabia" if listing.region == "KSA" else "Kuwait")
             user.first_name = user.first_name or first
             user.last_name = user.last_name or rng.choice(FAMILIES.get(profile.country, FAMILIES["Saudi Arabia"]).split())
@@ -86,12 +89,8 @@ class Command(BaseCommand):
             if not listing.goal:
                 listing.goal = seat.team.goal if seat else "competitive"
                 listing.save(update_fields=["goal"])
-            if not profile.bio or profile.bio.startswith(f"{game} player from ") and " and practice on " in profile.bio:
-                role = next((r.name for r in listing.roles.all()), "Flex")
-                focus = rng.choice(FOCUS.get(game.slug, ["team play"]))
-                profile.bio = (f"{profile.gaming_name} · {game} / {role}. I work on {focus} during "
-                               f"{listing.availability} on {listing.platform}. {rng.choice(HABITS)}")
             media(profile, index, game)
             profile.save()
             completed += 1
-        self.stdout.write(f"Season profiles ready: {completed}.")
+        label = "Season bios updated" if options["bios_only"] else "Season profiles ready"
+        self.stdout.write(f"{label}: {completed}.")

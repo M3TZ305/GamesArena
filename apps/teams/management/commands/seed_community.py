@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from apps.accounts.models import Profile
 from apps.games.models import Game, PlayerGameProfile
+from apps.teams.demo_bios import player_bio
 from apps.teams.demo_names import CLUBS, identity
 from apps.teams.models import PlayerCard, Team, TeamMembership
 from apps.tournaments.rules import match_rules
@@ -104,7 +105,7 @@ class Command(BaseCommand):
         PlayerCard.objects.create(user=user, public=True, demo_index=i+1)
         country = COUNTRIES[i % len(COUNTRIES)]
         Profile.objects.update_or_create(user=user, defaults=dict(gaming_name=alias, country=country,
-            bio=f"{game} player from {country}. I play {role} and practice on {day} {window.lower()}."))
+            bio=player_bio(i + 1, game, role)))
         profile = PlayerGameProfile.objects.create(user=user, game=game, alias=alias, preferred_mode=mode,
             platform=device, region="KSA" if country == "Saudi Arabia" else "GCC",
             skill=["Competitive", "Advanced", "Intermediate", "Advanced"][i % 4],

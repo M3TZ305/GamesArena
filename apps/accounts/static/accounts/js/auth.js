@@ -157,6 +157,7 @@ function initializeUsernameCheck() {
         feedback.textContent = message;
         feedback.className = `auth-feedback ${status}`;
 
+        username.setCustomValidity(status === "is-error" ? message : "");
         username.classList.remove(
             "is-available",
             "is-unavailable"
@@ -252,16 +253,4 @@ document.addEventListener("DOMContentLoaded", () => {
     initializePasswordStrength();
     initializePasswordMatch();
     initializeUsernameCheck();
-});
-
-document.getElementById("registerForm")?.addEventListener("change", event => {
-    const form = event.currentTarget;
-    const upload = form.elements.namedItem("avatar");
-    if (!upload) return;
-    if (event.target.name === "avatar_logo") upload.value = "";
-    if (event.target === upload) {
-        const picked = form.querySelector('[name="avatar_logo"]:checked');
-        if (picked) picked.checked = false;
-        if (!upload.files.length) form.querySelector('[name="avatar_logo"][value="default"]').checked = true;
-    }
 });

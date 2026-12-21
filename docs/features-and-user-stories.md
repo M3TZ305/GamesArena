@@ -56,3 +56,10 @@ Each row describes a user goal and an observable outcome. The test links lead to
 3. Return as the owner, update the draft and demonstrate the two-step delete flow. Use another event for the bracket demonstration.
 4. Demonstrate a captain's proposed score and the other captain's dispute. Show the corresponding moderator queue.
 5. Finish with a filtered Django Admin list. Each contributor traces a request using the modules linked in the README.
+
+## Targeted announcements
+
+- As an administrator I can reach active accounts, selected users, players without teams, team members, captains, organizers, moderators or selected games. A player in multiple selected games receives one notification.
+- As an organizer I can contact participants of my own tournaments, filter registrations by status, and schedule messages before a tournament starts.
+- As a moderator I can contact one reporter about an open case or participants of a tournament with an unresolved dispute, subject to my permissions.
+- As a sender I can save a draft, preview eligible recipients per channel, confirm a broadcast, cancel a schedule and reuse messages. Editing an approved message requires a new preview.

@@ -35,6 +35,24 @@ class AvatarTests(TestCase):
         self.assertFalse(user.is_active)
         self.assertTrue(user.profile.avatar_url.endswith("/wolf.png"))
 
+    def test_registration_errors_preserve_logo_and_explain_photo_reselection(self):
+        url = reverse("accounts:register")
+        data = dict(self.data, password2="Different!999", avatar_logo="wolf")
+        response = self.client.post(url, data)
+        self.assertTrue(response.context["form"].has_error("password2", "password_mismatch"))
+        self.assertEqual(response.context["form"]["avatar_logo"].value(), "wolf")
+        photo = Path(finders.find("accounts/avatars/wolf.png")).read_bytes()
+        data["avatar"] = SimpleUploadedFile("wolf.png", photo, content_type="image/png")
+        response = self.client.post(url, data)
+        self.assertContains(response, "Please select your photo again")
+        self.assertFalse(User.objects.filter(username=data["username"]).exists())
+
+    def test_registration_username_feedback(self):
+        url = reverse("accounts:check_username")
+        User.objects.create_user("PlayerOne", email="one@example.org")
+        for name, expected in (("playerone", False), ("ab", False), ("PlayerTwo", True)):
+            self.assertEqual(self.client.get(url, {"username": name}).json()["available"], expected)
+
     def test_reject_invalid_files_and_logos(self):
         form = RegisterForm(dict(self.data, avatar_logo="../oops"),
                             {"avatar": SimpleUploadedFile("bad.png", b"no")})
@@ -92,3 +110,28 @@ class ProfileSaveTests(TestCase):
             self.assertEqual(user.profile.avatar_logo, logo)
             self.assertEqual(user.profile.bio, "Team captain")
             self.assertContains(self.client.get(reverse("accounts:profile")), "NewAlias")
+
+
+class LoginPageTests(TestCase):
+    def setUp(self):
+        self.url = reverse("accounts:login")
+        self.user = User.objects.create_user("loginplayer", "login@example.org", "Test-Access-438!")
+
+    def test_identifier_remember_me_and_return_path(self):
+        for identifier, remember in ((self.user.username, False), (self.user.email, True)):
+            with self.subTest(identifier=identifier):
+                data = {"username": identifier, "password": "Test-Access-438!", "next": "/games/"}
+                if remember:
+                    data["remember_me"] = "on"
+                response = self.client.post(self.url, data)
+                self.assertRedirects(response, "/games/", fetch_redirect_response=False)
+                self.assertEqual(self.client.session.get_expire_at_browser_close(), not remember)
+                self.client.logout()
+
+    def test_login_failure_and_recovery_links(self):
+        response = self.client.post(self.url, {"username": self.user.username, "password": "incorrect"})
+        self.assertContains(response, 'role="alert"')
+        self.assertContains(response, "Invalid username, email or password.")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        for route in ("register", "password_reset", "resume_registration"):
+            self.assertContains(response, reverse("accounts:" + route))

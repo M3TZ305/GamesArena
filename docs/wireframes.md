@@ -1,6 +1,6 @@
 # GameArena · Wireframes
 
-The 46 sketches below cover shared layouts, dialogs and feedback screens. The route index lists all 89 application paths and the Django Admin entry point. Pages with the same layout share a sketch. Each card reads from top to bottom. The route tables also include actions, downloads, dialogs and redirects attached to that screen. They do not represent additional standalone pages.
+The 46 sketches below cover shared layouts, dialogs and feedback screens. The route index lists all 92 application paths and the Django Admin entry point. Pages with the same layout share a sketch. Each card reads from top to bottom. The route tables also include actions, downloads, dialogs and redirects attached to that screen. They do not represent additional standalone pages.
 
 The header includes the light and dark theme switch. On small screens the menu collapses, columns stack, and tables scroll inside their panels. Dashboard pages use a workspace sidebar. All forms reserve space for errors and feedback. The 400, 403, 404 and 500 screens share a status heading, recovery message and home and support links.
 
@@ -96,6 +96,8 @@ The header includes the light and dark theme switch. On small screens the menu c
 | Administration | `/dashboard/administrator/` · `/dashboard/` |
 | Moderation | `/dashboard/moderation/` |
 | Analytics | `/dashboard/administrator/analytics/` |
+| Announcement center | `/dashboard/announcements/` lists sent messages, scheduled messages, drafts, cancellations and items needing review. |
+| Announcement dialog | `/dashboard/announcements/compose/` shows audience, message and preview in sequence. Cancel a schedule via `/dashboard/announcements/<int:pk>/cancel/`. |
 | Management lists | `/dashboard/administrator/manage/<str:section>/` |
 | Record and action dialog | `/dashboard/administrator/record/<str:section>/<int:pk>/` · `/dashboard/administrator/manage/<str:section>/<int:pk>/<str:action>/` |
 | Catalog administration | `/dashboard/administrator/games/` · `/dashboard/administrator/game-config/<str:kind>/` · `/games/<slug:slug>/delete/` |
