@@ -521,7 +521,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             savedFieldsHTML = data.fields_html;
-            fields.innerHTML = savedFieldsHTML;
 
             if (activeTab) {
                 const tab = document.getElementById(activeTab);
