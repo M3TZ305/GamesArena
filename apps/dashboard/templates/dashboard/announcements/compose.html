@@ -1,0 +1,76 @@
+<form class="ann-compose" action="{{ action_url }}" method="post" novalidate>
+    {% csrf_token %}
+    {{ events|json_script:"ann-events" }}
+    <div class="modal-header">
+        <h5 id="managementModalTitle" class="modal-title">New announcement</h5>
+        <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+        <ol class="ann-progress">
+            <li>1 · Audience</li><li>2 · Message</li><li>3 · Preview</li>
+        </ol>
+        <div role="alert" class="alert alert-danger" hidden></div>
+        <section data-step="1">
+            {% if form.role == 'moderator' %}<p>Contact one reporter about an open case or participants in a disputed tournament.</p>{% endif %}
+            <label for="id_audience">Send to</label>{{ form.audience }}
+            {% for field in form %}
+            {% if field.name == 'users' or field.name == 'teams' or field.name == 'games' %}
+            <div data-picker="{{ field.name }}">
+                <input type="search" class="form-control" placeholder="Find {{ field.name }}" aria-label="Find {{ field.name }}">
+                <div class="ann-list">
+                    {% for choice in field %}
+                    <label>{{ choice.tag }}
+                        {% if field.name == 'games' and choice.data.value.instance.art %}
+                        {% load static %}<img src="{% static choice.data.value.instance.art %}" alt="" width="42" height="28">
+                        {% endif %}
+                        {{ choice.choice_label }}
+                    </label>
+                    {% empty %}<small>No available {{ field.name }}.</small>{% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+            <div data-for="games"><label for="id_segment">Players in each game</label>{{ form.segment }}</div>
+            <div data-host="audience">
+                <div data-event>
+                    <label for="id_event">Tournament</label>
+                    <input class="form-control mb-2" type="search" placeholder="Find by game or tournament" aria-label="Filter tournaments">
+                    {{ form.event }}
+                </div>
+            </div>
+            <div data-for="event"><label for="id_entry">Participants</label>{{ form.entry }}</div>
+        </section>
+        <section data-step="2" hidden>
+            <div class="ann-fields">
+                <div><label for="id_kind">Announcement type</label>{{ form.kind }}</div>
+                <div data-link><label for="id_link">In-app destination</label>{{ form.link }}</div>
+            </div>
+            <div data-host="message"></div>
+            <button type="button" class="btn btn-sm btn-outline-secondary my-2" data-action="template">Use message template</button>
+            <label for="id_title">Title</label>{{ form.title }}
+            <label for="id_message">Message</label>{{ form.message }}
+            <div class="ann-fields">
+                <div><label for="id_delivery">Delivery</label>{{ form.delivery }}</div>
+                <div><label for="id_timing">Timing</label>{{ form.timing }}</div>
+            </div>
+            <div data-time="later"><label for="id_when">Send at · Riyadh</label>{{ form.when }}</div>
+            <div data-time="before"><label for="id_hours">Lead time</label>{{ form.hours }}</div>
+        </section>
+        <section data-step="3" hidden>
+            <article class="ann-preview">
+                <i aria-hidden="true"></i>
+                <div><small data-value="kind"></small><h5 data-value="title"></h5><p data-value="message"></p><a target="_blank" rel="noopener">View destination ↗</a></div>
+            </article>
+            <div class="ann-summary">
+                <strong data-value="audience"></strong><p data-value="delivery"></p><p data-value="time"></p>
+            </div>
+            <label data-confirm><input type="checkbox" name="confirm_all"> I confirm this is for all active accounts.</label>
+        </section>
+    </div>
+    <div class="modal-footer">
+        <output aria-live="polite" class="ann-count me-auto"></output>
+        <button class="btn btn-outline-secondary me-auto" type="button" data-action="back">Back</button>
+        <button class="btn btn-outline-secondary" type="button" data-action="draft">Save draft</button>
+        <button class="btn btn-primary" type="submit">Continue</button>
+    </div>
+</form>

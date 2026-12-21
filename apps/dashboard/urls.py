@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import records, support, workspaces
+from .views import announcements, records, support, workspaces
 
 from .views import (
     administrator,
@@ -14,6 +14,9 @@ from .views import (
 app_name = "dashboard"
 
 urlpatterns = [
+    path("announcements/", announcements.center, name="announcements"),
+    path("announcements/compose/", announcements.compose, name="compose"),
+    path("announcements/<int:pk>/cancel/", announcements.cancel, name="cancel_announcement"),
     path("support/", support.tickets, name="tickets"),
     path("support/<int:pk>/", support.ticket, name="ticket"),
     path("support/<int:pk>/attachment/", support.attachment, name="ticket_attachment"),

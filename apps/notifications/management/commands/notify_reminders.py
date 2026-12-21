@@ -7,6 +7,7 @@ from django.db import close_old_connections, transaction
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.dashboard.services.announcements import process_due
 from apps.notifications.models import ReminderDelivery
 from apps.notifications.services.events import notify_tournament, notify_team, tournament_recipients
 from apps.teams.models import Friendly
@@ -70,7 +71,9 @@ class Command(BaseCommand):
     def handle(self, **options):
         while True:
             close_old_connections()
-            count = deliver(timezone.now(), email=not options["in_app_only"])
+            now = timezone.now()
+            process_due(now, in_app_only=options["in_app_only"])
+            count = deliver(now, email=not options["in_app_only"])
             self.stdout.write(f"Processed {count} reminder deliveries.")
             if not options["watch"]:
                 break

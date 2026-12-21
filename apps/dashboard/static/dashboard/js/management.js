@@ -84,6 +84,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (controller !== current) return;
 
             content.innerHTML = html;
+            content.querySelector(".ann-compose")?.dispatchEvent(new Event("arena:compose", {bubbles: true}));
 
         } catch (error) {
             if (error.name !== "AbortError" && controller === current) {

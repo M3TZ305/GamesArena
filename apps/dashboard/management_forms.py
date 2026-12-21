@@ -238,61 +238,6 @@ class MatchResultForm(ReasonForm):
         return cleaned
 
 
-class AnnouncementForm(ManagementFormMixin, forms.Form):
-
-    audience = forms.ChoiceField(
-        choices=[
-            ("user", "Individual user"),
-            ("players", "All players"),
-            ("organizers", "All organizers"),
-            ("team", "Team members"),
-            ("all", "All active users"),
-        ],
-    )
-
-    recipient = forms.ModelChoiceField(
-        queryset=User.objects.filter(is_active=True),
-        required=False,
-    )
-
-    team = forms.ModelChoiceField(
-        queryset=Team.objects.all(),
-        required=False,
-    )
-
-    title = forms.CharField(max_length=150)
-
-    message = forms.CharField(
-        max_length=1000,
-        widget=forms.Textarea(attrs={"rows": 5}),
-    )
-
-    delivery = forms.ChoiceField(
-        choices=[
-            ("in_app", "In-app notification"),
-            ("email", "Email"),
-            ("both", "Email and in-app"),
-        ],
-    )
-
-    def clean(self):
-        cleaned = super().clean()
-
-        if (
-            cleaned.get("audience") == "user"
-            and not cleaned.get("recipient")
-        ):
-            self.add_error("recipient", "Select a user.")
-
-        if (
-            cleaned.get("audience") == "team"
-            and not cleaned.get("team")
-        ):
-            self.add_error("team", "Select a team.")
-
-        return cleaned
-
-
 class PlatformSettingsForm(
     ManagementFormMixin,
     forms.ModelForm,

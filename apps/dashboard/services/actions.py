@@ -23,9 +23,7 @@ from apps.moderation.services import (
     ensure_players_allowed,
     send_moderation_notice,
 )
-from apps.notifications.services.email import send_event_email
 from apps.notifications.services.events import (
-    dispatch_notification,
     notify_tournament_participants,
 )
 from apps.teams.models import CareerEvent
@@ -513,55 +511,4 @@ def resolve_match(actor, contest, data):
         "match_dispute_resolved",
         contest,
         f"{old_score} → {(contest.left_score, contest.right_score)} · " + data["reason"],
-    )
-
-
-def send_announcement(actor, data):
-
-    audience = data["audience"]
-
-    users = User.objects.filter(is_active=True)
-
-    if audience == "user":
-        users = users.filter(pk=data["recipient"].pk)
-
-    elif audience == "players":
-        users = users.filter(groups__name="Player")
-
-    elif audience == "organizers":
-        users = users.filter(groups__name="Organizers")
-
-    elif audience == "team":
-        users = users.filter(teams=data["team"])
-
-    users = users.distinct()
-
-    title = data["title"]
-    message = data["message"]
-    delivery = data["delivery"]
-
-    count = 0
-
-    for user in users.iterator():
-
-        dispatch_notification(
-            recipient=user,
-            title=title,
-            message=message,
-            in_app=delivery in {"in_app", "both"},
-            email_sender=(
-                send_event_email
-                if delivery in {"email", "both"}
-                else None
-            ),
-            email_args=(user, title, message),
-        )
-
-        count += 1
-
-    audit(
-        actor,
-        "announcement_sent",
-        None,
-        f"{title}; audience={audience}; recipients={count}",
     )

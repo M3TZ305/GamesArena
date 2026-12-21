@@ -24,7 +24,7 @@
           href="{% static 'vendor/bootstrap-icons/font/bootstrap-icons.min.css' %}">
 
     <link rel="stylesheet"
-          href="{% static 'css/base.css' %}?v=eclipse1">
+          href="{% static 'css/base.css' %}?v=prism1">
 
     <link rel="stylesheet"
           href="{% static 'notifications/css/notifications.css' %}">
@@ -34,6 +34,7 @@
 
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
     <link rel="stylesheet" href="{% static 'dashboard/css/workspace.css' %}">
+    <link rel="stylesheet" href="{% static 'dashboard/css/announcements.css' %}">
     {% block extra_css %}{% endblock %}
 
     <link rel="stylesheet" href="{% static 'css/motion.css' %}">
@@ -81,8 +82,9 @@
     <script src="{% static 'dashboard/js/dashboard.js' %}">
     </script>
 
-    <script src="{% static 'dashboard/js/management.js' %}?v=motion1"></script>
+    <script src="{% static 'dashboard/js/management.js' %}?v=compose1"></script>
 
+    <script src="{% static 'dashboard/js/announcements.js' %}"></script>
     {% block extra_js %}{% endblock %}
 
     <dialog class="ws-drawer" id="ws-drawer" aria-label="Record details"></dialog>

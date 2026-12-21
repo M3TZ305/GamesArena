@@ -50,6 +50,10 @@ def prepare(rows, user):
                      else "This week" if age <= today.weekday() else "Earlier")
         n.icon = {"team":"people", "tournament":"trophy", "match":"controller",
                   "organizer":"shield-check", "account":"person"}.get(n.category, "bell")
+        if n.action_kind.startswith("notice_"):
+            n.icon = {"general": "megaphone", "tournament": "trophy", "reminder": "alarm",
+                      "important": "exclamation-triangle", "maintenance": "tools", "game": "controller",
+                      "recruitment": "people"}.get(n.action_kind[7:], "bell")
         if n.priority == "achievement":
             n.icon = "award-fill"
         if n.active and n.action_kind in ("invite", "join"):

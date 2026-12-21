@@ -1,0 +1,49 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Announcements | GameArena{% endblock %}
+{% block content %}
+<section class="dashboard-page-heading">
+    <div><h1>Announcements</h1><p>Reach your audience and track deliveries.</p></div>
+    <a class="btn btn-primary" data-management-modal href="{% url 'dashboard:compose' %}">
+        <i class="bi bi-megaphone"></i> New announcement
+    </a>
+</section>
+<nav class="ann-tabs" aria-label="Announcement status">
+    {% for key, label in tabs %}<a href="?tab={{ key }}" {% if key == tab %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+<form class="d-flex flex-wrap gap-2 my-3" method="get">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <input class="form-control w-auto flex-grow-1" type="search" name="q" value="{{ query }}" placeholder="Search titles" aria-label="Search titles">
+    <button class="btn btn-outline-secondary">Search</button>
+    {% if space == "administrator" %}<a class="btn btn-outline-secondary" href="{% url 'dashboard:management_list' 'notifications' %}?history=1">Audit history</a>{% endif %}
+</form>
+{% if tab == "blocked" %}<p>Review permissions, recipients and the event time before scheduling a new copy.</p>{% endif %}
+{% for row in page %}
+<article class="ann-row">
+    <div>
+        <small>{{ row.author.username|default:"Former user" }} · {{ row.payload.kind|title }} · {{ row.payload.delivery|title }}
+            · {% firstof row.sent_at row.scheduled_at row.created_at %}</small>
+        <h2>{{ row.payload.title|default:"Untitled draft" }}</h2>
+        <p>{{ row.audience_label|truncatechars:160 }}</p>
+        {% if tab == "sent" %}<p>{{ row.in_app_count }} in-app · {{ row.email_count }} emails submitted · {{ row.email_failed }} email failures</p>{% endif %}
+        <details><summary>View message</summary><div>{{ row.payload.message|linebreaksbr }}</div></details>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" href="{% url 'dashboard:compose' %}?source={{ row.pk }}" data-management-modal>
+            {% if tab == "draft" and row.author_id == user.pk %}Edit draft{% else %}Reuse{% endif %}
+        </a>
+        {% if tab == "scheduled" %}
+        <form method="post" action="{% url 'dashboard:cancel_announcement' row.pk %}" data-cancel-announcement>
+            {% csrf_token %}<button class="btn btn-outline-danger">Cancel schedule</button>
+        </form>
+        {% endif %}
+    </div>
+</article>
+{% empty %}<p class="ann-row">No announcements here yet.</p>{% endfor %}
+{% if page.has_other_pages %}
+<nav class="ann-tabs">
+    {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">Previous</a>{% endif %}
+    <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

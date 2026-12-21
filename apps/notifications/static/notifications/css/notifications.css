@@ -209,6 +209,12 @@
 .notice-tools button:disabled {opacity:.5}
 .notice-filters button,.notice-decide>button:first-child {color:var(--arena-primary-contrast);background:var(--arena-primary);font-weight:700}
 .notice-item {--signal:var(--arena-primary);display:flex;align-items:flex-start;gap:13px;position:relative;background:var(--arena-surface);padding:17px;border:1px solid var(--arena-border);border-radius:13px;margin:8px 0;color:var(--arena-text)}
+.notice-item:has(.notice-symbol .bi-trophy) {--signal:#eabd47}
+.notice-item:has(.notice-symbol .bi-alarm) {--signal:#aba0ff}
+.notice-item:has(.notice-symbol .bi-tools) {--signal:#ffad66}
+.notice-item:has(.notice-symbol .bi-exclamation-triangle) {--signal:#ff788e}
+.notice-item:has(.notice-symbol .bi-controller) {--signal:#6abbff}
+.notice-item:has(.notice-symbol .bi-people) {--signal:#40d4a1}
 .notice-item.critical {--signal:#ee526c}
 .notice-item.important {--signal:#eca43a}
 .notice-item.success {--signal:#29c795}

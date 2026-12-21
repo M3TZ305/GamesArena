@@ -2,6 +2,7 @@
 <a class="dashboard-nav-link {% if active_page == 'overview' %}active{% endif %}" href="{% url 'dashboard:administrator' %}"><i class="bi bi-grid"></i><span>Overview</span></a>
 {% include "dashboard/includes/admin_navigation.html" %}
 {% elif space == "moderator" %}
+{% if perms.dashboard.view_report or perms.tournaments.view_contest %}<a class="dashboard-nav-link {% if active_page == 'notifications' %}active{% endif %}" href="{% url 'dashboard:announcements' %}"><i class="bi bi-megaphone"></i><span>Announcements</span></a>{% endif %}
 <a class="dashboard-nav-link {% if active_page == 'moderator' %}active{% endif %}" href="{% url 'dashboard:moderator' %}"><i class="bi bi-shield-check"></i><span>Overview</span></a>
 {% if perms.dashboard.view_report %}<a class="dashboard-nav-link {% if active_page == 'reports' %}active{% endif %}" href="{% url 'dashboard:management_list' 'reports' %}"><i class="bi bi-flag"></i><span>Reports</span></a>{% endif %}
 {% if perms.tournaments.view_contest %}<a class="dashboard-nav-link {% if active_page == 'matches' %}active{% endif %}" href="{% url 'dashboard:management_list' 'matches' %}?status=disputed"><i class="bi bi-diagram-3"></i><span>Match disputes</span></a>{% endif %}
@@ -18,6 +19,7 @@
 <a class="dashboard-nav-link" href="{{ team.get_absolute_url }}?tab=manage"><i class="bi bi-activity"></i><span>Team readiness</span></a>
 <a class="dashboard-nav-link" href="{% url 'teams:edit' team.slug %}"><i class="bi bi-gear"></i><span>Team settings</span></a>{% endif %}
 {% elif space == "organizer" %}
+<a class="dashboard-nav-link {% if active_page == 'notifications' %}active{% endif %}" href="{% url 'dashboard:announcements' %}"><i class="bi bi-megaphone"></i><span>Announcements</span></a>
 <a class="dashboard-nav-link {% if active_page == 'organizer' %}active{% endif %}" href="{% url 'dashboard:organizer' %}"><i class="bi bi-grid"></i><span>My tournaments</span></a>
 {% if platform_settings.tournament_creation_enabled %}<a class="dashboard-nav-link" href="{% url 'tournaments:create' %}"><i class="bi bi-plus-circle"></i><span>Create tournament</span></a>{% endif %}
 <a class="dashboard-nav-link" href="{% url 'dashboard:organizer' %}?view=pending"><i class="bi bi-card-checklist"></i><span>Pending entries</span></a>

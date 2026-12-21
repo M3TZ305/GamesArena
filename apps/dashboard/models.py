@@ -149,3 +149,28 @@ class Report(models.Model):
 
     def __str__(self):
         return self.subject
+
+
+class Announcement(models.Model):
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        SCHEDULED = "scheduled", "Scheduled"
+        SENT = "sent", "Sent"
+        CANCELLED = "cancelled", "Cancelled"
+        BLOCKED = "blocked", "Needs review"
+
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
+    status = models.CharField(max_length=12, choices=Status, default=Status.DRAFT)
+    submission = models.UUIDField(unique=True)
+    payload = models.JSONField()
+    audience_label = models.TextField()
+    recipients = models.JSONField(default=list)
+    scheduled_at = models.DateTimeField(null=True, db_index=True)
+    sent_at = models.DateTimeField(null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    in_app_count = models.PositiveIntegerField(default=0)
+    email_count = models.PositiveIntegerField(default=0)
+    email_failed = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-pk"]

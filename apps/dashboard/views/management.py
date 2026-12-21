@@ -416,6 +416,11 @@ def row_data(section, item, limited=False):
 @dashboard_role_required("administrator", "moderator")
 @require_GET
 def management_list(request, section):
+    if section == "notifications" and not request.GET.get("history") and request.GET.get("export") != "csv":
+        if request.user.has_perms(["notifications.view_notification", "notifications.add_notification"]):
+            from .announcements import center
+            return center(request)
+
 
     model, title, fields = get_module(section)
     limited = limit_management(request, section)
@@ -591,9 +596,6 @@ def build_form(request, section, action, item):
     if section == "matches":
         return forms.MatchResultForm(data)
 
-    if section == "notifications":
-        return forms.AnnouncementForm(data)
-
     if section == "settings":
         return forms.PlatformSettingsForm(
             data, instance=item
@@ -621,6 +623,12 @@ def build_form(request, section, action, item):
 @require_http_methods(["GET", "POST"])
 @transaction.atomic
 def management_action(request, section, pk, action):
+    if section == "notifications":
+        if pk or action != "send":
+            raise Http404
+        from .announcements import compose
+        return compose(request)
+
 
     model, title, _ = get_module(section)
     limited = limit_management(request, section, action)
@@ -655,9 +663,6 @@ def management_action(request, section, pk, action):
         if section == "groups" and not actor.is_superuser:
             raise PermissionDenied
 
-        item = None
-
-    elif section == "notifications" and pk == 0 and action == "send":
         item = None
 
     else:
@@ -752,12 +757,6 @@ def management_action(request, section, pk, action):
                     item.save()
                     actions.audit(actor, "report_" + item.status, item, reason)
                     notify_reporter(item)
-                elif section == "notifications":
-                    actions.send_announcement(
-                        actor,
-                        form.cleaned_data,
-                    )
-
                 elif section == "settings":
                     saved = form.save(commit=False)
                     saved.pk = 1
