@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="554" viewBox="0 0 960 554" font-family="Arial,sans-serif" role="img"><title>Support, reporting and recovery</title><rect width="100%" height="100%" fill="#f0f4f8"/>
+<rect x="18" y="8" width="924" height="40" rx="6" fill="#f0f4f8"/><text x="30" y="35.14" fill="#142c45" font-size="21" font-weight="700">09   /   Support, reporting and recovery</text>
+<rect x="18" y="56" width="455" height="232" rx="6" fill="#ffffff"/><text x="30" y="176.76" fill="#253950" font-size="14" font-weight="400"></text>
+<rect x="28" y="66" width="435" height="33" rx="6" fill="#19324b"/><text x="40" y="87.94" fill="#ffffff" font-size="16" font-weight="700">43   Ticket inbox</text>
+<rect x="28" y="105" width="435" height="25" rx="6" fill="#d2deea"/><text x="40" y="121.58" fill="#314766" font-size="12" font-weight="400">Workspace navigation / Ticket scope</text>
+<rect x="28" y="136" width="435" height="37" rx="6" fill="#d4f0eb"/><text x="40" y="159.6" fill="#155852" font-size="15" font-weight="600">Request count and new request link</text>
+<rect x="28" y="179" width="435" height="47" rx="6" fill="#e6edf4"/><text x="40" y="207.26" fill="#253950" font-size="14" font-weight="400">Search, status filter and reset</text>
+<rect x="28" y="232" width="213" height="44" rx="6" fill="#e6edf4"/><text x="40" y="258.42" fill="#253950" font-size="13" font-weight="400">Subject and status</text>
+<rect x="247" y="232" width="216" height="44" rx="6" fill="#cee2f7"/><text x="259" y="258.42" fill="#184671" font-size="13" font-weight="600">Page controls</text>
+<rect x="487" y="56" width="455" height="232" rx="6" fill="#ffffff"/><text x="499" y="176.76" fill="#253950" font-size="14" font-weight="400"></text>
+<rect x="497" y="66" width="435" height="33" rx="6" fill="#19324b"/><text x="509" y="87.94" fill="#ffffff" font-size="16" font-weight="700">44   Ticket detail</text>
+<rect x="497" y="105" width="435" height="25" rx="6" fill="#d2deea"/><text x="509" y="121.58" fill="#314766" font-size="12" font-weight="400">Back to tickets / Reference and status</text>
+<rect x="497" y="136" width="435" height="37" rx="6" fill="#d4f0eb"/><text x="509" y="159.6" fill="#155852" font-size="15" font-weight="600">Subject, category, sender and date</text>
+<rect x="497" y="179" width="435" height="47" rx="6" fill="#e6edf4"/><text x="509" y="207.26" fill="#253950" font-size="14" font-weight="400">Message, attachment and reply history</text>
+<rect x="497" y="232" width="213" height="44" rx="6" fill="#e6edf4"/><text x="509" y="258.42" fill="#253950" font-size="13" font-weight="400">Status and response</text>
+<rect x="716" y="232" width="216" height="44" rx="6" fill="#cee2f7"/><text x="728" y="258.42" fill="#184671" font-size="13" font-weight="600">Save update / Retry email</text>
+<rect x="18" y="303" width="455" height="232" rx="6" fill="#ffffff"/><text x="30" y="423.76" fill="#253950" font-size="14" font-weight="400"></text>
+<rect x="28" y="313" width="435" height="33" rx="6" fill="#19324b"/><text x="40" y="334.94" fill="#ffffff" font-size="16" font-weight="700">45   Report dialog</text>
+<rect x="28" y="352" width="435" height="25" rx="6" fill="#d2deea"/><text x="40" y="368.58" fill="#314766" font-size="12" font-weight="400">Current page / Close dialog</text>
+<rect x="28" y="383" width="435" height="37" rx="6" fill="#d4f0eb"/><text x="40" y="406.6" fill="#155852" font-size="15" font-weight="600">Selected player, team or tournament</text>
+<rect x="28" y="426" width="435" height="47" rx="6" fill="#e6edf4"/><text x="40" y="454.26" fill="#253950" font-size="14" font-weight="400">Category, description and validation</text>
+<rect x="28" y="479" width="213" height="44" rx="6" fill="#e6edf4"/><text x="40" y="505.42" fill="#253950" font-size="13" font-weight="400">Send to moderators</text>
+<rect x="247" y="479" width="216" height="44" rx="6" fill="#cee2f7"/><text x="259" y="505.42" fill="#184671" font-size="13" font-weight="600">Receipt and status</text>
+<rect x="487" y="303" width="455" height="232" rx="6" fill="#ffffff"/><text x="499" y="423.76" fill="#253950" font-size="14" font-weight="400"></text>
+<rect x="497" y="313" width="435" height="33" rx="6" fill="#19324b"/><text x="509" y="334.94" fill="#ffffff" font-size="16" font-weight="700">46   Error and recovery</text>
+<rect x="497" y="352" width="435" height="25" rx="6" fill="#d2deea"/><text x="509" y="368.58" fill="#314766" font-size="12" font-weight="400">Navigation / Theme switch</text>
+<rect x="497" y="383" width="435" height="37" rx="6" fill="#d4f0eb"/><text x="509" y="406.6" fill="#155852" font-size="15" font-weight="600">400, 403, 404 or 500</text>
+<rect x="497" y="426" width="435" height="47" rx="6" fill="#e6edf4"/><text x="509" y="454.26" fill="#253950" font-size="14" font-weight="400">What happened and how to recover</text>
+<rect x="497" y="479" width="213" height="44" rx="6" fill="#e6edf4"/><text x="509" y="505.42" fill="#253950" font-size="13" font-weight="400">Back to home</text>
+<rect x="716" y="479" width="216" height="44" rx="6" fill="#cee2f7"/><text x="728" y="505.42" fill="#184671" font-size="13" font-weight="600">Contact support</text>
+</svg>

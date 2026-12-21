@@ -7,7 +7,7 @@
 - Use Add to favorites on a game, then open /games/?scope=saved to filter saved titles.
 - Open /teams/?scope=requests to respond to invites and applications or cancel an outgoing request. Search team names or tags in the directory.
 - My entries lists pending and accepted registrations for current teams in active competitions. Hosting lists events managed by the current organizer and highlights entries waiting for review.
-- The organizer application flow grants membership in Organizers. The local setup script configures its tournament permission.
+- Approving an application grants Organizers membership and removes Player membership. Use a separate player account to enter competitions. The local setup script configures its tournament permission.
 
 ## Walkthrough
 

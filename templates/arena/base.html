@@ -1,10 +1,11 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static account_tags %}
 {% block title %}{% firstof title event.title team.name game.name request.resolver_match.namespace|title %} | GameArena{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/competition.css' %}">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/competition.css' %}?v=actions1">{% endblock %}
 {% block content %}
 <div class="ga arena-container">
 {% with section=request.resolver_match.namespace %}
+{% account_role user as arena_role %}
 {% block arena %}{% endblock %}
 {% endwith %}
 </div>

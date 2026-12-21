@@ -9,13 +9,13 @@
 <div class="ga-actions utility"><a href="{% url 'games:compare' %}?pick={{ game.slug }}">Compare</a>
 <a href="{% url 'tournaments:calendar' %}?game={{ game.slug }}">Game calendar</a>
 {% if game.official_site %}<a target="_blank" rel="noopener" href="{{ game.official_site }}">Official site ↗</a>{% endif %}
-{% if perms.games.change_game %}<a href="{% url 'games:edit' game.slug %}">Edit game</a>{% endif %}
+{% if arena_role == "administrator" and perms.games.change_game %}<a href="{% url 'games:edit' game.slug %}">Edit game</a>{% endif %}
 </div>
 {% if tab == "overview" %}
 <section class="ga-box">
 <div class="ga-overline">{{ game.live }} live &middot; {{ game.activity }} new teams, entries &amp; events in 7 days</div>
 {% if user.is_authenticated %}
-<div class="ga-row"><h2 aria-label="Your arena">Game passport</h2>{% include "teams/identity.html" with player=user fallback_alias=profile.alias %}<a href="{% url 'games:profile' game.slug %}">{% if profile %}Edit{% else %}Create{% endif %} game profile</a></div>
+<div class="ga-row"><h2 aria-label="Your arena">Game passport</h2>{% include "teams/identity.html" with player=user fallback_alias=profile.alias %}{% if arena_role == "administrator" %}<a href="{% url 'games:profile' game.slug %}">{% if profile %}Edit{% else %}Create{% endif %} game profile</a>{% endif %}</div>
 {% if profile %}<div class="gx-pass"><div><small>{{ game }}</small><h3>{{ user.profile.gaming_name|default:profile.alias }}</h3>{% if profile.rank %}<p>{{ profile.rank }} · Self-reported</p>{% endif %}{% if profile.specialty %}<p>{{ profile.specialty }}</p>{% endif %}<span>{{ profile.platform }} · {{ profile.region }} · {{ profile.availability }}</span></div>
 <div><small>{% if profile.looking %}Looking for a team{% else %}Game preferences{% endif %}</small>
 <p>{% for role in profile.roles.all %}{{ role }}{% if not forloop.last %} / {% endif %}{% empty %}Flexible role{% endfor %}</p>
@@ -40,7 +40,7 @@
 {% include "games/players.html" %}
 {% elif tab == "teams" %}
 <div class="ga-actions"><a href="?tab=teams#game-hub">All teams</a><a href="?tab=teams&amp;open=1#game-hub">Recruiting only</a></div>
-{% if profile %}<p>Fit compares your preferred mode and roles with roster needs. Skill, play time and goals count when shared.</p>{% else %}<a href="{% url 'games:profile' game.slug %}">Set up a profile for team suggestions →</a>{% endif %}
+{% if profile %}<p>Fit compares your preferred mode and roles with roster needs. Skill, play time and goals count when shared.</p>{% elif arena_role == "administrator" %}<a href="{% url 'games:profile' game.slug %}">Set up a profile for team suggestions →</a>{% endif %}
 <div class="ga-columns">{% for team in page %}<article class="ga-box">
 <h2><a href="{{ team.get_absolute_url }}">{{ team }} ↗</a></h2>
 <p>{{ team.format_label }} · {{ team.size }}/{{ team.roster_limit }} players</p>

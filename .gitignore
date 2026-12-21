@@ -60,9 +60,15 @@ cover/
 *.log
 local_settings.py
 
-# Database files and backups
+# Local databases, sidecars and snapshots
 *.sqlite3
 *.sqlite3-*
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.sqlite3.bak
+*.sql.gz
 
 # Flask stuff:
 instance/

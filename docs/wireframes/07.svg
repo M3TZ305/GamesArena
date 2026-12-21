@@ -3,8 +3,8 @@
 <rect x="18" y="56" width="455" height="232" rx="6" fill="#ffffff"/><text x="30" y="176.76" fill="#253950" font-size="14" font-weight="400"></text>
 <rect x="28" y="66" width="435" height="33" rx="6" fill="#19324b"/><text x="40" y="87.94" fill="#ffffff" font-size="16" font-weight="700">30   Player hub</text>
 <rect x="28" y="105" width="435" height="25" rx="6" fill="#d2deea"/><text x="40" y="121.58" fill="#314766" font-size="12" font-weight="400">Workspace     /     Navigation      ·      Alerts      ·      Account</text>
-<rect x="28" y="136" width="435" height="37" rx="6" fill="#d4f0eb"/><text x="40" y="159.6" fill="#155852" font-size="15" font-weight="600">Progress and entry metrics</text>
-<rect x="28" y="179" width="435" height="47" rx="6" fill="#e6edf4"/><text x="40" y="207.26" fill="#253950" font-size="14" font-weight="400">Match center and teams</text>
+<rect x="28" y="136" width="435" height="37" rx="6" fill="#d4f0eb"/><text x="40" y="159.6" fill="#155852" font-size="15" font-weight="600">Event metrics / Ranking / Last five results</text>
+<rect x="28" y="179" width="435" height="47" rx="6" fill="#e6edf4"/><text x="40" y="207.26" fill="#253950" font-size="14" font-weight="400">Match history, opponents and teams</text>
 <rect x="28" y="232" width="213" height="44" rx="6" fill="#e6edf4"/><text x="40" y="258.42" fill="#253950" font-size="13" font-weight="400">Results and awards</text>
 <rect x="247" y="232" width="216" height="44" rx="6" fill="#cee2f7"/><text x="259" y="258.42" fill="#184671" font-size="13" font-weight="600">Saved items and alerts</text>
 <rect x="487" y="56" width="455" height="232" rx="6" fill="#ffffff"/><text x="499" y="176.76" fill="#253950" font-size="14" font-weight="400"></text>

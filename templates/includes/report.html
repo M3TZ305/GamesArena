@@ -1,5 +1,5 @@
 {% if request.user.is_authenticated %}
     <a href="{% url 'dashboard:report' report_type|lower report_id %}" data-report-open aria-haspopup="dialog" class="arena-report btn-outline-danger">
-        <i class="bi bi-flag" aria-hidden="true"></i> Report {{ report_type }}
+        <i class="bi bi-flag" aria-hidden="true"></i> Report {% if compact %}<span class="visually-hidden">{{ report_type }}</span>{% else %}{{ report_type }}{% endif %}
     </a>
 {% endif %}

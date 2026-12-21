@@ -128,7 +128,7 @@
                                 </span>
                             </li>
 
-                            {% if current_role == "player" or current_role == "organizer" or current_role == "administrator" or current_role == "moderator" or current_role == "member" %}
+                            {% if current_role == "player" or current_role == "organizer" or current_role == "administrator" or current_role == "member" %}
 
                                 <li>
                                     <a class="dropdown-item"
@@ -138,13 +138,14 @@
                                         Dashboard
                                     </a>
                                 </li>
-                                {% if user.is_superuser or current_role == "moderator" %}
+                            {% endif %}
+
+                            {% if user.is_superuser or current_role == "moderator" %}
                                 <li>
                                     <a class="dropdown-item" href="{% url 'dashboard:moderator' %}">
                                         <i class="bi bi-shield-check me-2"></i>Moderation center
                                     </a>
                                 </li>
-                                {% endif %}
                             {% endif %}
 
                             <li>

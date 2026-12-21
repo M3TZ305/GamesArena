@@ -8,7 +8,7 @@
 {% block extra_css %}
 
     <link rel="stylesheet"
-          href="{% static 'matches/css/leaderboard.css' %}?v=scoring2">
+          href="{% static 'matches/css/leaderboard.css' %}?v=scoring3">
 
 {% endblock %}
 
@@ -96,7 +96,7 @@
     </form>
 
     <div class="leaderboard-notice">
-        <button type="button" class="ranking-link" data-bs-toggle="modal" data-bs-target="#ranking-guide">
+        <button type="button" class="ranking-link" aria-haspopup="dialog" aria-controls="ranking-guide">
             <i class="bi bi-info-circle" aria-hidden="true"></i> How ranking works
         </button>
         <span>{% if has_archive %}Includes match records from season standings. {% elif rows and not has_matches %}No approved match scores in this view. Points come from finishes and participation. {% endif %}Select a points total for the breakdown.</span>
@@ -285,4 +285,9 @@
     {% endfor %}
 </div>
 
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+    <script defer src="{% static 'matches/js/scoring.js' %}"></script>
 {% endblock %}

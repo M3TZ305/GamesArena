@@ -1,4 +1,4 @@
-# GamesArena
+# GameArena
 
 GameArena helps esports captains and organizers run tournaments from registration to the podium without losing lineups, scores or disputes in group chats.
 
@@ -7,6 +7,8 @@ GameArena helps esports captains and organizers run tournaments from registratio
 - [Features & User Stories](docs/features-and-user-stories.md) — roles, acceptance criteria and demonstration sequence
 - [Wireframes](docs/wireframes.md) — page layouts, dialogs and route index
 - [UML class diagrams](docs/uml.md) — models, field types, relationships and multiplicities
+
+The submission includes 46 wireframe sketches and 11 UML diagrams covering 39 application models and 334 fields.
 
 ## Completed features
 
@@ -17,6 +19,20 @@ GameArena helps esports captains and organizers run tournaments from registratio
 - Confirm or dispute scores, review protected evidence, award placements and browse rankings.
 - Use personalized notifications and separate player, captain, organizer, moderator and administrator workspaces.
 - Review reports, resolve disputes and monitor delayed events. Staff can search tournaments and manage featured events in Django Admin.
+- Submit private support requests with optional screenshots. Moderators review general tickets and authorized administrators can review all categories.
+- Inspect match history, the last five results and game-specific rankings in the player hub and profiles.
+- Keep organizers and moderators out of competitive lineups. Recheck eligibility at registration and approval.
+
+## Scoring
+
+| Result | Points |
+|---|---:|
+| Match win | 10 |
+| Match loss | 0 |
+| Participation | 5 once per event |
+| First / second / third | 100 / 60 / 30 |
+
+Win rate uses matches. Title rate uses completed tournaments. The [ranking service](apps/matches/services/leaderboard.py) breaks ties by titles, wins, fewer participations and then record ID. Weekly and monthly filters cover 7 and 30 days. The [archive](apps/matches/season_archive.py) preserves eligible four-team demo outcomes without inventing scores. Real fixtures supersede the entire archived draw for that event.
 
 ## Team
 
@@ -29,7 +45,7 @@ Both contributors worked across modules. The database records each submitted lin
 
 ## Fresh checkout
 
-Use Python 3.14 and PowerShell from the repository root. Install the pinned dependencies in a dedicated virtual environment.
+Use Python 3.14 and PowerShell from the repository root. Install the [pinned Python dependencies](requirements.txt) in a dedicated virtual environment. Bootstrap and Bootstrap Icons are [included locally](static/vendor). No Node build is required.
 
 ```powershell
 py -3.14 -m venv .venv
@@ -38,7 +54,7 @@ py -3.14 -m venv .venv
 .venv\Scripts\python.exe manage.py createsuperuser
 ```
 
-The setup script creates a private `.env` with a random key if missing, runs `migrate --noinput`, configures groups and dashboard permissions for a new database, and runs `check`. It keeps an existing database. For later schema updates run `python manage.py migrate` in the activated environment. Repeat setup preserves existing role assignments. To deliberately reapply default permissions, run `python manage.py setup_groups` and `python manage.py setup_dashboard`.
+The setup script creates a private `.env` with a random key if missing, runs `migrate --noinput`, configures groups and dashboard permissions for a new database, and runs `check`. It keeps an existing database. After pulling updates, refresh the dependencies and run `.venv\Scripts\python.exe manage.py migrate` to apply schema and data migrations, including the season archive. Repeat setup preserves existing role assignments. To deliberately reapply default permissions, run `python manage.py setup_groups` and `python manage.py setup_dashboard`.
 
 ### Demo data
 
@@ -52,17 +68,17 @@ On a new local SQLite database, run these in order. The season commands require 
 .venv\Scripts\python.exe manage.py runserver
 ```
 
-Open [GameArena](http://127.0.0.1:8000/). The seeded community has eight games, 32 teams and 136 fictional player profiles. Event dates depend on the run date. Use a fresh database to reproduce this setup. A new installation does not copy a developer's accounts, personal uploads, reports or sessions.
+Open [GameArena](http://127.0.0.1:8000/). The seeded community has eight games, 32 teams and 136 fictional player profiles. A fresh demo also includes 10 organizers and 5 moderators. The verified first run created 112 tournaments and 352 archived outcomes. Dates and counts change as the season advances. Use a fresh database to reproduce this setup. A new installation does not copy a developer's accounts, personal uploads, reports or sessions.
 
 On local DEBUG SQLite, `seed_staff` creates ten organizers and five moderators, then distributes seeded captain-owned events. New login details are written once to an ignored `private_uploads/staff-*.csv` file. Keep it private. Repeating the command preserves passwords and manual assignments.
 
 ### Demo accounts and permissions
 
-1. Create two player accounts at [registration](http://127.0.0.1:8000/accounts/register/). With the sample console backend, retrieve each verification code from the local server terminal. Never commit a password or SMTP key.
-2. Sign in to [Django Admin](http://127.0.0.1:8000/admin/) with the superuser. In **Users**, select one verified account and add **Organizers**. Create another player and add **Moderator** for case review. Save each change. Ordinary organizers and moderators do not need staff or superuser flags.
-3. Open [the dashboard](http://127.0.0.1:8000/dashboard/) in separate browser profiles. Use the workspace selector for accounts with several roles. The **Administrator** group controls dashboard operations. Django Admin additionally requires staff access and appropriate model permissions.
-4. To demonstrate a staff task, open [Tournaments](http://127.0.0.1:8000/admin/tournaments/tournament/), filter by game, search by event title, change Featured and save. Restore the previous value after the demo.
-5. To sign in as one seeded captain, run `python manage.py changepassword g-rakan` in the activated virtual environment. Choose a local password. Use the player workspace to submit a report, then review it from the moderator workspace.
+1. Start at [registration](http://127.0.0.1:8000/accounts/register/) and read the verification code in the development server terminal with the default console email backend. Use separate browser profiles for each role.
+2. For the seeded organizer and moderator accounts, use the local sign-in file created by `seed_staff`. These accounts use fictional addresses and do not need Django staff access.
+3. Seeded players start with unusable passwords. On a fresh demo with all 136 reserved players, run `.venv\Scripts\python.exe manage.py setup_season_players` and follow the password prompt to enable the accounts and verify their local emails. Keep demo credentials private.
+4. Open [the dashboard](http://127.0.0.1:8000/dashboard/) as a player, captain, organizer or moderator. Compare [rankings](http://127.0.0.1:8000/matches/leaderboard/) with the corresponding profile. Submit a [support ticket](http://127.0.0.1:8000/contact/) to test role-specific access.
+5. Use the superuser for administration. The separate [Django Admin](http://127.0.0.1:8000/admin/) requires staff access and appropriate model permissions. In [Tournaments](http://127.0.0.1:8000/admin/tournaments/tournament/), search by title, filter by game and toggle Featured.
 
 [Competition walkthrough](docs/competition.md) · [Alternate community setup](docs/community.md)
 
@@ -72,9 +88,13 @@ On local DEBUG SQLite, `seed_staff` creates ten organizers and five moderators, 
 .venv\Scripts\python.exe manage.py check
 .venv\Scripts\python.exe manage.py makemigrations --check --dry-run
 .venv\Scripts\python.exe manage.py migrate --check
-.venv\Scripts\python.exe manage.py test apps
+.venv\Scripts\python.exe manage.py test --noinput
 .venv\Scripts\python.exe -m pip check
 ```
+
+## Repository handoff
+
+Commit migrations, application static assets, documentation, `.env.example` and `requirements.txt`. Git ignores local databases, uploads, credentials, virtual environments and collected static output. A pull provides the schema and seed commands. Personal records and uploaded files stay outside Git. The [environment template](.env.example) defaults to local storage and console email. R2 and SMTP are optional.
 
 ## Known limitations and handoff
 

@@ -1,5 +1,4 @@
 {% if user.is_authenticated %}
-{% if can_play %}<div class="ga-actions"><a class="ga-btn" href="{% url 'games:profile' game.slug %}">{% if profile.looking %}Manage my listing{% else %}List me as available{% endif %}</a></div>{% endif %}
 <form class="ga-tools" action="#game-hub"><input type="hidden" name="tab" value="players">
 <select name="role" aria-label="Role"><option value="">Any role</option>{% for role in game.roles.all %}<option {% if role.name == request.GET.role %}selected{% endif %}>{{ role.name }}</option>{% endfor %}</select>
 {% for key,choices,current in options %}<select name="{{ key }}" aria-label="{{ key }}"><option value="">{{ key|title }}</option>{% for value,label in choices %}<option {% if value == current %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% endfor %}

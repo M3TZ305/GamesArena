@@ -185,13 +185,36 @@
     white-space: nowrap;
 }
 .ranking-link:is(:hover, :focus-visible) { background: var(--arena-primary-soft); }
-.ranking-modal .modal-content {
+html:has(.ranking-modal[open]) { overflow: hidden; }
+.ranking-modal {
+    width: min(540px, 92vw);
+    max-height: 88vh;
+    max-height: 88dvh;
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
     background: var(--arena-surface);
     color: var(--arena-text);
-    border-color: var(--arena-border);
+    border: 1px solid var(--arena-border);
+    border-radius: 16px;
 }
-.ranking-modal .modal-header { border-color: var(--arena-border); }
-.ranking-modal .modal-header button { width: 36px; }
+.ranking-modal[open] { display: flex; flex-direction: column; }
+.ranking-modal::backdrop { background: rgb(0 6 12 / 65%); }
+.ranking-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px 12px 20px;
+    border-bottom: 1px solid var(--arena-border);
+}
+.ranking-header button { flex: 0 0 40px; height: 40px; }
+.ranking-body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 20px;
+}
 .ranking-modal dl { margin: 14px 0; }
 .ranking-modal dl div {
     display: flex;

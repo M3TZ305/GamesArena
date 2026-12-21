@@ -53,7 +53,6 @@ For the tournament history on a new database, run `python manage.py seed_season`
 
 After seeding the community, run `python manage.py seed_player_profiles` in local development.
 It completes only season accounts with reserved emails and unusable passwords. The command reuses the
-existing roster icons and game covers under local media, and creates fictional personal details and
-unlinked contact placeholders. Run it again to restore missing season media. No credentials are created.
+preset avatars and game covers from the application static directories and fills missing profile details with fictional data. This step does not enable sign-in. See the [demo login instructions](../README.md#demo-accounts-and-permissions).
 Public identities use the account gaming name and avatar. Private players keep their public card hidden.
 An explicit recruitment listing can still display its separate in-game alias.

@@ -45,7 +45,7 @@
     <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
 </a>
 </form>
-{% if scope == "fit" %}<p>Matches use only comparable preferences. Update your <a href="{% url 'games:list' %}">game profiles</a> to improve suggestions.</p>{% endif %}
+{% if scope == "fit" %}<p>Matches use only comparable preferences. {% if arena_role == "administrator" %}Update your <a href="{% url 'games:list' %}">game profiles</a> to improve suggestions.{% endif %}</p>{% endif %}
 <div class="ga-actions utility"><a href="{% url 'teams:compare_teams' %}">Compare teams</a><a href="{% url 'teams:community' %}">Players &rarr;</a></div><div class="ga-line"><h2>{{ page.paginator.count }} team{{ page.paginator.count|pluralize }}</h2><span></span></div>
 <div class="th-grid">{% for team in page %}{% include "teams/card.html" with game=team.game %}
 {% empty %}<div class="ga-empty"><h2>{% if scope == "mine" %}Your roster starts here{% elif scope == "saved" %}No saved teams yet{% elif scope == "fit" %}No matching openings yet{% else %}No teams found{% endif %}</h2>

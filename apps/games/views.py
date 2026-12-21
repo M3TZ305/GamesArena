@@ -47,6 +47,8 @@ def compare(request):
 
 @login_required
 def profile(request, slug):
+    if get_dashboard_role(request.user) != "administrator":
+        raise PermissionDenied
     game = get_object_or_404(Game, slug=slug, is_active=True)
     record = game.players.filter(user=request.user).first()
     if request.method == "POST" and request.POST.get("action") == "delete":

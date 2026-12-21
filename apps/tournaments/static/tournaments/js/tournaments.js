@@ -179,7 +179,7 @@
 
                 await navigator.clipboard.writeText(url);
 
-                button.textContent = "Link copied";
+                button.querySelector("span").textContent = "Copied";
 
             } catch {
 
@@ -731,24 +731,24 @@
 
     syncPrizes();
 
+    function reviewValue(input) {
+        if (input.selectedOptions) return input.selectedOptions[0]?.text;
+        if (input.type === "datetime-local") return formatTime(input.value);
+        if (input === data.entry_fee && !cents(input)) return "Free";
+        if (input === data.entry_fee || input === data.prize_pool || prizes.includes(input)) {
+            return sar(cents(input));
+        }
+        return input.value;
+    }
+
     function review() {
-
-        const box = one(".cup-banner");
-
-        box.querySelector("h2").textContent =
-            data.title.value;
-
+        const box = one(".cup-review-summary");
+        box.querySelector("h2").textContent = data.title.value;
         one("[data-summary]").textContent =
-            (data.game.selectedOptions[0]?.text || "Game") +
-            " / " +
-            data.max_teams.selectedOptions[0]?.text;
-
-        box.querySelector("p").textContent =
-            data.prize_pool.value +
-            " SAR pool · " +
-            (data.entry_fee.value || "0") +
-            " SAR entry · " +
-            formatTime(data.start_date.value);
+            reviewValue(data.game) + " / " + reviewValue(data.max_teams);
+        one("[data-review-pool]").textContent = reviewValue(data.prize_pool);
+        one("[data-review-entry]").textContent = reviewValue(data.entry_fee);
+        one("[data-review-start]").textContent = reviewValue(data.start_date);
 
         if (preview) {
 
@@ -811,24 +811,15 @@
 
                 const row = document.createElement("div");
 
-                row.className = "ga-row";
+                if (input.type === "textarea") row.className = "cup-review-note";
 
                 const label = document.createElement("span");
-
-                label.textContent =
-                    field.querySelector("label").textContent;
+                label.textContent = field.querySelector("label").textContent
+                    .trim().replace(/(?: \(SAR\))?:$/, "");
 
                 const value = document.createElement("b");
-
-                value.textContent = input.selectedOptions
-
-                    ? input.selectedOptions[0]?.text
-
-                    : input.type === "datetime-local"
-
-                        ? formatTime(input.value)
-
-                        : input.value;
+                value.dir = "auto";
+                value.textContent = reviewValue(input);
 
                 row.append(label, value);
 

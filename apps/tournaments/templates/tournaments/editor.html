@@ -373,7 +373,7 @@
                 Confirm the tournament information before publishing.
             </p>
 
-            <div class="cup-banner">
+            <div class="cup-review-summary">
 
                 <img alt=""
                      {% if event.banner %}
@@ -383,11 +383,15 @@
                          hidden
                      {% endif %}>
 
-                <div class="cup-kicker" data-summary></div>
-
-                <h2></h2>
-
-                <p></p>
+                <div class="cup-review-copy">
+                    <div data-summary></div>
+                    <h2 dir="auto"></h2>
+                    <dl>
+                        <div><dt>Prize pool</dt><dd data-review-pool></dd></div>
+                        <div><dt>Team entry</dt><dd data-review-entry></dd></div>
+                        <div><dt>Start (Riyadh)</dt><dd data-review-start></dd></div>
+                    </dl>
+                </div>
 
             </div>
 

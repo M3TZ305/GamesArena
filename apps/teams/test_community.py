@@ -38,7 +38,10 @@ class CommunityTests(TestCase):
             user.refresh_from_db()
             photo = user.profile.avatar.url
             self.assertContains(self.client.get(reverse("accounts:profile")), photo)
-            self.assertContains(self.client.get(reverse("games:profile", args=[game.slug])), photo)
+            overview = self.client.get(game.get_absolute_url())
+            self.assertContains(overview, photo)
+            self.assertNotContains(overview, reverse("games:profile", args=[game.slug]))
+            self.assertNotContains(self.client.get(self.card.get_absolute_url()), "Edit game identity")
             self.client.force_login(self.owner)
             self.assertNotContains(self.client.get(reverse("accounts:profile")), "NewCaptain")
             paths = [self.card.get_absolute_url(), self.team.get_absolute_url()+"?tab=roster",

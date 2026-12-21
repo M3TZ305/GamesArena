@@ -2,4 +2,3 @@ Responsive publisher artwork. Base editions are listed in games/catalog.py.
 valorant-hd.jpeg https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/083baed63d306ee9ba41df4971ac0f6bb0222032-1920x1080.jpg?accountingTag=VAL&fm=jpg&q=90&h=1080&w=1920&fit=crop&crop=center
 rocket-league-hd.webp https://cms-assets.unrealengine.com/cmkr1i7c9047e07n0es5291ez/resize=fit:clip,height:1080,width:1920/quality=value:90/output=format:webp/cmvhbl2104rpn07mqzdrquwbe
 ea-sports-fc-hd.jpeg https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3405690/7a4a2467300194840eb2116c2126c2d2422b4e12/capsule_616x353_2x.jpg
-counter-strike-2-wide.jpeg https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/730/library_hero.jpg

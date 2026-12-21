@@ -228,6 +228,12 @@ class WorkspaceTests(TestCase):
         self.client.force_login(self.host)
         self.assertEqual(self.page("organizer").context["portfolio"]["total"], 0)
 
+    def test_moderator_menu_has_one_workspace_link(self):
+        self.client.force_login(self.mod)
+        response = self.client.get(reverse("games:list"))
+        self.assertContains(response, f'href="{reverse("dashboard:moderator")}"', count=1)
+        self.assertNotContains(response, f'href="{reverse("dashboard:index")}"')
+
     def test_multi_role_switch_and_revocation(self):
         self.host.groups.add(Group.objects.get(name="Moderator"))
         self.client.force_login(self.host)

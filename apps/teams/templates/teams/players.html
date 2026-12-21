@@ -15,5 +15,5 @@
 <select required aria-label="Team inviting {% player_name p.user p.alias %}" name="team">{% for t in p.options %}<option value="{{ t.pk }}">{{ t }} / {{ t.format_label }}</option>{% endfor %}</select>
 <button class="ga-btn">Invite player</button></form>
 {% else %}{% if can_play %}<a href="{% url 'teams:create' %}?game={{ p.game.slug }}">Create a team &rarr;</a>{% endif %}{% endif %}</article>
-{% empty %}<p>No matching players. {% if team %}<a href="?tab=recruit">Clear filters</a>{% endif %} <a href="{% url 'games:list' %}">Set up your game profile</a></p>{% endfor %}</div>
+{% empty %}<p>No matching players. {% if team %}<a href="?tab=recruit">Clear filters</a>{% endif %} {% if arena_role == "administrator" %}<a href="{% url 'games:list' %}">Set up your game profile</a>{% endif %}</p>{% endfor %}</div>
 {% include "games/pages.html" with page=players %}

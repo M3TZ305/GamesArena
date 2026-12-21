@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
+from django.contrib.auth.models import Group, Permission
 from django.contrib.staticfiles import finders
 from django.core.management import call_command
 from django.template.loader import render_to_string
@@ -8,7 +8,8 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .catalog import SOURCES
-from .models import Game
+from .forms import PlayerForm
+from .models import Game, PlayerGameProfile
 
 
 class CatalogTests(TestCase):
@@ -132,6 +133,50 @@ class GameHubTests(TestCase):
                              "region": "KSA", "availability": "Evenings", "skill": "Advanced",
                              "preferred_mode": self.duo.pk, "roles": [self.game.roles.first().pk]}
 
+    def seed_profile(self, user, **values):
+        form = PlayerForm({**self.profile_data, **values}, game=self.game,
+                          instance=PlayerGameProfile(user=user, game=self.game))
+        self.assertTrue(form.is_valid(), form.errors)
+        return form.save()
+
+    def test_game_profile_is_read_only_for_non_admins(self):
+        url = reverse("games:profile", args=[self.game.slug])
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(self.client.post(url, self.profile_data).status_code, 403)
+        self.assertFalse(self.game.players.exists())
+        profile = self.seed_profile(self.player)
+        self.player.user_permissions.add(*Permission.objects.filter(content_type__app_label="games"))
+        for role in ("Player", "Moderator", "Organizers"):
+            with self.subTest(role=role):
+                self.player.groups.set([Group.objects.get_or_create(name=role)[0]])
+                self.client.force_login(self.player)
+                for tab in ("overview", "teams", "players"):
+                    response = self.client.get(self.game.get_absolute_url(), {"tab": tab})
+                    self.assertNotContains(response, url)
+                    self.assertNotContains(response, reverse("games:edit", args=[self.game.slug]))
+                self.assertEqual(self.client.get(url).status_code, 403)
+                self.assertEqual(self.client.post(url, {**self.profile_data, "alias": "Changed"}).status_code, 403)
+                self.assertEqual(self.client.post(url, {"action": "delete"}).status_code, 403)
+                profile.refresh_from_db()
+                self.assertEqual(profile.alias, "Blue")
+        self.client.logout()
+        self.assertEqual(self.client.get(url).status_code, 302)
+
+    def test_administrator_can_manage_game_profile(self):
+        self.player.groups.add(Group.objects.get_or_create(name="Administrator")[0])
+        self.client.force_login(self.player)
+        url = reverse("games:profile", args=[self.game.slug])
+        self.assertContains(self.client.get(self.game.get_absolute_url()), url)
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.client.post(url, {**self.profile_data, "roles": [self.other.roles.first().pk]})
+        self.assertFalse(self.game.players.exists())
+        self.assertEqual(self.client.post(url, self.profile_data).status_code, 302)
+        self.assertEqual(self.game.players.get().alias, "Blue")
+        self.assertEqual(self.client.post(url, {**self.profile_data, "alias": "Green"}).status_code, 302)
+        self.assertEqual(self.game.players.get().alias, "Green")
+        self.assertEqual(self.client.post(url, {"action": "delete"}).status_code, 302)
+        self.assertFalse(self.game.players.exists())
+
     def test_duo_default_and_bad_mode(self):
         self.assertEqual((self.duo.name, self.duo.team_size), ("Duo", 2))
         self.client.post("/teams/create/", {**self.team_data, "game_mode": self.other.modes.first().pk})
@@ -191,40 +236,31 @@ class GameHubTests(TestCase):
         self.client.post("/teams/create/", {**self.team_data, "game_mode": squad.pk})
         team = self.game.teams.get()
         self.assertEqual(team.capacity, 4)
-        self.client.post("/games/fortnite/profile/", {**self.profile_data, "preferred_mode": squad.pk})
+        self.seed_profile(self.captain, preferred_mode=squad.pk)
         self.assertContains(self.client.get("/games/?size=4"), "Squad")
         self.assertContains(self.client.get(team.get_absolute_url()), "Squad")
 
     def test_profile_privacy_invite_and_role_validation(self):
         self.client.post("/teams/create/", self.team_data)
         team = self.game.teams.get()
-        url = "/games/fortnite/profile/"
         listing = "/games/fortnite/?tab=players"
-        self.client.force_login(self.player)
-        self.client.post(url, {**self.profile_data, "roles": [self.other.roles.first().pk]})
-        self.assertFalse(self.game.players.exists())
-        self.client.post(url, self.profile_data)
-        profile = self.game.players.get()
-        self.client.force_login(self.captain)
+        profile = self.seed_profile(self.player)
         self.assertNotContains(self.client.get(listing), "Blue")
         invite = {"profile": profile.pk, "team": team.pk}
         self.assertEqual(self.client.post("/games/fortnite/invite/", invite).status_code, 404)
-        self.client.force_login(self.player)
-        self.client.post(url, {**self.profile_data, "looking": "on"})
+        profile.looking = True
+        profile.save(update_fields=["looking"])
         self.client.logout()
         self.assertNotContains(self.client.get(listing), "Blue")
         self.client.force_login(self.captain)
         self.assertContains(self.client.get(listing), "Blue")
         self.client.post("/games/fortnite/invite/", invite)
         self.assertEqual(team.requests.get().user, self.player)
-        self.client.force_login(self.player)
-        self.client.post(url, {"action": "delete"})
-        self.assertFalse(self.game.players.exists())
 
     def test_tabs_and_personalized_fit(self):
         self.client.post("/teams/create/", {**self.team_data, "wanted_roles": self.profile_data["roles"]})
         self.client.force_login(self.player)
-        self.client.post("/games/fortnite/profile/", self.profile_data)
+        self.seed_profile(self.player)
         self.assertContains(self.client.get("/games/fortnite/?tab=teams"), "100% fit")
         self.assertContains(self.client.get("/games/?size=2"), "fortnite.jpeg")
         self.assertNotContains(self.client.get("/games/?size=6"), "fortnite.jpeg")

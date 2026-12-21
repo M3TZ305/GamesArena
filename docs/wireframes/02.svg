@@ -39,7 +39,7 @@
 <rect x="497" y="560" width="435" height="33" rx="6" fill="#19324b"/><text x="509" y="581.94" fill="#ffffff" font-size="16" font-weight="700">11   My profile</text>
 <rect x="497" y="599" width="435" height="25" rx="6" fill="#d2deea"/><text x="509" y="615.58" fill="#314766" font-size="12" font-weight="400">Logo     /     Navigation      ·      Search      ·      Account</text>
 <rect x="497" y="630" width="435" height="37" rx="6" fill="#d4f0eb"/><text x="509" y="653.6" fill="#155852" font-size="15" font-weight="600">Cover and profile identity</text>
-<rect x="497" y="673" width="435" height="47" rx="6" fill="#e6edf4"/><text x="509" y="701.26" fill="#253950" font-size="14" font-weight="400">Personal and gaming data</text>
+<rect x="497" y="673" width="435" height="47" rx="6" fill="#e6edf4"/><text x="509" y="701.26" fill="#253950" font-size="14" font-weight="400">Profile details / Role statistics / Competitive record</text>
 <rect x="497" y="726" width="213" height="44" rx="6" fill="#e6edf4"/><text x="509" y="752.42" fill="#253950" font-size="13" font-weight="400">Privacy and alerts</text>
 <rect x="716" y="726" width="216" height="44" rx="6" fill="#cee2f7"/><text x="728" y="752.42" fill="#184671" font-size="13" font-weight="600">Edit and save</text>
 </svg>

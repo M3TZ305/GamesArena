@@ -1,5 +1,6 @@
 from django.contrib import admin
 
+from apps.dashboard.permissions import get_dashboard_role
 from .forms import GameForm
 from .models import Game, GameMode, GameRole, PlayerGameProfile
 
@@ -32,6 +33,12 @@ class PlayerAdmin(admin.ModelAdmin):
     list_filter = ("game", "looking")
     search_fields = ("alias", "user__username")
     readonly_fields = ("user", "game", "preferred_mode", "roles")
+
+    def has_change_permission(self, request, obj=None):
+        return get_dashboard_role(request.user) == "administrator" and super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return get_dashboard_role(request.user) == "administrator" and super().has_delete_permission(request, obj)
 
     def has_add_permission(self, request):
         return False

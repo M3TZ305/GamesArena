@@ -91,7 +91,7 @@
 <div class="th-pills">{% for role in p.roles.all %}<b>{{ role }}</b>{% endfor %}</div>
 {% if p in card.open_profiles %}<em>Looking for a team</em><p>{{ p.language }} &middot; {{ p.region }} &middot; {{ p.availability }}</p>
 {% if viewer != person %}<a href="{% url 'teams:compare' %}?player={{ person.username|urlencode }}">Choose a team to invite &rarr;</a>{% endif %}{% endif %}
-{% if viewer == person %}<a href="{% url 'games:profile' p.game.slug %}">Edit game identity</a>{% endif %}</section>{% empty %}<p>No game identities yet.</p>{% endfor %}
+{% if viewer == person and arena_role == "administrator" %}<a href="{% url 'games:profile' p.game.slug %}">Edit game identity</a>{% endif %}</section>{% empty %}<p>No game identities yet.</p>{% endfor %}
 {% endif %}
 {% if tab == "events" or tab == "overview" %}<section class="ga-box"><h2>{% if tab == "overview" %}Recent results{% else %}Tournament record{% endif %}</h2>
 {% for seat in entries %}{% if tab == "events" or forloop.counter <= 4 %}<div class="ga-row"><a href="{{ seat.entry.tournament.get_absolute_url }}">{{ seat.entry.tournament }}</a>

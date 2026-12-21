@@ -1,8 +1,8 @@
 # GameArena · Wireframes
 
-These desktop sketches group pages with the same structure. Each card reads from top to bottom. The route tables also include actions, downloads, dialogs and redirects attached to that screen. They do not represent additional standalone pages.
+The 46 sketches below cover shared layouts, dialogs and feedback screens. The route index lists all 89 application paths and the Django Admin entry point. Pages with the same layout share a sketch. Each card reads from top to bottom. The route tables also include actions, downloads, dialogs and redirects attached to that screen. They do not represent additional standalone pages.
 
-On small screens the menu collapses, columns stack, and tables scroll inside their panels. Dashboard pages use a workspace sidebar. All forms reserve space for errors and feedback. The 400, 403, 404 and 500 screens share a status heading, recovery message and home and support links.
+The header includes the light and dark theme switch. On small screens the menu collapses, columns stack, and tables scroll inside their panels. Dashboard pages use a workspace sidebar. All forms reserve space for errors and feedback. The 400, 403, 404 and 500 screens share a status heading, recovery message and home and support links.
 
 ## Public discovery
 
@@ -47,7 +47,7 @@ On small screens the menu collapses, columns stack, and tables scroll inside the
 |---|---|
 | Browse games | `/games/` · `/games/<slug:slug>/save/` |
 | Game hub | `/games/<slug:slug>/` · `/games/<slug:slug>/invite/` |
-| Game profile | `/games/<slug:slug>/profile/` |
+| Game profile (administrator only) | `/games/<slug:slug>/profile/` |
 | Compare games | `/games/compare/side-by-side/` |
 
 ## Teams and players
@@ -101,3 +101,14 @@ On small screens the menu collapses, columns stack, and tables scroll inside the
 | Catalog administration | `/dashboard/administrator/games/` · `/dashboard/administrator/game-config/<str:kind>/` · `/games/<slug:slug>/delete/` |
 | Catalog editor | `/dashboard/administrator/games/add/` · `/dashboard/administrator/games/<int:pk>/edit/` · `/dashboard/administrator/games/<int:pk>/status/` · `/dashboard/administrator/game-config/<str:kind>/add/` · `/dashboard/administrator/game-config/<str:kind>/<int:pk>/edit/` · `/dashboard/administrator/game-config/<str:kind>/<int:pk>/status/` · `/games/create/` · `/games/<slug:slug>/edit/` |
 | Django Admin | `/admin/` |
+
+## Support, reporting and recovery
+
+![Ticket inbox, ticket detail, contextual report dialog and error pages](wireframes/09.svg)
+
+| Screen | Routes and attached controls |
+|---|---|
+| Ticket inbox | `/dashboard/support/` opens My Tickets, Support Tickets or Support Management according to access. |
+| Ticket detail | `/dashboard/support/<int:pk>/` and protected screenshot download at `/dashboard/support/<int:pk>/attachment/`. Reviewers can update eligible requests. |
+| Report dialog | `/dashboard/reports/<str:kind>/<int:target_id>/` identifies the subject. Signed-in users can submit from the original page and track the outcome in My reports. |
+| Error and recovery | HTTP 400, 403, 404 and 500 share a layout with a status, guidance, theme control and recovery links. |
