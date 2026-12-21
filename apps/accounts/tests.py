@@ -64,6 +64,14 @@ class AvatarTests(TestCase):
 
 
 class ProfileSaveTests(TestCase):
+    def test_profile_modal_outside_page_transition_layer(self):
+        user = User.objects.create_user("modal-check", email="modal@example.org")
+        self.client.force_login(user)
+        response = self.client.get(reverse("accounts:profile"))
+        self.assertContains(response, 'id="editProfileModal"', count=1)
+        html = response.content.decode()
+        self.assertLess(html.index("</main>"), html.index('id="editProfileModal"'))
+
     def test_edit_retry_and_change_avatar_without_losing_text(self):
         user = User.objects.create_user("profile-check", email="profile@example.org")
         self.client.force_login(user)
