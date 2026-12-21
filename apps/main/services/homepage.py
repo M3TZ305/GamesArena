@@ -25,7 +25,7 @@ def get_public_tournaments():
     )
 
 
-def get_platform_statistics():
+def get_community_counts():
     players = (
         User.objects.filter(
             is_active=True,
@@ -48,7 +48,16 @@ def get_platform_statistics():
         .count()
     )
 
-    totals = get_public_tournaments().filter(game__is_active=True, is_suspended=False).aggregate(
+    return players, teams
+
+
+def visible_tournaments():
+    return get_public_tournaments().filter(game__is_active=True, is_suspended=False)
+
+
+def get_platform_statistics():
+    players, teams = get_community_counts()
+    totals = visible_tournaments().aggregate(
         live=Count("pk", filter=Q(status="ongoing")), pool=Sum("prize_pool", default=0)
     )
 

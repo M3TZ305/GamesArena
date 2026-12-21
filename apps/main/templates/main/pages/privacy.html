@@ -1,160 +1,31 @@
-{% extends "main/pages/base.html" %}
-
-{% block information %}
-
-<section class="main-information-section">
-
-    <h2>1. Information We Collect</h2>
-
-    <p>
-        Information processed when using
-        {{ platform_settings.platform_name }}
-        may include:
-    </p>
-
-    <ul>
-
-        <li>Account registration and contact information.</li>
-
-        <li>Gaming profiles and preferences.</li>
-
-        <li>Profile images and information you provide.</li>
-
-        <li>Team memberships and tournament participation.</li>
-
-        <li>Competition results and achievements.</li>
-
-        <li>Notifications, security and moderation records.</li>
-
-    </ul>
-
-</section>
-
-<section class="main-information-section">
-
-    <h2>2. How Information Is Used</h2>
-
-    <p>Information is used to:</p>
-
-    <ul>
-
-        <li>Create and manage user accounts.</li>
-
-        <li>Verify email addresses and protect accounts.</li>
-
-        <li>Provide team and tournament functionality.</li>
-
-        <li>Personalize gaming recommendations.</li>
-
-        <li>Deliver notifications and support communications.</li>
-
-        <li>Maintain platform safety and competition integrity.</li>
-
-    </ul>
-
-</section>
-
-<section class="main-information-section">
-
-    <h2>3. Public Player Profiles</h2>
-
-    <p>
-        Published player cards may display your gaming identity,
-        profile images, selected profile information,
-        gaming activity and competition achievements.
-    </p>
-
-    <p>
-        Player cards can be hidden through the available
-        profile visibility controls. Hiding a card does not
-        automatically remove historical team or competition records.
-    </p>
-
-</section>
-
-<section class="main-information-section">
-
-    <h2>4. Cookies and Local Storage</h2>
-
-    <p>
-        The platform uses cookies for authentication,
-        session management, security and selected
-        website functionality.
-    </p>
-
-    <p>
-        Browser local storage is used to remember your
-        light or dark theme preference.
-    </p>
-
-</section>
-
-<section class="main-information-section">
-
-    <h2>5. Notifications and External Services</h2>
-
-    <p>
-        Email delivery, hosting and other external service
-        providers may process information needed to
-        operate the platform.
-    </p>
-
-    <p>
-        Users may manage supported notification preferences.
-        Essential account, security and moderation notices
-        may still be delivered.
-    </p>
-
-</section>
-
-<section class="main-information-section">
-
-    <h2>6. Account Security</h2>
-
-    <p>
-        The platform uses account authentication,
-        password hashing and email verification
-        to help protect user accounts.
-    </p>
-
-    <p>
-        Users should protect their passwords and never
-        disclose verification codes to other people.
-    </p>
-
-</section>
-
-<section class="main-information-section">
-
-    <h2>7. Information Retention</h2>
-
-    <p>
-        Competition history, completed tournament results
-        and moderation records may be retained for
-        platform integrity and administration.
-    </p>
-
-    <p>
-        Contact support for account or information-related
-        requests.
-    </p>
-
-</section>
-
-<section class="main-information-section">
-
-    <h2>8. Contact</h2>
-
-    <p>
-
-        For privacy questions or requests, visit our
-
-        <a href="{% url 'main:contact' %}">
-            Contact & Support page.
-        </a>
-
-    </p>
-
-</section>
-
+{% extends "main/pages/policy.html" %}
+{% block icon %}bi-shield-lock{% endblock %}
+{% block kicker %}Privacy &amp; Security{% endblock %}
+{% block heading %}Your privacy <span>matters.</span>{% endblock %}
+{% block intro %}Learn what {{ platform_settings.platform_name }} collects, who can see your information and how to manage it.{% endblock %}
+{% block highlights %}
+<div><i class="bi bi-lock"></i>Account security</div>
+<div><i class="bi bi-eye"></i>Profile visibility</div>
+<div><i class="bi bi-sliders"></i>Your controls</div>
 {% endblock %}
+{% block sections %}
+<details open><summary><span>01</span>Information we collect</summary>
+<p>We process registration and contact details, gaming profiles, preferences, uploaded images, team memberships, tournament entries, results and achievements. We also keep notifications, support messages, attachments, security records, reports and dispute evidence.</p></details>
+<details><summary><span>02</span>How we use information</summary>
+<p>We use these details to verify accounts, connect players with teams, recommend games, run competitions, record results, deliver notifications and respond to requests. Moderators use relevant records to investigate reports and disputes.</p></details>
+<details><summary><span>03</span>Profile visibility</summary>
+<p>Published player cards can show your gaming name, image, selected details, activity and achievements. You can hide your card through the player visibility controls. Your name and results may still appear in team rosters, standings and competition history.</p></details>
+<details><summary><span>04</span>Cookies and local storage</summary>
+<p>Cookies support sign-in, sessions and request security. Browser storage remembers preferences such as your theme and dashboard navigation. Clearing site data may sign you out or reset those choices.</p></details>
+<details><summary><span>05</span>Storage and external services</summary>
+<p>Hosting and email providers process data needed to run the platform. User uploads may be stored locally or in Cloudflare R2 when enabled. Profile and team images can be public. Match evidence is restricted to participating captains, the organizer and authorized reviewers. Support screenshots are available to the signed-in requester and authorized staff.</p>
+<p>You can manage supported notification preferences. Essential account, security and moderation messages may still be sent.</p></details>
+<details><summary><span>06</span>Account security</summary>
+<p>We use authentication, password hashing and email verification. Keep your password and verification codes private. Remove unrelated personal details from screenshots before uploading them.</p></details>
+<details><summary><span>07</span>Retention and competition history</summary>
+<p>Completed results, achievements, reports, disputes and moderation records may be kept for competition history and administrative review. Closing a support ticket does not erase its messages or attachments.</p></details>
+<details><summary><span>08</span>Privacy requests</summary>
+<p>Choose <a href="{% url 'main:contact' %}?category=privacy#request">Account &amp; Privacy</a> to ask about your information, request a correction or discuss removal. Include only the information needed to identify your account. We may need to verify your identity.</p></details>
+{% endblock %}
+{% block question %}Have a privacy concern?{% endblock %}
+{% block topic %}?category=privacy{% endblock %}

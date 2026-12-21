@@ -17,7 +17,7 @@
   overflow: hidden;
   border-radius: 14px;
 }
-.arena-poster :is(img, svg, picture),
+.arena-poster :is(img, svg),
 .ga .ga-cover > :is(img, .gx-overwatch-art) {
   display: block;
   position: absolute;
@@ -30,12 +30,12 @@
 .ga .ga-cover > .gx-overwatch-art {
   z-index: -2;
 }
-@media (min-width: 901px) {
-  /* This wide edition has the entire CS2 lineup on the right. */
-  .arena-poster picture img {
-    object-fit: cover;
-    object-position: right center;
-  }
+/* Center the 616×353 Steam artwork in 16:9 frames without side gutters. */
+:is(.arena-poster, .gx-cover, .ga-cover, .th .th-cover, .home-game-art,
+    .home-tournament-art, .profile-cover-season, .pc-hero)
+  > img:is([src$="/games/art/counter-strike-2.jpeg"], [src$="/games/art/overwatch.jpeg"]) {
+  object-fit: cover;
+  object-position: center;
 }
 @media (max-width: 900px) {
   .home-hero .home-hero-slide:has(.arena-poster),

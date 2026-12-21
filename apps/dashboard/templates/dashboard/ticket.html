@@ -1,0 +1,37 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ ticket.reference }} | Support{% endblock %}
+{% block content %}
+<a href="{% url 'dashboard:tickets' %}"><i class="bi bi-arrow-left"></i> Support tickets</a>
+<header class="dashboard-page-heading mt-3 text-break">
+    <div><h1>{{ ticket.subject }}</h1><p>{{ ticket.reference }} · {{ ticket.get_category_display }}</p></div>
+    <strong>{{ ticket.get_status_display }}</strong>
+</header>
+<section class="ws-panel text-break">
+    <small>{{ ticket.created|date:"j M Y, H:i" }} · {% if ticket.owner_id %}@{{ ticket.owner.username }}{% else %}Guest{% endif %}</small>
+    <p class="mt-2">{{ ticket.message|linebreaksbr }}</p>
+    {% if ticket.attachment %}<a href="{% url 'dashboard:ticket_attachment' ticket.pk %}"><i class="bi bi-paperclip"></i> Download screenshot</a>{% endif %}
+</section>
+<section class="ws-panel mt-3 text-break">
+    <h2>Updates</h2>
+    {% for update in ticket.updates.all %}
+    <div class="border-top py-3">
+        <strong>{{ update.get_status_display }}</strong> · <small>{{ update.created|date:"j M Y, H:i" }}{% if manage and update.author %} · @{{ update.author.username }}{% endif %}</small>
+        {% if update.message %}<p class="mt-2">{{ update.message|linebreaksbr }}</p>{% endif %}
+        {% if not ticket.owner_id %}
+            {% if update.email_sent %}<small>Email sent</small>
+            {% elif manage %}<form method="post">{% csrf_token %}<button class="btn btn-outline-secondary btn-sm" name="retry" value="{{ update.pk }}">Retry email</button></form>{% endif %}
+        {% endif %}
+    </div>
+    {% empty %}<p class="mb-0">Received. The support team will review this request.</p>{% endfor %}
+</section>
+{% if form %}
+<form method="post" class="ws-panel mt-3">
+    {% csrf_token %}
+    <h2>Respond</h2>
+    <p>{% if ticket.owner_id %}The requester will see this update and receive a notification.{% else %}Your reply goes to an unverified guest email. Verify identity separately before sharing account details.{% endif %} Closing a ticket is final.</p>
+    {{ form.non_field_errors }}
+    {% for field in form %}<div class="mb-3">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+    <button class="btn btn-primary">Save update</button>
+</form>
+{% endif %}
+{% endblock %}

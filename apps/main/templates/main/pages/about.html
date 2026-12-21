@@ -1,114 +1,85 @@
-{% extends "main/pages/base.html" %}
+{% extends "base.html" %}
+{% load static %}
 
-{% block information %}
+{% block title %}About Us | {{ platform_settings.platform_name }}{% endblock %}
 
-<section class="main-information-section">
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/about.css' %}">
+{% endblock %}
 
-    <h2>Your Arena. Your Victory.</h2>
-
-    <p>
-        {{ platform_settings.platform_name }} is a competitive
-        gaming platform that connects players, teams and
-        tournament organizers in one place.
-    </p>
-
-    <p>
-        Discover your favorite games, build competitive teams,
-        participate in tournaments and celebrate your achievements.
-    </p>
-
-</section>
-
-<section class="main-information-section">
-
-    <h2>Our Mission</h2>
-
-    <p>
-        Our mission is to make competitive gaming more accessible,
-        organized and enjoyable while promoting fair play
-        and a respectful gaming community.
-    </p>
-
-</section>
-
-<section class="main-information-section">
-
-    <h2>What We Offer</h2>
-
-    <div class="main-feature-grid">
-
-        <div class="main-feature-card">
-
-            <i class="bi bi-controller"></i>
-
-            <h3>Discover Games</h3>
-
-            <p>Explore games and find new competitions.</p>
-
+{% block content %}
+<div class="about">
+    <header class="about-hero">
+        <div class="about-intro">
+            <div class="about-emblem" aria-hidden="true"><i class="bi bi-trophy"></i></div>
+            <div class="about-kicker">About {{ platform_settings.platform_name }}</div>
+            <h1>Your Arena. <span>Your Victory.</span></h1>
+            <p>Find teammates who play your game, compete in tournaments, or host your own. {{ platform_settings.platform_name }} brings players, teams and organizers together.</p>
+            <div class="about-actions">
+                <a class="about-button" href="{% url 'tournaments:list' %}">Explore Tournaments <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                <a class="about-button secondary" href="{% url 'teams:list' %}?scope=open">Find a Team</a>
+            </div>
         </div>
-
-        <div class="main-feature-card">
-
-            <i class="bi bi-people"></i>
-
-            <h3>Build Your Team</h3>
-
-            <p>Connect with players and form competitive teams.</p>
-
-        </div>
-
-        <div class="main-feature-card">
-
-            <i class="bi bi-trophy"></i>
-
-            <h3>Compete</h3>
-
-            <p>Enter tournaments and earn achievements.</p>
-
-        </div>
-
-        <div class="main-feature-card">
-
-            <i class="bi bi-calendar-event"></i>
-
-            <h3>Organize Events</h3>
-
-            <p>Create and manage gaming competitions.</p>
-
-        </div>
-
-    </div>
-
-</section>
-
-<section class="main-information-section">
-
-    <h2>Join Our Community</h2>
-
-    <div class="main-information-actions">
-
-        {% if not user.is_authenticated %}
-
-            <a href="{% url 'accounts:register' %}"
-               class="home-card-button">
-
-                Create Account
-                <i class="bi bi-arrow-right"></i>
-
+        <nav class="about-stats" aria-label="Community statistics">
+            {% for label,value,icon,route in statistics %}
+            <a href="{% url route %}" aria-label="{{ value }} {{ label }}">
+                <i class="bi bi-{{ icon }}" aria-hidden="true"></i>
+                <strong data-count-up>{{ value }}</strong>
+                <span>{{ label }}</span>
             </a>
+            {% endfor %}
+        </nav>
+    </header>
 
+    <section>
+        <h2>What We Offer</h2>
+        <div class="about-features">
+            <a href="{% url 'games:list' %}">
+                <i class="bi bi-controller" aria-hidden="true"></i>
+                <h3>Discover Games</h3>
+                <p>Browse by genre, platform or team size.</p>
+            </a>
+            <a href="{% url 'teams:list' %}">
+                <i class="bi bi-people" aria-hidden="true"></i>
+                <h3>Build Your Squad</h3>
+                <p>Recruit players or join a team looking for your role.</p>
+            </a>
+            <a href="{% url 'tournaments:list' %}">
+                <i class="bi bi-trophy" aria-hidden="true"></i>
+                <h3>Compete &amp; Win</h3>
+                <p>Enter a tournament, follow the bracket and earn medals.</p>
+            </a>
+            <a href="{% if perms.tournaments.add_tournament %}{% url 'tournaments:create' %}{% else %}{% url 'accounts:organizer_overview' %}{% endif %}">
+                <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                <h3>Host Tournaments</h3>
+                <p>Set the rules, manage entries and confirm results.</p>
+            </a>
+        </div>
+    </section>
+
+    <section>
+        <h2>Behind {{ platform_settings.platform_name }}</h2>
+        <div class="about-developers">
+            <a href="https://github.com/M3TZ305" target="_blank" rel="noopener noreferrer">
+                <i class="bi bi-github" aria-hidden="true"></i>
+                <div><h3 lang="ar" dir="rtl">معتز المطيري</h3><span>Full-Stack Developer</span></div>
+                <span class="about-handle">@M3TZ305</span>
+            </a>
+            <a href="https://github.com/MMutairi" target="_blank" rel="noopener noreferrer">
+                <i class="bi bi-github" aria-hidden="true"></i>
+                <div><h3 lang="ar" dir="rtl">محمد معجب سماح المطيري</h3><span>Full-Stack Developer</span></div>
+                <span class="about-handle">@MMutairi</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="about-join">
+        <div><h2>Ready to compete?</h2><p>Your next challenge starts here.</p></div>
+        {% if user.is_authenticated %}
+        <a class="about-button" href="{% url 'tournaments:list' %}?scope=open">Explore Tournaments <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        {% else %}
+        <a class="about-button" href="{% url 'accounts:register' %}">Get Started <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         {% endif %}
-
-        <a href="{% url 'tournaments:list' %}"
-           class="home-card-button">
-
-            Explore Tournaments
-            <i class="bi bi-arrow-right"></i>
-
-        </a>
-
-    </div>
-
-</section>
-
+    </section>
+</div>
 {% endblock %}

@@ -1,149 +1,49 @@
 {% extends "main/pages/base.html" %}
-
-{% block information %}
-
-<section class="main-information-section">
-
-    <h2>How Can We Help?</h2>
-
-    <p>
-        Contact our support team for assistance with your
-        account, teams, tournaments or platform-related issues.
-    </p>
-
-    {% if support_email %}
-
-        <a href="mailto:{{ support_email }}"
-           class="main-support-email">
-
-            <i class="bi bi-envelope"></i>
-
-            {{ support_email }}
-
-        </a>
-
-    {% else %}
-
-        <div class="home-empty">
-            The support email is currently unavailable.
-        </div>
-
-    {% endif %}
-
-</section>
-
-<div class="main-feature-grid">
-
-    <div class="main-feature-card">
-
-        <i class="bi bi-headset"></i>
-
-        <h3>General Support</h3>
-
-        <p>
-            Contact us for platform and account-related assistance.
-        </p>
-
-        {% if support_email %}
-
-            <a href="mailto:{{ support_email }}?subject=General%20Support"
-               class="home-section-link">
-
-                Contact Support
-                <i class="bi bi-arrow-right"></i>
-
-            </a>
-
-        {% endif %}
-
-    </div>
-
-    <div class="main-feature-card">
-
-        <i class="bi bi-flag"></i>
-
-        <h3>Report a Violation</h3>
-
-        <p>
-            Include the relevant username, team or tournament
-            and a description of the incident.
-        </p>
-
-        <a href="{% url 'dashboard:report' %}" {% if user.is_authenticated %}data-report-open aria-haspopup="dialog"{% endif %} class="home-section-link">
-            {% if user.is_authenticated %}Submit a report{% else %}Sign in to report{% endif %}
-            <i class="bi bi-arrow-right" aria-hidden="true"></i>
-        </a>
-
-    </div>
-
-    <div class="main-feature-card">
-
-        <i class="bi bi-shield-check"></i>
-
-        <h3>Ban Appeal</h3>
-
-        <p>
-            Include your ban reference number, username or
-            team name, and the reason for your appeal.
-        </p>
-
-        {% if support_email %}
-
-            <a href="mailto:{{ support_email }}?subject=Ban%20Appeal"
-               class="home-section-link">
-
-                Submit Appeal by Email
-                <i class="bi bi-arrow-right"></i>
-
-            </a>
-
-        {% endif %}
-
-    </div>
-
-    <div class="main-feature-card">
-
-        <i class="bi bi-lock"></i>
-
-        <h3>Account & Privacy</h3>
-
-        <p>
-            Contact support for account information
-            and privacy-related requests.
-        </p>
-
-        {% if support_email %}
-
-            <a href="mailto:{{ support_email }}?subject=Account%20and%20Privacy"
-               class="home-section-link">
-
-                Contact Support
-                <i class="bi bi-arrow-right"></i>
-
-            </a>
-
-        {% endif %}
-
-    </div>
-
+{% block icon %}bi-headset{% endblock %}
+{% block kicker %}Support Center{% endblock %}
+{% block heading %}How can we <span>help?</span>{% endblock %}
+{% block intro %}Choose a topic and keep your request number for follow-up.{% endblock %}
+{% block meta %}
+<div class="about-actions">
+    {% if user.is_authenticated %}<a class="about-button" href="{% url 'dashboard:tickets' %}">Support tickets <i class="bi bi-arrow-right"></i></a>
+    <a class="about-button secondary" href="{% url 'dashboard:report' %}">My reports</a>
+    {% else %}<a class="about-button" href="#request">Start a request <i class="bi bi-arrow-down"></i></a>{% endif %}
 </div>
-
-<section class="main-information-section">
-
-    <h2>Before Contacting Us</h2>
-
-    <ul>
-
-        <li>Provide your username and relevant reference number.</li>
-
-        <li>Describe the issue clearly.</li>
-
-        <li>Include relevant screenshots if necessary.</li>
-
-        <li>Never share your password or verification codes.</li>
-
-    </ul>
-
-</section>
-
+{% endblock %}
+{% block information %}
+<nav class="about-features" aria-label="Support topics">
+    <a href="?category=general#request" data-topic="general"><i class="bi bi-headset"></i><h3>General Support</h3><p>Get help with teams, tournaments or a technical issue.</p></a>
+    <a href="{% url 'dashboard:report' %}" {% if user.is_authenticated %}data-report-open aria-haspopup="dialog"{% endif %}><i class="bi bi-flag"></i><h3>Report a Violation</h3><p>{% if not user.is_authenticated %}Sign in to report{% else %}Report{% endif %} cheating, harassment or disruptive play.</p></a>
+    <a href="?category=appeal#request" data-topic="appeal"><i class="bi bi-shield-check"></i><h3>Ban Appeal</h3><p>Ask for a review. Include the ban reference and your reasons.</p></a>
+    <a href="?category=privacy#request" data-topic="privacy"><i class="bi bi-lock"></i><h3>Account &amp; Privacy</h3><p>Ask about account access, profile visibility or your data.</p></a>
+</nav>
+<div class="help-layout">
+    <section id="request" class="info-panel">
+        <h2>Submit a request</h2>
+        <p>{% if user.is_authenticated %}Signed in as <b>@{{ user.username }}</b>. Track replies in your dashboard.{% else %}We'll reply by email. You can appeal a ban without signing in.{% endif %}</p>
+        <form method="post" action="{% url 'main:contact' %}#request" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+            <div class="help-field">
+                {{ field.label_tag }}{{ field }}{{ field.errors }}
+                {% if field.name == "attachment" %}<small>Optional screenshot · PNG, JPEG or WebP · up to 2 MB</small>{% endif %}
+            </div>
+            {% endfor %}
+            <p><i class="bi bi-shield-lock"></i> Never include passwords or verification codes.</p>
+            <button class="about-button" type="submit">Submit Request <i class="bi bi-send"></i></button>
+        </form>
+    </section>
+    <section>
+        <h2>Frequently asked questions</h2>
+        <div class="info-list">
+            <details><summary>How do I join a tournament?</summary><p>Find an open tournament, review its rules and roster size, then have your captain register the team before the deadline.</p></details>
+            <details><summary>How do I create a team?</summary><p>Sign in, open <a href="{% url 'teams:list' %}">Teams</a> and choose Build your team. Pick a game, name and tag, then recruit players.</p></details>
+            <details><summary>How do I become an organizer?</summary><p>Review the requirements and apply on the <a href="{% url 'accounts:organizer_overview' %}">organizer page</a>.</p></details>
+            <details><summary>How do I report a player?</summary><p>Sign in, open the player's profile and choose Report Player. Select a category and describe the incident. Follow the decision in My reports.</p></details>
+            <details><summary>How do I appeal a ban?</summary><p>Choose Ban Appeal and include your username or team, the ban reference and why you think the decision should change.</p></details>
+        </div>
+        {% if support_email %}<div class="info-email"><small>Support email</small><a href="mailto:{{ support_email }}">{{ support_email }}</a><button type="button" data-copy hidden>Copy email</button><span role="status"></span></div>{% endif %}
+    </section>
+</div>
 {% endblock %}

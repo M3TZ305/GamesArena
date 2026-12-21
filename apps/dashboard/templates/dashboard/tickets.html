@@ -1,0 +1,28 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Support tickets | GameArena{% endblock %}
+{% block content %}
+<header class="dashboard-page-heading">
+    <div><h1>Support tickets</h1><p>{{ page_obj.paginator.count }} request{{ page_obj.paginator.count|pluralize }} · {% if reviewer == "moderator" %}General support and your requests{% elif reviewer %}All categories{% else %}Your requests{% endif %}</p></div>
+    <a class="btn btn-primary" href="{% url 'main:contact' %}">New request</a>
+</header>
+<form method="get" class="ws-filters mb-3">
+    <input class="form-control" type="search" name="q" aria-label="Search tickets" placeholder="Subject or GA number" value="{{ query }}" maxlength="100">
+    <select name="status" class="form-select" aria-label="Status">
+        <option value="">All statuses</option>
+        {% for key,label in statuses %}<option value="{{ key }}" {% if key == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-primary">Search</button>
+    <a href="{% url 'dashboard:tickets' %}" class="btn btn-outline-secondary">Reset</a>
+</form>
+<section class="ws-panel">
+    {% for ticket in page_obj %}
+    <a class="ws-line d-flex flex-wrap gap-2 text-break" href="{% url 'dashboard:ticket' ticket.pk %}">
+        <div class="me-auto"><strong>{{ ticket.reference }} · {{ ticket.subject }}</strong>
+            <small class="d-block">{{ ticket.get_category_display }} · {{ ticket.updated|date:"j M Y, H:i" }}</small>
+        </div>
+        <span class="badge rounded-pill {% if ticket.status == 'resolved' %}text-bg-success{% elif ticket.status == 'closed' %}text-bg-secondary{% elif ticket.status == 'pending' %}text-bg-warning{% else %}text-bg-info{% endif %}">{{ ticket.get_status_display }}</span>
+    </a>
+    {% empty %}<p class="mb-0">No requests found. Try another filter or start a new request.</p>{% endfor %}
+</section>
+{% include "dashboard/includes/pagination.html" %}
+{% endblock %}

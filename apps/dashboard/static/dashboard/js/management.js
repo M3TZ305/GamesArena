@@ -141,7 +141,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 throw new Error("Unable to save changes.");
             }
 
-            window.location.reload();
+            if (document.querySelector(".dashboard-content[data-live-directory]")) {
+                submitting = false;
+                modal.hide();
+                document.dispatchEvent(new Event("arena:refresh"));
+            } else {
+                window.location.reload();
+            }
 
         } catch (error) {
             showError(error.message);

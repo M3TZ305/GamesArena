@@ -9,133 +9,101 @@
     const all = s => Array.from(root.querySelectorAll(s));
     const one = s => root.querySelector(s);
 
-    const slides = all("[data-slide]");
-
-    if (slides.length > 1) {
-
-        let current = 0;
-        let paused = true;
-
-        const control = one("[data-pause]");
-
-        function shift(step) {
-
-            current = (
-                current + step + slides.length
-            ) % slides.length;
-
-            slides.forEach((slide, index) => {
-                slide.hidden = current !== index;
-            });
-
-        }
-
-        function update() {
-
-            control.firstChild.className = paused
-                ? "bi bi-play-fill"
-                : "bi bi-pause-fill";
-
-            control.ariaLabel = paused
-                ? "Play rotation"
-                : "Pause rotation";
-
-        }
-
-        update();
-
-        control.onclick = () => {
-
-            paused = !paused;
-            update();
-
-        };
-
-        all("[data-step]").forEach(button => {
-
-            button.onclick = () => {
-                shift(Number(button.dataset.step));
-            };
-
-        });
-
-        setInterval(() => {
-
-            if (
-                !paused &&
-                !document.hidden &&
-                !one(".cup-reel").matches(":focus-within, :hover")
-            ) {
-                shift(1);
+    let rotation, countdown, listeners;
+    function setupDirectory() {
+        clearInterval(rotation);
+        clearInterval(countdown);
+        listeners?.abort();
+        listeners = new AbortController();
+        const slides = all("[data-slide]");
+        if (slides.length > 1) {
+            let current = 0;
+            let paused = true;
+            const control = one("[data-pause]");
+            function shift(step) {
+                current = (
+                    current + step + slides.length
+                ) % slides.length;
+                slides.forEach((slide, index) => {
+                    slide.hidden = current !== index;
+                });
             }
-
-        }, 8000);
-
-    }
-
-    const clocks = all("[data-clock]");
-
-    function tick() {
-
-        for (const clock of clocks) {
-
-            const seconds = Math.ceil(
-                (Date.parse(clock.dataset.clock) - Date.now()) / 1000
-            );
-
-            const pair = n => String(
-                Math.floor(n)
-            ).padStart(2, "0");
-
-            clock.textContent = seconds <= 0
-
-                ? "Ended · Refresh"
-
-                : (seconds >= 86400
-                    ? Math.floor(seconds / 86400) + "d "
-                    : "") +
-
-                    [
-                        seconds / 3600 % 24,
-                        seconds / 60 % 60,
-                        seconds % 60
-                    ].map(pair).join(":");
-
+            function update() {
+                control.firstChild.className = paused
+                    ? "bi bi-play-fill"
+                    : "bi bi-pause-fill";
+                control.ariaLabel = paused
+                    ? "Play rotation"
+                    : "Pause rotation";
+            }
+            update();
+            control.onclick = () => {
+                paused = !paused;
+                update();
+            };
+            all("[data-step]").forEach(button => {
+                button.onclick = () => {
+                    shift(Number(button.dataset.step));
+                };
+            });
+            rotation = setInterval(() => {
+                if (
+                    !paused &&
+                    !document.hidden &&
+                    !one(".cup-reel").matches(":focus-within, :hover")
+                ) {
+                    shift(1);
+                }
+            }, 8000);
         }
-
-    }
-
-    if (clocks.length) {
-
-        tick();
-        setInterval(tick, 1000);
-
-    }
-
-    const filter = one("[data-filter]");
-
-    if (filter) {
-
-        const extra = one(".cup-more");
-
-        const badge = filter.querySelector("[data-count]");
-        function updateCount() {
-            const count = all(".cup-more select, .cup-more input:checked")
-                .filter(input => input.value).length;
-            badge.textContent = String(count);
-            badge.hidden = count === 0;
+        const clocks = all("[data-clock]");
+        function tick() {
+            for (const clock of clocks) {
+                const seconds = Math.ceil(
+                    (Date.parse(clock.dataset.clock) - Date.now()) / 1000
+                );
+                const pair = n => String(
+                    Math.floor(n)
+                ).padStart(2, "0");
+                clock.textContent = seconds <= 0
+                    ? "Ended · Refresh"
+                    : (seconds >= 86400
+                        ? Math.floor(seconds / 86400) + "d "
+                        : "") +
+                        [
+                            seconds / 3600 % 24,
+                            seconds / 60 % 60,
+                            seconds % 60
+                        ].map(pair).join(":");
+            }
         }
-        function setExpanded(open) {
-            extra.hidden = !open;
-            filter.setAttribute("aria-expanded", String(open));
+        if (clocks.length) {
+            tick();
+            countdown = setInterval(tick, 1000);
         }
-        updateCount();
-        setExpanded(!badge.hidden);
-        extra.addEventListener("change", updateCount);
-        window.addEventListener("pageshow", updateCount);
-        filter.onclick = () => setExpanded(extra.hidden);
-
+        const filter = one("[data-filter]");
+        if (filter) {
+            const extra = one(".cup-more");
+            const badge = filter.querySelector("[data-count]");
+            function updateCount() {
+                const count = all(".cup-more select, .cup-more input:checked")
+                    .filter(input => input.value).length;
+                badge.textContent = String(count);
+                badge.hidden = count === 0;
+            }
+            function setExpanded(open) {
+                extra.hidden = !open;
+                filter.setAttribute("aria-expanded", String(open));
+            }
+            updateCount();
+            setExpanded(!badge.hidden);
+            extra.addEventListener("change", updateCount, {signal: listeners.signal});
+            window.addEventListener("pageshow", updateCount, {signal: listeners.signal});
+            filter.onclick = () => setExpanded(extra.hidden);
+        }
     }
+    setupDirectory();
+    document.addEventListener("arena:updated", setupDirectory);
 
     if (one("[data-tabs]")) {
 

@@ -79,4 +79,4 @@ Open [GameArena](http://127.0.0.1:8000/). The seeded community has eight games, 
 - The local demo uses SQLite. Production concurrency and external mail delivery require separate testing.
 - Publisher art, preset avatars, team crests and home videos ship in each app's static directory. Season profiles reference game art directly. Shared styles, scripts, branding and vendor files live in the project static directory. User uploads use the configured media storage. Keep R2 credentials in the local environment.
 - In production, deny direct access to `media/results/` at the web server. The application serves evidence through an authenticated endpoint. Use private storage for confidential uploads.
-- Keep the environment, virtual environment, media and local SQLite snapshots out of the submission. The optional local snapshot commands in `setup_local.py` are for private development only. Coordinate backups before restoring a snapshot.
+- Keep the environment, virtual environment, media and local SQLite snapshots out of the submission.

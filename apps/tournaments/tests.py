@@ -91,6 +91,62 @@ class TournamentTests(TestCase):
         self.client.post(team.get_absolute_url()+"action/", {"action":"leave"})
         self.assertFalse(team.members.filter(pk=reserve.pk).exists())
         self.assertEqual(set(entry.lineup.values_list("player_id", flat=True)), {starter.pk, captain.pk})
+
+    def test_overdue_bracket_requires_all_matches_and_approvals(self):
+        from apps.dashboard.services.statistics import past_end_date
+        from .competition import advance
+
+        self.test_lifecycle()
+        event = self.event
+
+        now = timezone.now()
+        Tournament.objects.filter(pk=event.pk).update(
+            registration_start=now - timedelta(days=4), registration_end=now - timedelta(days=3),
+            start_date=now - timedelta(days=2), end_date=now - timedelta(days=1),
+        )
+        event.refresh_from_db()
+        overdue = Tournament.objects.filter(pk=event.pk).filter(past_end_date())
+        scores = dict(reporter=self.host, reviewer=self.host, left_score=2, right_score=1)
+        event.contests.update(**scores)
+        advance(event, 4)
+        final = event.contests.get(stage=2)
+        event.contests.filter(stage=3).update(**scores)
+        for changes in ({"left_score": None, "right_score": None, "reviewer": None},
+                        {"reviewer": None}, {"reviewer": None, "dispute": "Pending"},
+                        {"right_score": 2}):
+            with self.subTest(changes=changes):
+                event.contests.filter(pk=final.pk).update(**(scores | changes))
+                advance(event, 2)
+                event.refresh_from_db()
+                self.assertEqual(event.status, "ongoing")
+                self.assertTrue(overdue.exists())
+                self.assertIsNone(event.winner_id)
+                self.assertFalse(event.registrations.filter(placement__isnull=False).exists())
+
+        event.contests.filter(pk=final.pk).update(**scores)
+        before = list(event.contests.values())
+        advance(event, 2)
+        event.refresh_from_db()
+        self.assertEqual(event.status, "completed")
+        self.assertFalse(overdue.exists())
+        self.assertEqual(event.winner_id, final.left.team_id)
+        self.assertEqual(list(event.contests.values()), before)
+
+    def test_missing_semifinal_blocks_completed_finals(self):
+        from .competition import advance
+
+        self.test_lifecycle()
+        event = self.event
+        scores = dict(reporter=self.host, reviewer=self.host, left_score=1, right_score=0)
+        event.contests.update(**scores)
+        advance(event, 4)
+        event.contests.filter(stage=4, slot=1).delete()
+        event.contests.filter(stage__in=[2, 3]).update(**scores)
+        advance(event, 3)
+        event.refresh_from_db()
+        self.assertEqual(event.status, "ongoing")
+        self.assertIsNone(event.winner_id)
+
     def test_completion_waits_for_every_result(self):
         from .competition import advance
         self.test_lifecycle()

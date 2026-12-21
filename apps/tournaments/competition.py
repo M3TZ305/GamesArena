@@ -53,6 +53,7 @@ def start(event):
 
     pair(event, len(entries), entries)
 
+
 def result_approved(game):
     # Dispute text is retained; a reviewer records its resolution.
     if not game.reporter_id or not game.reviewer_id:
@@ -60,6 +61,24 @@ def result_approved(game):
     if game.left_score is None or game.right_score is None:
         return False
     return game.left_score != game.right_score
+
+
+def bracket_complete(event):
+    size = event.registrations.filter(status="accepted").count()
+    if size not in (4, 8, 16, 32):
+        return False
+    # Every knockout round, plus the third-place playoff, must be present.
+    expected = {(2, 0), (3, 0)}
+    while size >= 4:
+        expected.update((size, slot) for slot in range(size // 2))
+        size //= 2
+    for game in event.contests.all():
+        key = (game.stage, game.slot)
+        if key not in expected or not result_approved(game):
+            return False
+        expected.remove(key)
+    return not expected
+
 
 def advance(event, stage):
     if event.status != "ongoing":
@@ -69,9 +88,10 @@ def advance(event, stage):
 
     games = list(event.contests.select_related("left", "right").filter(
         stage__in=[2, 3] if stage <= 3 else [stage]))
-    if not games or any(not result_approved(game) for game in games):
-        return
-    if stage <= 3 and (len(games) != 2 or {game.stage for game in games} != {2, 3} or any(not result_approved(game) for game in event.contests.all())):
+    if stage <= 3:
+        if not bracket_complete(event):
+            return
+    elif len(games) != stage // 2 or any(not result_approved(game) for game in games):
         return
     winners, losers = [], []
     for game in games:

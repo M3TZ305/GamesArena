@@ -1,13 +1,5 @@
-{% load static %}
 {% if banner or game.cover or game.art %}
 <div class="arena-poster">
-  {% if game.slug == 'counter-strike-2' and not banner and not game.cover %}
-    <picture>
-      <source media="(min-width: 901px)" srcset="{% static 'games/art/counter-strike-2-wide.jpeg' %}">
-      <img src="{% static game.art %}" alt="" decoding="async">
-    </picture>
-  {% else %}
-    {% include "games/art.html" with hero_art=True %}
-  {% endif %}
+  {% include "games/art.html" with hero_art=True %}
 </div>
 {% endif %}

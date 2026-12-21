@@ -1,76 +1,22 @@
 {% extends "base.html" %}
 {% load static %}
-
-{% block title %}
-    {{ page_title }} | {{ platform_settings.platform_name }}
-{% endblock %}
-
+{% block title %}{{ page_title }} | {{ platform_settings.platform_name }}{% endblock %}
 {% block extra_css %}
-
-    <link rel="stylesheet"
-          href="{% static 'main/css/main.css' %}">
-
+<link rel="stylesheet" href="{% static 'main/css/about.css' %}">
+<link rel="stylesheet" href="{% static 'main/css/information.css' %}">
 {% endblock %}
-
+{% block extra_js %}<script defer src="{% static 'main/js/information.js' %}"></script>{% endblock %}
 {% block content %}
-
-<div class="arena-container main-information-page">
-
-    <header class="main-information-header">
-
-        {% include "includes/brand.html" only %}
-
-        <h1>{{ page_title }}</h1>
-
+<div class="about info-page">
+    <header class="about-hero">
+        <div class="about-intro">
+            <div class="about-emblem" aria-hidden="true"><i class="bi {% block icon %}{% endblock %}"></i></div>
+            <div class="about-kicker">{% block kicker %}{{ page_title }}{% endblock %}</div>
+            <h1>{% block heading %}{% endblock %}</h1>
+            <p>{% block intro %}{% endblock %}</p>
+            {% block meta %}<small>Last updated <time datetime="2026-12-21">21 December 2026</time></small>{% endblock %}
+        </div>
     </header>
-
-    <div class="main-information-layout">
-
-        <nav class="main-information-navigation"
-             aria-label="Platform information">
-
-            <a href="{% url 'main:about' %}"
-               class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">
-
-                <i class="bi bi-info-circle"></i>
-                About Us
-
-            </a>
-
-            <a href="{% url 'main:contact' %}"
-               class="{% if request.resolver_match.url_name == 'contact' %}active{% endif %}">
-
-                <i class="bi bi-envelope"></i>
-                Contact & Support
-
-            </a>
-
-            <a href="{% url 'main:terms' %}"
-               class="{% if request.resolver_match.url_name == 'terms' %}active{% endif %}">
-
-                <i class="bi bi-file-earmark-text"></i>
-                Terms of Service
-
-            </a>
-
-            <a href="{% url 'main:privacy' %}"
-               class="{% if request.resolver_match.url_name == 'privacy' %}active{% endif %}">
-
-                <i class="bi bi-shield-check"></i>
-                Privacy Policy
-
-            </a>
-
-        </nav>
-
-        <article class="main-information-content">
-
-            {% block information %}{% endblock %}
-
-        </article>
-
-    </div>
-
+    {% block information %}{% endblock %}
 </div>
-
 {% endblock %}

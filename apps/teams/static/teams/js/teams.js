@@ -14,20 +14,14 @@
         game.addEventListener("change", update);
         update();
     }
-    const form = document.querySelector("[data-filters]");
-    if (form) {
-        const details = form.querySelector("details");
-        const mobile = matchMedia("(max-width:760px)");
-        if (mobile.matches && !form.querySelector(".errorlist")) details.open = false;
-        form.elements.game.addEventListener("change", () => {
-            form.elements.mode.value = form.elements.role.value = "";
-            form.requestSubmit();
-        });
-        form.elements.sort.addEventListener("change", () => form.requestSubmit());
-        document.addEventListener("keydown", event => {
-            if (event.key === "Escape") details.open = false;
-        });
+    const filters = document.querySelector("[data-filters]");
+    if (filters && matchMedia("(max-width:760px)").matches && !filters.querySelector(".errorlist")) {
+        filters.querySelector("details").open = false;
     }
+    document.addEventListener("keydown", event => {
+        const details = document.querySelector("[data-filters] details");
+        if (details && event.key === "Escape") details.open = false;
+    });
     const share = document.querySelector("[data-share]");
     if (share) share.addEventListener("click", async () => {
         const url = location.origin + location.pathname;
@@ -58,15 +52,19 @@
             window.prompt("Copy this profile link", url);
         }
     });
-    const selected = document.querySelector(".th-tabs [aria-current]");
-    if (selected) selected.parentElement.scrollLeft = selected.offsetLeft - selected.parentElement.offsetLeft - 16;
-    for (const node of document.querySelectorAll("[data-until]")) {
-        const update = () => {
+    function updateTimes() {
+        for (const node of document.querySelectorAll("[data-until]")) {
             const mins = Math.ceil((Date.parse(node.dataset.until) - Date.now()) / 60000);
             node.textContent = mins > 0 ? "in " + Math.floor(mins / 1440) + "d " +
                 Math.floor(mins % 1440 / 60) + "h " + mins % 60 + "m" : "Starting now";
-        };
-        update();
-        setInterval(update, 30000);
+        }
     }
+    function setupTeams() {
+        const selected = document.querySelector(".th-tabs [aria-current]");
+        if (selected) selected.parentElement.scrollLeft = selected.offsetLeft - selected.parentElement.offsetLeft - 16;
+        updateTimes();
+    }
+    setupTeams();
+    document.addEventListener("arena:updated", setupTeams);
+    if (document.querySelector("[data-until], .th-directory")) setInterval(updateTimes, 30000);
 })();

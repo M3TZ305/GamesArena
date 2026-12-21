@@ -11,7 +11,6 @@ from django.utils.text import slugify
 
 from apps.teams.models import PlayerCard, Team
 from apps.tournaments.models import Tournament
-from apps.tournaments.results import projected_order
 
 # Circuit, event names, format, standard purse (SAR).
 CIRCUITS = {
@@ -59,12 +58,9 @@ def enroll(event, teams, when, reserves=()):
             created_at=stamp, message=f"Accepted into {event}. Lineup: {roster}")
 
 
-def finish(event, entries, champion=None):
-    if champion:
-        Random(event.season_key).shuffle(entries)
-        entries.sort(key=lambda r: r.team_id != champion.pk)
-    else:
-        entries = projected_order(event, entries)
+def seed_historical_results(event, entries, champion):
+    Random(event.season_key).shuffle(entries)
+    entries.sort(key=lambda r: r.team_id != champion.pk)
     for place, row in enumerate(entries, 1):
         row.placement = place
         row.save(update_fields=["placement"])
@@ -130,7 +126,8 @@ class Command(BaseCommand):
         anchor = now.replace(hour=19, minute=0, second=0, microsecond=0)
         local = Tournament.objects.filter(season_key__isnull=False)
         initial = not local.exists()
-        for event in local.filter(status__in=["open", "closed", "ongoing"], start_date__lte=now):
+        # Live events advance only through reviewed matches, even after end_date.
+        for event in local.filter(status__in=["open", "closed"], start_date__lte=now):
             rows = list(event.registrations.filter(status="accepted").select_related("team").order_by("pk"))
             if event.contests.exists() or event.registrations.filter(team__demo_index=None).exists() or event.registrations.filter(
                     lineup__player__player_card__demo_index=None, status="accepted").exists():
@@ -139,9 +136,7 @@ class Command(BaseCommand):
                 event.status = "cancelled"
                 event.save(update_fields=["status"])
                 announce(event, "The required four teams were not confirmed.", now)
-            elif event.end_date <= now:
-                finish(event, rows)
-            elif event.status != "ongoing":
+            else:
                 event.status = "ongoing"
                 event.save(update_fields=["status"])
         keys = set(local.values_list("season_key", flat=True))
@@ -223,7 +218,7 @@ class Command(BaseCommand):
                     log.message = log.message.replace(previous, event.title)
                     log.save(update_fields=["message"])
             event.registrations.update(checked_in_at=event.start_date-timedelta(minutes=30))
-            finish(event, list(event.registrations.select_related("team").order_by("pk")), event.winner)
+            seed_historical_results(event, list(event.registrations.select_related("team").order_by("pk")), event.winner)
         for n, days in enumerate(PAST):
             start = anchor - timedelta(days=days) + timedelta(minutes=30*(index%4))
             title = f"{name} · {names[n%4]} {STAGES[n]}"
@@ -233,4 +228,4 @@ class Command(BaseCommand):
             enroll(event, teams, start-timedelta(days=3), reserves if n in (1, 4, 6) else ())
             # Rotate the strongest club by game, with different title counts for the other seeds.
             winner = teams[(index + (0, 1, 0, 2, 1, 0, 3, 0, 1, 0)[n]) % 4]
-            finish(event, list(event.registrations.select_related("team").order_by("pk")), winner)
+            seed_historical_results(event, list(event.registrations.select_related("team").order_by("pk")), winner)

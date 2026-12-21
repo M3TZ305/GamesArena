@@ -1,136 +1,28 @@
-{% extends "main/pages/base.html" %}
-
-{% block information %}
-
-<section class="main-information-section">
-
-    <h2>1. Acceptance of Terms</h2>
-
-    <p>
-        By registering for and using
-        {{ platform_settings.platform_name }},
-        you agree to follow these terms and the
-        rules of competitions you participate in.
-    </p>
-
-</section>
-
-<section class="main-information-section">
-
-    <h2>2. User Accounts</h2>
-
-    <p>
-        Users must provide accurate registration information,
-        protect their account credentials and avoid
-        impersonating other players.
-    </p>
-
-    <p>
-        Attempting to access another user's account without
-        permission is prohibited.
-    </p>
-
-</section>
-
-<section class="main-information-section">
-
-    <h2>3. Community Conduct</h2>
-
-    <p>The following activities are prohibited:</p>
-
-    <ul>
-
-        <li>Cheating and manipulation of match results.</li>
-
-        <li>Harassment, discrimination and abusive behavior.</li>
-
-        <li>Fraudulent registrations and impersonation.</li>
-
-        <li>Abuse of platform features or vulnerabilities.</li>
-
-        <li>Publishing inappropriate or unauthorized content.</li>
-
-    </ul>
-
-</section>
-
-<section class="main-information-section">
-
-    <h2>4. Teams and Competitions</h2>
-
-    <p>
-        Players and teams must follow tournament eligibility
-        requirements, registration deadlines, match schedules
-        and competition rules.
-    </p>
-
-    <p>
-        Participants must submit accurate match results
-        and cooperate with dispute resolution.
-    </p>
-
-</section>
-
-<section class="main-information-section">
-
-    <h2>5. Tournament Organizers</h2>
-
-    <p>
-        Organizers must meet the platform's eligibility
-        requirements, publish clear competition rules
-        and manage tournaments fairly.
-    </p>
-
-    <p>
-        Organizer privileges may be suspended or revoked
-        if platform rules are violated.
-    </p>
-
-</section>
-
-<section class="main-information-section">
-
-    <h2>6. Moderation</h2>
-
-    <p>
-        Administrators may issue warnings, temporary bans,
-        permanent bans or tournament suspensions in
-        response to violations.
-    </p>
-
-    <p>
-        Affected users may contact support to appeal
-        moderation decisions.
-    </p>
-
-</section>
-
-<section class="main-information-section">
-
-    <h2>7. Historical Records</h2>
-
-    <p>
-        Competition results, achievements and moderation
-        records may be retained to preserve the integrity
-        and history of the platform.
-    </p>
-
-</section>
-
-<section class="main-information-section">
-
-    <h2>8. Contact</h2>
-
-    <p>
-
-        For questions about these terms, visit our
-
-        <a href="{% url 'main:contact' %}">
-            Contact & Support page.
-        </a>
-
-    </p>
-
-</section>
-
+{% extends "main/pages/policy.html" %}
+{% block icon %}bi-file-earmark-text{% endblock %}
+{% block kicker %}Terms of Service{% endblock %}
+{% block heading %}Play fair. <span>Compete together.</span>{% endblock %}
+{% block intro %}These rules explain what players, captains and organizers agree to when using {{ platform_settings.platform_name }}.{% endblock %}
+{% block highlights %}
+<div><i class="bi bi-people"></i>Respect players</div>
+<div><i class="bi bi-trophy"></i>Fair competition</div>
+<div><i class="bi bi-shield-check"></i>Account responsibility</div>
+{% endblock %}
+{% block sections %}
+<details open><summary><span>01</span>Using the platform</summary>
+<p>By registering for and using {{ platform_settings.platform_name }}, you agree to these terms and the rules of each competition you enter. See the <a href="{% url 'main:privacy' %}">Privacy Policy</a> for how we handle information.</p></details>
+<details><summary><span>02</span>Accounts and identity</summary>
+<p>Provide accurate registration details and protect your credentials. Impersonation, fraudulent registrations and attempts to access another account without permission are prohibited.</p></details>
+<details><summary><span>03</span>Conduct and fair play</summary>
+<p>Cheating, manipulating scores, harassment, discrimination, sabotage and abusive conduct are prohibited. Do not exploit platform features or publish inappropriate or unauthorized content. Report violations from the relevant profile or the <a href="{% url 'main:contact' %}">Support Center</a>.</p></details>
+<details><summary><span>04</span>Teams and tournaments</summary>
+<p>Check eligibility, roster size, platform, registration deadlines and check-in requirements before entering. Captains must keep rosters accurate and follow published schedules and competition rules.</p></details>
+<details><summary><span>05</span>Organizer responsibilities</summary>
+<p>Organizers must meet eligibility requirements, publish clear rules, communicate schedule changes and manage entries and matches fairly. Organizer privileges may be suspended or revoked for violations.</p></details>
+<details><summary><span>06</span>Match results and disputes</summary>
+<p>Submit accurate scores and relevant evidence. Raise a dispute through the match process and cooperate with reviewers. A scheduled end time alone does not finalize a tournament. All matches must finish, results must be approved and disputes must be settled. Results, achievements and moderation records may be retained.</p></details>
+<details><summary><span>07</span>Fees and prizes</summary>
+<p>Review the event's entry fee, prize pool and distribution rules before registering. Amounts shown for simulated competitions are virtual and do not represent a payment or a cash award.</p></details>
+<details><summary><span>08</span>Moderation and appeals</summary>
+<p>Violations may lead to warnings, temporary or permanent bans or tournament suspensions. To request a review, <a href="{% url 'main:contact' %}?category=appeal#request">submit a ban appeal</a> with the reference number, username or team and reason for appeal. An appeal does not automatically lift a restriction.</p></details>
 {% endblock %}

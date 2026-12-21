@@ -4,6 +4,7 @@
 <html lang="en" data-bs-theme="dark">
 
 <head>
+    <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 
     <meta charset="UTF-8">
 
@@ -35,6 +36,8 @@
     <link rel="stylesheet" href="{% static 'dashboard/css/workspace.css' %}">
     {% block extra_css %}{% endblock %}
 
+    <link rel="stylesheet" href="{% static 'css/motion.css' %}">
+    <script defer src="{% static 'js/motion.js' %}"></script>
 </head>
 
 <body class="dashboard-body" data-workspace-user="{{ user.pk }}" data-space="{{ space }}">
@@ -78,7 +81,7 @@
     <script src="{% static 'dashboard/js/dashboard.js' %}">
     </script>
 
-    <script src="{% static 'dashboard/js/management.js' %}"></script>
+    <script src="{% static 'dashboard/js/management.js' %}?v=motion1"></script>
 
     {% block extra_js %}{% endblock %}
 

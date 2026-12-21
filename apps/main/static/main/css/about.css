@@ -1,0 +1,162 @@
+.about {
+    --accent: var(--arena-primary);
+    --edge: 1px solid var(--arena-border);
+    width: min(1228px, 90%);
+    margin: 32px auto 48px;
+    display: grid;
+    gap: 40px;
+    color: var(--arena-text);
+}
+[data-bs-theme="light"] .about { --accent: #007378; }
+.about :is(h1,h2,h3,strong) {
+    margin: 0;
+    font: 700 18px/1.25 "Space Grotesk", "Inter", sans-serif;
+    letter-spacing: -.025em;
+}
+.about h1 { font-size: clamp(34px, 4.2vw, 48px); letter-spacing: -.045em; }
+.about h1 span { color: var(--accent); }
+.about h2 { font-size: clamp(23px, 2.4vw, 28px); margin-bottom: 18px; }
+.about p { color: var(--arena-muted); margin: 0; line-height: 1.6; }
+.about a { text-decoration: none; color: inherit; }
+.about a:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.about-hero, .about-join, .about-features a, .about-developers a {
+    border: var(--edge);
+    border-radius: 16px;
+    background: var(--arena-surface);
+}
+.about-hero { overflow: hidden; }
+.about-intro {
+    padding: clamp(26px, 4vw, 52px);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 85% 50%, var(--arena-primary-soft), transparent 58%),
+                linear-gradient(115deg, transparent 58%, #576ce31a 80%, var(--arena-primary-soft));
+}
+.about-emblem {
+    position: absolute;
+    z-index: -1;
+    right: 5%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    font-size: clamp(94px, 11vw, 150px);
+    color: color-mix(in srgb, var(--accent) 56%, transparent);
+    background: repeating-radial-gradient(circle, transparent 0 17%, currentColor 17.2%, transparent 17.6% 21%);
+    mask-image: radial-gradient(circle, black 53%, transparent 71%);
+}
+.about-emblem i { transform: rotate(10deg); line-height: 1; }
+.about-kicker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+.about-kicker::before {
+    content: "";
+    width: 14px;
+    height: 13px;
+    border-inline: 5px solid;
+    transform: skew(-24deg);
+}
+.about-intro p { margin: 12px 0 24px; max-width: min(65%, 61ch); font-size: 16px; }
+.about-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.about .about-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px 20px;
+    min-height: 46px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: var(--arena-primary-contrast);
+    font-size: 14px;
+    font-weight: 700;
+}
+.about .secondary { color: var(--arena-text); background: transparent; border: var(--edge); }
+.about .about-button:focus-visible { outline-color: currentColor; }
+.about-stats, .about-features, .about-developers {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.about-stats { border-top: var(--edge); padding: 20px 0; }
+.about-stats a {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    column-gap: 16px;
+}
+.about-stats a + a { border-left: var(--edge); }
+.about-stats i { grid-row: span 2; font-size: 23px; color: var(--accent); }
+.about-stats strong { font-size: 27px; font-variant-numeric: tabular-nums; }
+.about-stats span, .about-developers span { font-size: 14px; color: var(--arena-muted); }
+.about-features, .about-developers { gap: 16px; }
+.about-features a, .about-developers a {
+    padding: 22px;
+    position: relative;
+    transition: border-color .18s, background-color .18s;
+}
+.about-features a::after, .about-developers a::after {
+    content: "\F144";
+    font: 16px bootstrap-icons;
+    color: var(--arena-muted);
+}
+.about-features a::after { position: absolute; top: 22px; right: 22px; }
+.about-features i { color: var(--accent); font-size: 26px; }
+.about-features h3 { margin: 14px 0 7px; }
+.about-features p { font-size: 14px; }
+.about-developers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.about-developers a, .about-join { display: flex; gap: 16px; align-items: center; }
+.about-developers i { font-size: 28px; }
+.about-developers h3 { text-align: left; letter-spacing: normal; line-height: 1.6; }
+.about-developers .about-handle { color: var(--accent); margin-left: auto; font-weight: 600; }
+.about-join { padding: 26px 32px; justify-content: space-between; background: var(--arena-primary-soft); }
+.about-join h2 { margin-bottom: 4px; }
+.about :is(.about-features,.about-developers) a:hover, .about .secondary:hover {
+    border-color: var(--accent);
+    background: var(--arena-surface-hover);
+}
+.about-stats a:hover strong, .about a:hover::after { color: var(--accent); }
+.about-button:not(.secondary):hover { filter: brightness(1.07); }
+@media (max-width: 1000px) {
+    .about-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .about-developers { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+    .about { width: calc(100% - 36px); gap: 28px; margin: 18px auto 32px; }
+    .about-emblem { display: none; }
+    .about-intro { padding: 24px 18px; }
+    .about-intro p { max-width: none; font-size: 15px; margin-bottom: 18px; }
+    .about-actions { gap: 8px; }
+    .about .about-button { padding: 10px 12px; gap: 6px; font-size: 13px; }
+    .about-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
+    .about-stats a { column-gap: 10px; grid-template-columns: 24px 90px; }
+    .about-stats a:nth-child(3) { border: none; }
+    .about-stats strong { font-size: 23px; }
+    .about-stats span { font-size: 13px; }
+    .about-features, .about-developers { gap: 10px; }
+    .about-features a, .about-developers a { padding: 16px; }
+    .about-features h3 { font-size: 16px; }
+    .about-features a::after { right: 14px; }
+    .about-join { padding: 22px; flex-direction: column; text-align: center; }
+}
+@media (max-width: 520px) {
+    .about h1 span { display: block; }
+    .about-developers .about-handle { display: none; }
+    .about-developers a::after { margin-left: auto; }
+    .about-actions > a { flex: 1 0 auto; }
+}
+@media (max-width: 374px) {
+    .about-features { grid-template-columns: 1fr; }
+    .about-actions > a { flex-basis: 100%; }
+}

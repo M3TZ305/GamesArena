@@ -1,0 +1,107 @@
+/* Animate the page content independently of the persistent navigation. */
+@keyframes arena-enter {
+    from { opacity: 0; translate: 0 6px; }
+    to { opacity: 1; translate: 0 0; }
+}
+@keyframes arena-fade { from { opacity: 0; } }
+@keyframes arena-zoom { from { opacity: 0; scale: .97; } }
+@keyframes arena-fill { from { scale: 0 1; } }
+@keyframes arena-rise { from { scale: 1 0; } }
+@keyframes arena-pulse { 50% { opacity: .55; } }
+@keyframes arena-loading { from { translate: -100% 0; } to { translate: 300% 0; } }
+
+html:is(.arena-pending, .arena-navigating)::before {
+    content: "";
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 1100;
+    width: 100%;
+    height: 3px;
+    background: #00ddd9;
+    pointer-events: none;
+}
+.arena-feedback {
+    position: fixed;
+    inset: auto 1rem 1rem;
+    margin: auto;
+    width: fit-content;
+    max-width: calc(100% - 2rem);
+    border-radius: .65rem;
+    background: #102734;
+    color: white;
+    padding: .8rem 1.1rem;
+    z-index: 1090;
+}
+.arena-feedback:empty { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+    ::view-transition-group(root), ::view-transition-group(arena-content) { animation: none; }
+    ::view-transition-old(root), ::view-transition-old(arena-content) { display: none; }
+    ::view-transition-new(root) { animation: none; }
+    ::view-transition-new(arena-content) { animation: arena-enter 220ms ease-out; }
+    #main-content, .dashboard-content { view-transition-name: arena-content; }
+    @supports not (view-transition-name: arena-content) {
+        #main-content, .dashboard-content { animation: arena-enter 220ms ease-out; }
+    }
+    html:is(.arena-pending, .arena-navigating)::before { width: 33.34%; animation: arena-loading 1.1s linear infinite; }
+    .arena-theme :is(body, header, footer, main, nav, aside, .ga-box, .ws-panel, .ga-card, .gx-card, .th-card) {
+        transition: color 250ms, background-color 250ms, border-color 250ms;
+    }
+    :is(.gx-grid .gx-card, .th-grid .th-card, .ga-grid .ga-card, .ws-metrics .ws-tile) {
+        transition: transform 200ms ease-out, border-color 180ms, box-shadow 200ms;
+    }
+    @media (hover:hover) and (pointer:fine) {
+        .ws-metrics .ws-tile:hover { transform: translateY(-4px); }
+        .th-grid .th-card:hover { border-color: #00caca; box-shadow: 0 5px 20px #00dcdc20; }
+    }
+    :is(button, .btn, .ga-btn):not(:disabled):active { scale: .97; transition: scale 100ms; }
+    :is(.ga-tabs, .th-tabs, .leaderboard-tabs) a { transition: color 180ms, border-color 220ms; }
+    @keyframes arena-tab {
+        from { transform: translateX(var(--tab-shift)) scaleX(var(--tab-scale)); }
+    }
+    :is(.ga-tabs, .th-tabs) a.arena-moving-tab[aria-current] {
+        position: relative;
+        border-bottom-color: transparent;
+    }
+    .arena-moving-tab::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 -3px;
+        height: 3px;
+        background: currentColor;
+        transform-origin: left;
+        animation: arena-tab 220ms ease-out;
+    }
+    @media (max-width: 1199px) {
+        .arena-navbar-collapse.collapsing { transition-duration: 250ms; }
+        .arena-navbar-collapse.show { animation: arena-enter 180ms ease-out; }
+    }
+    html.arena-pending :is(.gx-grid, .ga-grid, .th-grid, .leaderboard-panel, .dashboard-content tbody) {
+        opacity: .75;
+        transition: opacity 150ms ease-out;
+    }
+    .dropdown-menu.show, .cup-more:not([hidden]), details[open] > .th-options { animation: arena-enter 160ms ease-out; }
+    .modal.show .modal-content, dialog[open] { animation: arena-zoom 200ms ease-out; }
+    .alert-dismissible, .arena-feedback, .toast.show, .arena-notification-dropdown .dropdown-menu.show {
+        animation: arena-enter 220ms ease-out;
+    }
+    .offcanvas { --bs-offcanvas-transition: transform 250ms ease-out; }
+    #homeHeroCarousel .carousel-item { transition-duration: 450ms; }
+    :is(.cup-reel, .gx-reel) [data-slide]:not([hidden]) { animation: arena-fade 450ms ease-out; }
+    .cup-feed .bi-broadcast, .home-hero-featured.is-live i, .gx-state.live::before {
+        animation: arena-pulse 2s ease-in-out infinite;
+    }
+    .ga progress::-webkit-progress-value { transform-origin: left; animation: arena-fill 450ms ease-out; }
+    .ga progress::-moz-progress-bar { transform-origin: left; animation: arena-fill 450ms ease-out; }
+    .ws-bar > div { transform-origin: left; animation: arena-fill 450ms ease-out; }
+    .ws-chart > div > div { transform-origin: bottom; animation: arena-rise 450ms ease-out; }
+    [data-panel]:not([hidden]) { animation: arena-enter 180ms ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    :is(.ga, .dashboard-content, .home-hero, .offcanvas, .modal, .dropdown-menu),
+    :is(.ga, .dashboard-content, .home-hero, .offcanvas, .modal, .dropdown-menu) * {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}

@@ -1,9 +1,13 @@
+from datetime import timedelta
 from unittest.mock import patch
 
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.models import User
+from apps.games.models import Game
+from apps.tournaments.models import Tournament
 
 
 @override_settings(DEBUG=False)
@@ -42,3 +46,40 @@ class SubmissionTests(TestCase):
         from django.templatetags.static import static
         self.assertEqual(static("games/art/test.jpeg"), "https://cdn.example.org/files/games/art/test.jpeg")
         self.assertEqual(static("js/base.js"), "/static/js/base.js")
+
+
+class AboutTests(TestCase):
+    def test_guest_and_member_actions(self):
+        url = reverse("main:about")
+        response = self.client.get(url)
+        self.assertContains(response, "Get Started")
+        self.assertContains(response, reverse("accounts:register"))
+        self.assertContains(response, reverse("accounts:organizer_overview"))
+        self.assertNotContains(response, "main-information-navigation")
+        self.client.force_login(User.objects.create_user("member", email="member@example.org"))
+        response = self.client.get(url)
+        self.assertNotContains(response, "Get Started")
+        self.assertContains(response, reverse("tournaments:list") + "?scope=open")
+
+    def test_only_public_events_and_active_games_are_counted(self):
+        user = User.objects.create_user("host", email="host@example.org")
+        game = Game.objects.create(name="Test Arena", team_size=5, category="hero", platform="pc")
+        now = timezone.now()
+        for i, status in enumerate(["draft", "cancelled", "open", "completed", "ongoing"]):
+            Tournament.objects.create(
+                title=f"Cup {i}", game=game, organizer=user, status=status,
+                is_suspended=status == "ongoing", registration_start=now,
+                registration_end=now + timedelta(days=1), start_date=now + timedelta(days=2),
+            )
+
+        def counts():
+            response = self.client.get(reverse("main:about"))
+            return {name: count for name, count, _, _ in response.context["statistics"]}
+
+        initial = counts()
+        self.assertEqual(initial["Tournaments"], 2)
+        game.is_active = False
+        game.save(update_fields=["is_active"])
+        updated = counts()
+        self.assertEqual(updated["Games"], initial["Games"] - 1)
+        self.assertEqual(updated["Tournaments"], 0)

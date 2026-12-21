@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="dark">
 <head>
+    <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <meta charset="UTF-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
@@ -46,6 +47,8 @@
 
     {% block extra_css %}{% endblock %}
     <link rel="stylesheet" href="{% static 'css/posters.css' %}">
+    <link rel="stylesheet" href="{% static 'css/motion.css' %}">
+    <script defer src="{% static 'js/motion.js' %}"></script>
 </head>
 
 <body id="page-top">

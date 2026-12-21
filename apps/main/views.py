@@ -1,9 +1,16 @@
+from django.contrib import messages
 from django.shortcuts import redirect, render
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_http_methods
 
+from apps.accounts.rate_limits import rate_limit
 from apps.dashboard.services.platform import get_platform_settings
-from .services.homepage import get_homepage_context
+from apps.games.models import Game
+
+from .forms import TicketForm
+from .models import Ticket
+from .services.homepage import get_community_counts, get_homepage_context, visible_tournaments
 from .services.search import get_search_context
+from .services.support import STORAGE_ERRORS, submit_ticket
 
 
 @require_GET
@@ -37,20 +44,46 @@ def search(request):
 
 @require_GET
 def about(request):
+    players, teams = get_community_counts()
+    statistics = (
+        ("Games", Game.objects.filter(is_active=True).count(), "controller", "games:list"),
+        ("Teams", teams, "people", "teams:list"),
+        ("Tournaments", visible_tournaments().count(), "trophy", "tournaments:list"),
+        ("Players", players, "person", "teams:community"),
+    )
     return render(
         request,
         "main/pages/about.html",
-        {"page_title": "About Us"},
+        {"statistics": statistics},
     )
 
 
-@require_GET
+@require_http_methods(["GET", "POST"])
+@rate_limit("support", 20, 3600, field="guest_email", field_limit=5)
 def contact(request):
-    return render(
-        request,
-        "main/pages/contact.html",
-        {"page_title": "Contact Us"},
+    category = request.GET.get("category")
+    if category not in Ticket.Category.values:
+        category = Ticket.Category.GENERAL
+    form = TicketForm(
+        request.POST if request.method == "POST" else None, request.FILES or None,
+        user=request.user, initial={"category": category},
     )
+    if request.method == "POST" and form.is_valid():
+        try:
+            item = submit_ticket(form)
+        except STORAGE_ERRORS:
+            if not request.FILES:
+                raise
+            form.add_error("attachment", "Upload failed. Select the screenshot again or submit without it.")
+        else:
+            if request.user.is_authenticated:
+                messages.success(request, f"Request {item.reference} received. Track our response here.")
+                return redirect("dashboard:ticket", pk=item.pk)
+            messages.success(request, f"Request {item.reference} received. Keep this number. We will reply by email.")
+            return redirect("main:contact")
+    return render(request, "main/pages/contact.html", {
+        "page_title": "Contact & Support", "form": form,
+    })
 
 
 @require_GET

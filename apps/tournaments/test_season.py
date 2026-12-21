@@ -36,12 +36,13 @@ class SeasonTests(TestCase):
         self.assertContains(self.client.get(event.get_absolute_url()), "Final standings")
         self.assertContains(self.client.get(event.game.get_absolute_url(), {"tab": "tournaments"}), "SAR pool")
 
-    def test_rollover(self):
+    def test_overdue_season_does_not_invent_results(self):
         live = Tournament.objects.filter(status="ongoing").first()
         self.assertContains(self.client.get(live.get_absolute_url()), "Semifinal 1")
         with patch("django.utils.timezone.now", return_value=live.end_date + timedelta(minutes=5)):
             call_command("seed_season")
         live.refresh_from_db()
-        self.assertEqual(live.status, "completed")
-        self.assertEqual(live.registrations.get(placement=1).team_id, live.winner_id)
-        self.assertEqual(Tournament.objects.filter(status="ongoing").count(), 4)
+        self.assertEqual(live.status, "ongoing")
+        self.assertIsNone(live.winner_id)
+        self.assertFalse(live.registrations.filter(placement__isnull=False).exists())
+        self.assertFalse(live.contests.exists())

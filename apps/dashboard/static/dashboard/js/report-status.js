@@ -18,6 +18,7 @@
             const open = new Map(Array.from(list.querySelectorAll("details"), row => [row.id, row.open]));
             list.innerHTML = html;
             previous = html;
+            list.dispatchEvent(new CustomEvent("arena:status", {bubbles: true}));
             for (const row of list.querySelectorAll("details")) {
                 if (open.has(row.id)) row.open = open.get(row.id);
                 if (row.id === focused) row.querySelector("summary").focus({preventScroll: true});

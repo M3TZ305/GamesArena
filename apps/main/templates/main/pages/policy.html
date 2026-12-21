@@ -1,0 +1,12 @@
+{% extends "main/pages/base.html" %}
+{% block information %}
+<div class="info-highlights">{% block highlights %}{% endblock %}</div>
+<section>
+    <div class="info-title"><h2>{{ page_title }}</h2><button type="button" data-expand hidden>Expand all</button></div>
+    <div class="info-list">{% block sections %}{% endblock %}</div>
+</section>
+<section class="about-join">
+    <div><h2>{% block question %}Questions about the rules?{% endblock %}</h2><p>Send a request to the support team.</p></div>
+    <a class="about-button" href="{% url 'main:contact' %}{% block topic %}{% endblock %}#request">Contact Support <i class="bi bi-arrow-right"></i></a>
+</section>
+{% endblock %}

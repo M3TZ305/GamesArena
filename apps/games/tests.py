@@ -227,6 +227,16 @@ class GameHubTests(TestCase):
 
 
 class PosterTests(TestCase):
+    def test_steam_posters_use_centered_capsules_at_all_widths(self):
+        for slug in ("counter-strike-2", "overwatch"):
+            with self.subTest(slug=slug):
+                game = Game(slug=slug)
+                html = render_to_string("arena/poster.html", {"game": game})
+                self.assertIn(game.art, html)
+                self.assertNotIn("counter-strike-2-wide", html)
+                if slug == "overwatch":
+                    self.assertIn('preserveAspectRatio="xMidYMid slice"', html)
+
     def test_official_art_dimensions(self):
         for slug in SOURCES:
             game = Game(slug=slug)

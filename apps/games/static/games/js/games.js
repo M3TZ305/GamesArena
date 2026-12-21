@@ -1,7 +1,10 @@
 "use strict";
 (() => {
-    const gallery = document.querySelector(".gx-reel");
-    if (gallery && gallery.querySelector("[data-pause]")) {
+    let rotation;
+    function setupGallery() {
+        clearInterval(rotation);
+        const gallery = document.querySelector(".gx-reel");
+        if (!gallery?.querySelector("[data-pause]")) return;
         const slides = [...gallery.querySelectorAll("[data-slide]")];
         const buttons = [...gallery.querySelectorAll("[data-pick]")];
         const pause = gallery.querySelector("[data-pause]");
@@ -21,34 +24,12 @@
         updatePause();
         pause.onclick = () => { paused = !paused; updatePause(); };
         buttons.forEach((b,i) => b.onclick = () => select(i));
-        setInterval(() => {
+        rotation = setInterval(() => {
             if (!document.hidden && !paused && !gallery.matches(":focus-within,:hover")) {
                 select((current + 1) % slides.length);
             }
         }, 7500);
     }
-    const search = document.querySelector("[data-search]");
-    if (!search) return;
-    const input = search.elements.q;
-    let timer, pending;
-    input.addEventListener("input", () => {
-        clearTimeout(timer);
-        pending?.abort();
-        timer = setTimeout(async () => {
-            pending = new AbortController();
-            const url = location.pathname + "?" + new URLSearchParams(new FormData(search));
-            try {
-                const response = await fetch(url, {signal:pending.signal});
-                if (!response.ok) return;
-                const doc = new DOMParser().parseFromString(await response.text(), "text/html");
-                const next = doc.querySelector("#game-results");
-                if (next) {
-                    document.querySelector("#game-results").replaceWith(next);
-                    history.replaceState(null, "", url);
-                }
-            } catch (error) {
-                if (error.name !== "AbortError") search.requestSubmit();
-            }
-        }, 280);
-    });
+    setupGallery();
+    document.addEventListener("arena:updated", setupGallery);
 })();

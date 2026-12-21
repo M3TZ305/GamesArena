@@ -50,6 +50,8 @@ def context(request):
         name = "moderator"
     if name in choices:
         active = name
+    elif name in {"ticket", "tickets"}:
+        active = preferred(request)
     elif name == "report":
         active = "player"
     elif name in {"management_list", "management_action", "record"} and moderation_mode(request):

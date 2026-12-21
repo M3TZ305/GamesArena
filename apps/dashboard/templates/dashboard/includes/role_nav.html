@@ -11,7 +11,7 @@
 {% if perms.moderation.view_userban or perms.moderation.view_teamban %}<a class="dashboard-nav-link {% if active_page == 'user-bans' or active_page == 'team-bans' %}active{% endif %}" href="{% if perms.moderation.view_userban %}{% url 'dashboard:management_list' 'user-bans' %}{% else %}{% url 'dashboard:management_list' 'team-bans' %}{% endif %}?status=active"><i class="bi bi-ban"></i><span>Active bans</span></a>{% endif %}
 <a class="dashboard-nav-link" href="{% url 'dashboard:moderator' %}#my-actions"><i class="bi bi-clock-history"></i><span>My actions</span></a>
 {% elif space == "captain" %}
-<a class="dashboard-nav-link active" href="{% url 'dashboard:captain' %}"><i class="bi bi-grid"></i><span>Team overview</span></a>
+<a class="dashboard-nav-link {% if active_page != 'support' %}active{% endif %}" href="{% url 'dashboard:captain' %}"><i class="bi bi-grid"></i><span>Team overview</span></a>
 {% if team %}<a class="dashboard-nav-link" href="#roster"><i class="bi bi-people"></i><span>Roster</span></a>
 <a class="dashboard-nav-link" href="#requests"><i class="bi bi-person-plus"></i><span>Requests & invites</span></a>
 <a class="dashboard-nav-link" href="#entries"><i class="bi bi-card-checklist"></i><span>Entries & check-in</span></a>
@@ -35,3 +35,4 @@
 <a class="dashboard-nav-link" href="{% url 'dashboard:player' %}#saved"><i class="bi bi-bookmark"></i><span>Saved items</span></a>
 <a class="dashboard-nav-link {% if active_page == 'my-reports' %}active{% endif %}" href="{% url 'dashboard:report' %}"><i class="bi bi-chat-square-text"></i><span>My reports</span></a>
 {% endif %}
+<a class="dashboard-nav-link {% if active_page == 'support' %}active{% endif %}" href="{% url 'dashboard:tickets' %}"><i class="bi bi-headset"></i><span>Support tickets</span></a>

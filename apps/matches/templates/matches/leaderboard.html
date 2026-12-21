@@ -8,7 +8,7 @@
 {% block extra_css %}
 
     <link rel="stylesheet"
-          href="{% static 'matches/css/leaderboard.css' %}">
+          href="{% static 'matches/css/leaderboard.css' %}?v=filters1">
 
 {% endblock %}
 
@@ -59,81 +59,40 @@
 
     </nav>
 
-    <form method="get"
-          class="leaderboard-filters">
-
-        <input type="hidden"
-               name="category"
-               value="{{ category }}">
-
-        <div class="leaderboard-search">
-
-            <i class="bi bi-search"></i>
-
-            <input type="search"
-                   name="q"
-                   value="{{ query }}"
-                   aria-label="Search leaderboard"
-                   maxlength="80"
-                   placeholder="Search {{ category }}...">
-
+    <form method="get" class="leaderboard-filters" role="search" aria-label="Filter leaderboard">
+        <input type="hidden" name="category" value="{{ category }}">
+        <div class="leaderboard-strip">
+            <label class="leaderboard-search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" name="q" value="{{ query }}" maxlength="80"
+                       aria-label="Search {{ category }}" placeholder="Search {{ category }}...">
+            </label>
+            <label class="leaderboard-choice">
+                <i class="bi bi-controller" aria-hidden="true"></i>
+                <select name="game" aria-label="Filter by game">
+                    <option value="">All games</option>
+                    {% for game in games %}
+                    <option value="{{ game.slug }}" {% if selected_game.pk == game.pk %}selected{% endif %}>{{ game.name }}</option>
+                    {% endfor %}
+                </select>
+                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </label>
+            <label class="leaderboard-choice">
+                <i class="bi bi-calendar3" aria-hidden="true"></i>
+                <select name="period" aria-label="Ranking period">
+                    {% for value, label in periods %}
+                    <option value="{{ value }}" {% if period == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </label>
         </div>
-
-        <select name="game"
-                aria-label="Filter by game">
-
-            <option value="">
-                All Games
-            </option>
-
-            {% for game in games %}
-
-                <option value="{{ game.slug }}"
-                        {% if selected_game.pk == game.pk %}
-                            selected
-                        {% endif %}>
-
-                    {{ game.name }}
-
-                </option>
-
-            {% endfor %}
-
-        </select>
-
-        <select name="period"
-                aria-label="Ranking period"
-                >
-
-            {% for value, label in periods %}
-
-                <option value="{{ value }}"
-                        {% if period == value %}
-                            selected
-                        {% endif %}>
-
-                    {{ label }}
-
-                </option>
-
-            {% endfor %}
-
-        </select>
-
-        <button type="submit"
-                class="btn btn-primary">
-
-            Apply Filters
-
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-search" aria-hidden="true"></i> Search
         </button>
-
-        <a href="?category={{ category }}"
-           class="leaderboard-reset">
-
-            Reset
-
+        <a href="?category={{ category }}" class="leaderboard-reset" aria-label="Reset filters" title="Reset filters">
+            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
         </a>
-
     </form>
 
     <div class="leaderboard-notice">
@@ -190,13 +149,7 @@
             <span>
 
                 {{ page_obj.paginator.count }}
-
-                {% if category == "players" %}
-                    Players
-                {% else %}
-                    Teams
-                {% endif %}
-
+                {% if category == "players" %}Player{% else %}Team{% endif %}{{ page_obj.paginator.count|pluralize }}
             </span>
 
         </div>
