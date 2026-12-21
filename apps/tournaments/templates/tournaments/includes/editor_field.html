@@ -1,6 +1,9 @@
 <div class="ga-field cup-field{% if field.name == 'title' or field.name == 'banner' or field.name == 'description' or field.name == 'rules' or field.name == 'venue' %} cup-field-wide{% endif %}"
      data-field="{{ field.name }}">
 
+    {% if field.name == "rules" %}
+        <div class="cup-rules-preview" data-match-rules hidden></div>
+    {% endif %}
     <div class="cup-field-label">
         {{ field.label_tag }}
 

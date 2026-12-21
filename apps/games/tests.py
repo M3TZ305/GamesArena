@@ -7,7 +7,7 @@ from PIL import Image
 from django.test import TestCase
 from django.urls import reverse
 
-from .catalog import SOURCES
+from .catalog import GAME_ABOUT, SOURCES
 from .forms import PlayerForm
 from .models import Game, PlayerGameProfile
 
@@ -29,6 +29,20 @@ class CatalogTests(TestCase):
         self.assertNotContains(response, "Recently viewed")
         self.assertContains(response, reverse("games:compare"))
         self.assertTrue(Game.objects.filter(pk=game.pk).exists())
+
+    def test_about_tab_describes_each_game_and_keeps_its_formats(self):
+        call_command("seed_arena")
+        self.assertSetEqual(set(Game.objects.values_list("slug", flat=True)), set(GAME_ABOUT))
+        for game in Game.objects.all():
+            with self.subTest(game=game.slug):
+                response = self.client.get(game.get_absolute_url(), {"tab": "info"})
+                for paragraph in GAME_ABOUT[game.slug]:
+                    self.assertContains(response, paragraph, html=True)
+                self.assertNotContains(response, "Trending means")
+                self.assertContains(response, "Platforms")
+                self.assertContains(response, "Roles")
+                for mode in game.modes.all():
+                    self.assertContains(response, mode.name)
 
     def test_catalog_and_filters(self):
         call_command("seed_arena")
@@ -132,6 +146,26 @@ class GameHubTests(TestCase):
         self.profile_data = {"alias": "Blue", "platform": "PC", "language": "Arabic",
                              "region": "KSA", "availability": "Evenings", "skill": "Advanced",
                              "preferred_mode": self.duo.pk, "roles": [self.game.roles.first().pk]}
+
+    def test_champions_link_to_tournament_and_winning_team(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from apps.teams.models import Team
+        from apps.tournaments.models import Tournament
+
+        team = Team.objects.create(name="Comet", tag="CMT", game=self.game, captain=self.captain)
+        now = timezone.now()
+        event = Tournament.objects.create(
+            title="Duo Cup", game=self.game, game_mode=self.duo, organizer=self.player,
+            status="completed", winner=team, registration_start=now - timedelta(days=3),
+            registration_end=now - timedelta(days=2), start_date=now - timedelta(days=1),
+        )
+        response = self.client.get(self.game.get_absolute_url(), {"tab": "champions"})
+        self.assertContains(response, f'<a href="{event.get_absolute_url()}">{event}</a>', html=True)
+        self.assertContains(
+            response, f'<a href="{team.get_absolute_url()}"><i class="bi bi-trophy" aria-hidden="true"></i> {team}</a>',
+            html=True,
+        )
 
     def seed_profile(self, user, **values):
         form = PlayerForm({**self.profile_data, **values}, game=self.game,

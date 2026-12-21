@@ -1,4 +1,4 @@
-/* Keep the full publisher artwork separate from text and carousel controls. */
+/* Let the outer card clip the artwork. Only the card has rounded corners. */
 .home-hero .home-hero-slide:has(.arena-poster),
 .gx .gx-hero:not([hidden]):has(.arena-poster),
 .cups .cup-banner:not([hidden]):has(.arena-poster) {
@@ -11,11 +11,20 @@
   grid-area: poster;
   position: relative;
   min-width: 0;
-  aspect-ratio: 16/9;
+  align-self: stretch;
   width: 100%;
   background: #081522;
   overflow: hidden;
-  border-radius: 14px;
+}
+/* A 16:9 minimum that can grow with the adjacent text column. */
+.arena-poster::before {
+  content: "";
+  display: block;
+  aspect-ratio: 16 / 9;
+}
+.home-hero .home-hero-media:has(.arena-poster) {
+  display: flex;
+  align-self: stretch;
 }
 .arena-poster :is(img, svg),
 .ga .ga-cover > :is(img, .gx-overwatch-art) {
@@ -24,28 +33,25 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
   transform: none;
 }
 .ga .ga-cover > .gx-overwatch-art {
   z-index: -2;
 }
-/* Center the 616×353 Steam artwork in 16:9 frames without side gutters. */
-:is(.arena-poster, .gx-cover, .ga-cover, .th .th-cover, .home-game-art,
-    .home-tournament-art, .profile-cover-season, .pc-hero)
-  > img:is([src$="/games/art/counter-strike-2.jpeg"], [src$="/games/art/overwatch.jpeg"]) {
+/* Full-bleed game artwork only. Team crests and avatars keep their own fit. */
+:is(.gx-cover, .th .th-cover, .game-rail .home-game-art,
+    .home-tournament-art, .profile-cover-season) > img {
   object-fit: cover;
   object-position: center;
 }
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   .home-hero .home-hero-slide:has(.arena-poster),
   .gx .gx-hero:not([hidden]):has(.arena-poster),
   .cups .cup-banner:not([hidden]):has(.arena-poster) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "poster" "copy";
-  }
-  .arena-poster {
-    border-radius: 0;
   }
 }
 .ga .ga-crest,
@@ -98,9 +104,4 @@ img:is(.crest-light, .crest-dark) {
   mask-composite: intersect;
   mask-origin: fill-box;
   mask-clip: fill-box;
-}
-/* Fill the cover vertically for the wider Tekken 8 artwork. */
-.ga .ga-cover > img[src$="/tekken-8.jpeg"] {
-  object-fit: cover;
-  object-position: center;
 }

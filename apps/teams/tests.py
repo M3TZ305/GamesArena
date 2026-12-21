@@ -132,6 +132,41 @@ class TeamHubTests(TestCase):
     def act(self, action, **kwargs):
         return self.client.post(self.url, {"action": action, **kwargs})
 
+    def test_recruitment_uses_active_game_roles_and_captain_choices(self):
+        url = self.path + "?tab=recruit"
+        response = self.client.get(url)
+        self.assertEqual(response.context["team"].recruitment_roles, [self.role])
+        self.assertContains(response, "Requested roles")
+        self.team.wanted_roles.clear()
+        self.team.roster.update(role=self.role)
+        available = self.game.roles.exclude(pk=self.role.pk).first()
+        response = self.client.get(url)
+        roles = response.context["team"].recruitment_roles
+        self.assertIn(available, roles)
+        self.assertNotIn(self.role, roles)
+        self.assertContains(response, f"?tab=recruit&amp;role={available.pk}")
+        self.assertNotContains(response, "Any role")
+        self.client.logout()
+        response = self.client.get("/teams/", {"game": self.game.slug, "role": available.pk})
+        self.assertContains(response, self.path)
+        self.assertNotContains(self.client.get(url), "Invite player")
+        available.is_active = False
+        available.save(update_fields=["is_active"])
+        self.assertNotIn(available, self.client.get(url).context["team"].recruitment_roles)
+
+    def test_reserves_cover_current_roles_without_claiming_extra_vacancies(self):
+        self.team.members.add(self.player)
+        self.team.roster.update(role=self.role)
+        self.team.wanted_roles.clear()
+        url = self.path + "?tab=recruit"
+        self.assertContains(self.client.get(url), "Roster roles")
+        self.team.reserve_slots = 1
+        self.team.save(update_fields=["reserve_slots"])
+        response = self.client.get(url)
+        self.assertContains(response, "Reserve coverage")
+        self.assertEqual(response.context["team"].vacancies, 1)
+        self.assertEqual(response.context["team"].recruitment_roles, [self.role])
+
     def test_ready_check_reschedule_and_access(self):
         from datetime import timedelta
         self.team.members.add(self.player)

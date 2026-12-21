@@ -11,6 +11,7 @@ from apps.accounts.models import Profile
 from apps.games.models import Game, PlayerGameProfile
 from apps.teams.demo_names import CLUBS, identity
 from apps.teams.models import PlayerCard, Team, TeamMembership
+from apps.tournaments.rules import match_rules
 from apps.tournaments.models import Tournament
 
 LEAGUES = [
@@ -116,7 +117,7 @@ class Command(BaseCommand):
         start = self.now - timedelta(days=28 - index * 2)
         event = Tournament.objects.create(game=game, game_mode=mode, title=f"Demo Series {index+1} - {game}",
             organizer=teams[-1].captain, description="Sample event for the community demo.",
-            rules="Four teams, single elimination.", max_teams=4, status="completed",
+            rules="\n".join(match_rules(game.slug, mode.team_size)), max_teams=4, status="completed",
             registration_start=start-timedelta(days=10), registration_end=start-timedelta(days=1),
             start_date=start, end_date=start+timedelta(hours=3))
         Tournament.objects.filter(pk=event.pk).update(created_at=start-timedelta(days=11))

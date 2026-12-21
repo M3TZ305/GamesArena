@@ -45,6 +45,58 @@ TITLES += [
     ("Overwatch", "hero", "cross", 5, "Build your lineup across Tank, Damage and Support roles."),
 ]
 
+# The About tab pairs a short introduction with a gameplay example.
+GAME_ABOUT = {
+    "valorant": (
+        "VALORANT is a tactical shooter where each player picks an Agent with unique abilities. "
+        "Attackers try to plant the Spike at a site, while defenders try to stop the plant or defuse it.",
+        "A site takeover can start with a scouting ability to reveal defenders. Smoke cuts off their sightlines "
+        "while a teammate plants the Spike. The attackers then have to protect it until it detonates.",
+    ),
+    "rocket-league": (
+        "Rocket League puts rocket-powered cars on a football pitch. Players drive up walls, jump and fly "
+        "through the air to send an oversized ball into the opposing goal.",
+        "Boost is limited, so every aerial comes with a choice. In a team match, one player can challenge "
+        "the ball while another rotates back to cover a counterattack. A tied game ends with the next goal in overtime.",
+    ),
+    "league-of-legends": (
+        "League of Legends is a team strategy game played on Summoner's Rift. Each player controls a champion "
+        "and works with four teammates to destroy the enemy Nexus.",
+        "Champions earn gold and experience in three lanes and the jungle. Taking Baron Nashor can help "
+        "a team push its minions past enemy turrets and open a route into the opposing base.",
+    ),
+    "ea-sports-fc": (
+        "EA SPORTS FC is a football simulation where you control a club on the pitch. Choose a formation, "
+        "build attacks through passing and switch defenders to close down space.",
+        "In 1v1, you control the whole side by switching between players. In 2v2, a teammate can make "
+        "a run behind the defence while you time the through ball. The team with more goals wins.",
+    ),
+    "counter-strike-2": (
+        "Counter-Strike 2 is a round-based tactical shooter. On bomb defusal maps, one side tries to plant "
+        "the bomb at one of two sites while the other defends them. The teams switch sides at halftime.",
+        "Money carries over between rounds. A team short on cash can save for rifles and grenades in the next "
+        "round, then use smoke and flashbangs to cross an exposed entrance together.",
+    ),
+    "tekken-8": (
+        "TEKKEN 8 is a one-on-one fighting game set in a 3D arena. Each fighter has a distinct move set, "
+        "and players can sidestep attacks, block strings and punish missed strikes.",
+        "Each fighter can activate Heat once per round to put pressure on a guarding opponent. "
+        "Win the round by knocking out your opponent or having more health when the timer expires.",
+    ),
+    "fortnite": (
+        "In Fortnite Battle Royale, teams land on an island, search for weapons and shields, and fight "
+        "to be the last team standing as the Storm closes in.",
+        "Duos and Squads share supplies and revive downed teammates. In Battle Royale, players can build "
+        "cover on the move. In Zero Build, terrain and existing structures become vital on the way to the next safe zone.",
+    ),
+    "overwatch": (
+        "Overwatch is a team shooter where heroes combine weapons, movement skills and ultimate abilities "
+        "to fight over map objectives. Tanks create space, Damage heroes secure eliminations and Supports keep allies in the fight.",
+        "On Escort maps, attackers move a payload by staying near it while defenders try to stall it. "
+        "On Control maps, teams fight to hold a single point until their progress reaches 100%.",
+    ),
+}
+
 MODES = {
     "fortnite": {2: "Duo", 4: "Squad"},
     "overwatch": {5: "5v5", 6: "6v6"},

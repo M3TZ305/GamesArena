@@ -7,6 +7,7 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from apps.games.models import Game
+from apps.main.services.homepage import get_hero_tournaments
 from . import services
 from .models import Tournament, TournamentRegistration
 
@@ -84,8 +85,7 @@ def discover(request, queryset):
     if not params or (scope == "" and not any(params.values())):
         live_now = events.filter(status="ongoing").order_by("-start_date")[:3]
         closing = groups["open"][1].order_by("registration_end")[:2]
-        slides = list(events.filter(status__in=["open", "ongoing", "closed"]).order_by(
-            "-entered", "-featured", "start_date", "pk")[:3])
+        slides = list(get_hero_tournaments(events.annotate(filled_count=F("filled"))))
     for event in [*page.object_list, *slides]:
         event.mine = host and event.organizer_id == user.pk
         event.cta = "View details"

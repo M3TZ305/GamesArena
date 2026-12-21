@@ -1,6 +1,17 @@
-<section class="ga-box"><h2>{{ team.state }} &middot; {{ team.vacancies }} open</h2>
+<section class="ga-box"><h2>{{ team.state }}{% if team.open %} &middot; {{ team.vacancies }} open{% endif %}</h2>
 <p>{{ team.get_goal_display|default:"Open play" }} &middot; {{ team.platform|default:game.get_platform_display }} &middot; {{ team.skill|default:"Any level" }} &middot; {{ team.language|default:"Any language" }}</p>
-<div class="th-pills">{% for role in team.wanted_roles.all %}{% if captain and can_play %}<a href="?tab=recruit&amp;role={{ role.pk }}">{{ role }}</a>{% else %}<b>{{ role }}</b>{% endif %}{% empty %}Any role{% endfor %}</div>
+<div class="ga-overline">{{ team.role_label }} &middot; {{ team.game }} / {{ team.format_label }}</div>
+<div class="th-pills">
+    {% for role in team.recruitment_roles %}
+        {% if captain and can_play and not locked and team.vacancies > 0 %}
+            <a href="?tab=recruit&amp;role={{ role.pk }}"{% if request.GET.role == role.pk|stringformat:"s" %} aria-current="true"{% endif %}>{{ role }}</a>
+        {% else %}
+            <b>{{ role }}</b>
+        {% endif %}
+    {% empty %}
+        <span>No active roles configured for this game.</span>
+    {% endfor %}
+</div>
 {% if captain %}<a href="{% url 'teams:edit' team.slug %}">Edit requirements</a>
 {% if not locked and team.vacancies %}<form class="ga-actions" method="post" action="{% url 'teams:action' team.slug %}">{% csrf_token %}
 <input type="hidden" name="next" value="{{ request.get_full_path }}"><input name="username" required placeholder="Username" aria-label="Username" maxlength="150"><button class="ga-btn" name="action" value="invite">Invite player</button></form>{% endif %}{% endif %}</section>

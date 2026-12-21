@@ -17,5 +17,5 @@
 <button name="action" value="remove" data-confirm="Remove {{ m.user }} from this team?">Remove player</button></form></details>{% endif %}{% endif %}
 </article>{% endfor %}
 {% for slot in team.seats %}<div class="th-seat th-vacant"><i class="bi bi-plus-circle"></i><h3>{% if team.size >= team.capacity %}Reserve slot{% else %}Open slot{% endif %}</h3>
-{% if captain and not locked %}{% for r in team.wanted_roles.all %}<a href="?tab=recruit&amp;role={{ r.pk }}">Find {{ r }} &rarr;</a>{% empty %}<a href="?tab=recruit">Find a player &rarr;</a>{% endfor %}{% elif team.open %}<a href="?tab=recruit">See requirements</a>{% endif %}</div>{% endfor %}
+{% if captain and not locked %}{% for r in team.recruitment_roles %}<a href="?tab=recruit&amp;role={{ r.pk }}">Find {{ r }} &rarr;</a>{% empty %}<a href="?tab=recruit">Find a player &rarr;</a>{% endfor %}{% elif team.open %}<a href="?tab=recruit">See requirements</a>{% endif %}</div>{% endfor %}
 </div>

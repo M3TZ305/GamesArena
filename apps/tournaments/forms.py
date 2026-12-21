@@ -4,6 +4,7 @@ from django.utils import timezone
 
 from apps.games.forms import ModeFormMixin
 from .models import Tournament
+from .rules import match_rules
 
 
 class TournamentForm(ModeFormMixin, forms.ModelForm):
@@ -31,6 +32,10 @@ class TournamentForm(ModeFormMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["rules"].label = "Additional tournament rules"
+        self.fields["rules"].required = False
+        if self.instance.pk:
+            self.initial["rules"] = self.instance.organizer_rules
         for key in ("mode", "region", "entry_fee"):
             self.fields[key].required = False
         if self.instance.pk:
@@ -55,6 +60,25 @@ class TournamentForm(ModeFormMixin, forms.ModelForm):
                 "check_in_end", "platform", "mode", "region",
             ):
                 self.fields[name].disabled = True
+
+    def rule_options(self):
+        return {
+            str(mode.pk): match_rules(mode.game.slug, mode.team_size)
+            for mode in self.fields["game_mode"].queryset
+        }
+
+    def clean_rules(self):
+        notes = self.cleaned_data["rules"]
+        game = self.cleaned_data.get("game")
+        mode = self.cleaned_data.get("game_mode")
+        if not game:
+            return notes
+        standard = match_rules(game.slug, mode.team_size if mode else game.team_size)
+        if notes.casefold() in {"test", "gg", "rules", "n/a"}:
+            notes = ""
+        if not standard and not notes:
+            raise forms.ValidationError("Specify the match format, winning condition and tie-break for this mode.")
+        return notes or "\n".join(standard)
 
     def clean_registration_end(self):
         end = self.cleaned_data["registration_end"]

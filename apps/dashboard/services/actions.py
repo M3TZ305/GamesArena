@@ -497,6 +497,8 @@ def resolve_match(actor, contest, data):
             entry.lineup.values_list("player_id", flat=True)
         )
 
+    from apps.tournaments.rules import validate_score
+    validate_score(event, contest.stage, data["left_score"], data["right_score"])
     old_score = (contest.left_score, contest.right_score)
     contest.left_score = data["left_score"]
     contest.right_score = data["right_score"]

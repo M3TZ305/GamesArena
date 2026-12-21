@@ -1,5 +1,5 @@
 {% load static %}
   <img src="{% static art %}" alt="{{ art_alt }}" decoding="async"
        {% if variant and not thumbnail %}srcset="{% static art %} {{ variant.0 }}w, {% static variant.1 %} {{ variant.2 }}w"
-       sizes="{% if profile_art %}(max-width: 991px) 94vw, 650px{% elif hero_art %}(max-width: 900px) 94vw, (max-width: 1500px) 52vw, 780px{% else %}(max-width: 600px) 94vw, (max-width: 1000px) 46vw, 390px{% endif %}"{% endif %}
+       sizes="{% if profile_art %}(max-width: 991px) 94vw, 650px{% elif hero_art %}(max-width: 1080px) 94vw, (max-width: 1500px) 52vw, 780px{% else %}(max-width: 600px) 94vw, (max-width: 1000px) 46vw, 390px{% endif %}"{% endif %}
        {% if not hero_art and not profile_art %}loading="lazy"{% endif %}>

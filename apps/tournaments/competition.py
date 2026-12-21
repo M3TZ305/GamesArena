@@ -9,6 +9,7 @@ from apps.moderation.services import (
     ensure_team_allowed,
 )
 from .models import Contest
+from .rules import validate_score
 from apps.notifications.services.events import notify_tournament
 
 
@@ -172,8 +173,8 @@ def decide(event, user, data, files):
         field = forms.IntegerField(min_value=0, max_value=999)
         game.left_score = field.clean(data.get("left"))
         game.right_score = field.clean(data.get("right"))
-        if game.left_score == game.right_score:
-            raise ValidationError("A knockout match needs a winner.")
+    if action in ("report", "resolve", "confirm"):
+        validate_score(event, game.stage, game.left_score, game.right_score)
     if action == "report":
         if files.get("proof"):
             check_image(files["proof"])

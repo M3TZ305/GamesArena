@@ -3,6 +3,7 @@
 {% block arena %}
 
 <div class="cups cup-editor">
+    {{ form.rule_options|json_script:"cup-rule-options" }}
 
     <a class="cup-editor-return"
        href="{% if event %}{{ event.get_absolute_url }}{% else %}{% url 'tournaments:list' %}{% endif %}">
@@ -395,6 +396,7 @@
 
             </div>
 
+            <div class="cup-rules-preview" data-match-rules hidden></div>
             <div class="cup-review-groups" data-review></div>
 
         </fieldset>

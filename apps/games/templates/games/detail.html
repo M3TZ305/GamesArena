@@ -49,17 +49,32 @@
 {% if team.wanted_roles.all %}<p>Looking for {{ team.wanted_roles.all|join:", " }}</p>{% endif %}
 <a href="{{ team.get_absolute_url }}">View roster →</a></article>{% empty %}<p>No matching teams yet.</p>{% endfor %}</div>
 {% elif tab == "info" %}
-<section class="ga-box"><h2>{{ game }} · {{ game.get_category_display }}</h2><p>{{ game.description }}</p>
+<section class="ga-box"><h2>{{ game }} · {{ game.get_category_display }}</h2><p>{{ intro }}</p>
 <div class="ga-row">Platforms <b>{{ game.devices|join:" · " }}</b></div>
 <div class="ga-row">Roles <b>{{ game.roles.all|join:" · "|default:"Open" }}</b></div>
 {% for mode in game.formats %}<div class="ga-row">{{ mode.name }}<b>{{ mode.team_size }} player{{ mode.team_size|pluralize }} per team</b></div>{% endfor %}
-<p>Trending means at least three new teams, published competitions or active entries combined over the past seven days.</p></section>
+{% if gameplay %}<p>{{ gameplay }}</p>{% endif %}
+</section>
 {% else %}
 <section class="ga-box">
 {% if tab == "leaders" %}<h2>Leaderboard</h2><p>Ranked by titles won in completed tournaments.</p>
 {% for team in page %}<a class="ga-row" href="{{ team.get_absolute_url }}">#{{ page.start_index|add:forloop.counter0 }} · {{ team }}<b>{{ team.wins }} titles</b></a>{% empty %}<p>Rankings appear after the first champion is confirmed.</p>{% endfor %}
 {% else %}<h2>{% if tab == "champions" %}Hall of champions{% else %}Tournaments{% endif %}</h2>
-{% for event in page %}<a class="ga-row" href="{{ event.get_absolute_url }}">{{ event }}<small>{{ event.start_date|date:"d M Y" }} · {{ event.format_label }} · {{ event.prize_pool|floatformat:"-2g" }} SAR pool</small>
-{% if event.winner %}<b><i class="bi bi-trophy"></i> {{ event.winner }}</b>{% else %}{{ event.phase }}{% endif %}</a>{% empty %}<p>No results yet.</p>{% endfor %}{% endif %}</section>{% endif %}
+{% for event in page %}
+    {% if tab == "champions" %}
+        <div class="ga-row">
+            <a href="{{ event.get_absolute_url }}">{{ event }}</a>
+            <small>{{ event.start_date|date:"d M Y" }} · {{ event.format_label }} · {{ event.prize_pool|floatformat:"-2g" }} SAR pool</small>
+            <a href="{{ event.winner.get_absolute_url }}"><i class="bi bi-trophy" aria-hidden="true"></i> {{ event.winner }}</a>
+        </div>
+    {% else %}
+        <a class="ga-row" href="{{ event.get_absolute_url }}">
+            {{ event }}
+            <small>{{ event.start_date|date:"d M Y" }} · {{ event.format_label }} · {{ event.prize_pool|floatformat:"-2g" }} SAR pool</small>
+            {% if event.winner %}<b><i class="bi bi-trophy"></i> {{ event.winner }}</b>{% else %}{{ event.phase }}{% endif %}
+        </a>
+    {% endif %}
+{% empty %}<p>No results yet.</p>{% endfor %}
+{% endif %}</section>{% endif %}
 {% include "games/pages.html" %}
 </div>{% endblock %}

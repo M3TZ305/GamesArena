@@ -13,26 +13,19 @@ from django.utils.text import slugify
 from apps.accounts.season_staff import assign_season_hosts
 from apps.matches.season_archive import import_season
 from apps.teams.models import PlayerCard, Team
+from apps.tournaments.rules import match_rules
 from apps.tournaments.models import Tournament
 
-# Circuit, event names, format, standard purse (SAR).
+# Circuit, event names, standard purse (SAR).
 CIRCUITS = {
-    "valorant": ("VALORANT", "Spike Rush|Clutch Point|Radiant|Last Defuse",
-                 "Map veto before each series. Best of three maps, with overtime enabled.", 12000),
-    "fortnite": ("Fortnite", "Storm Surge|Victory Crown|Zero Build|Final Circle",
-                 "Head-to-head survival heats. Placement breaks ties on eliminations.", 9000),
-    "overwatch": ("Overwatch", "Payload|Overtime|Control Point|Push",
-                  "Role queue with two supports, two damage players and a tank. First to three maps.", 10000),
-    "rocket-league": ("Rocket League", "Overdrive|Aerial|Boost|Supersonic",
-                      "Five-minute games with sudden-death overtime. Best of five, best of seven in the final.", 6000),
-    "league-of-legends": ("League of Legends", "Rift|Baron|Dragon Soul|Nexus",
-                          "Tournament draft on Summoner’s Rift. Alternate side selection in a best-of-three series.", 15000),
-    "counter-strike-2": ("CS2", "Overtime|Clutch|Defuse|Pistol Round",
-                         "Map veto followed by MR12 with overtime. Best of three in the final.", 12000),
-    "ea-sports-fc": ("EA SPORTS FC", "Golden Goal|Extra Time|Ultimate XI|Title Race",
-                     "Six-minute halves. Extra time and penalties decide drawn fixtures.", 5000),
-    "tekken-8": ("TEKKEN 8", "Iron Fist|Heat Smash|Perfect Round|Rage Art",
-                 "First to three games. Only the loser may change character between games.", 3000),
+    "valorant": ("VALORANT", "Spike Rush|Clutch Point|Radiant|Last Defuse", 12000),
+    "fortnite": ("Fortnite", "Storm Surge|Victory Crown|Zero Build|Final Circle", 9000),
+    "overwatch": ("Overwatch", "Payload|Overtime|Control Point|Push", 10000),
+    "rocket-league": ("Rocket League", "Overdrive|Aerial|Boost|Supersonic", 6000),
+    "league-of-legends": ("League of Legends", "Rift|Baron|Dragon Soul|Nexus", 15000),
+    "counter-strike-2": ("CS2", "Overtime|Clutch|Defuse|Pistol Round", 12000),
+    "ea-sports-fc": ("EA SPORTS FC", "Golden Goal|Extra Time|Ultimate XI|Title Race", 5000),
+    "tekken-8": ("TEKKEN 8", "Iron Fist|Heat Smash|Perfect Round|Rage Art", 3000),
 }
 STAGES = ("Kickoff", "Invitational", "Open", "Cup", "Showdown", "Challenge", "Masters",
           "Championship", "Trophy", "Finals")
@@ -85,8 +78,7 @@ def create_event(key, teams, start, title, pool, fee, status, *, duration=4, mod
     event.status = status
     event.description = (f"{mode.name} competition for {game} teams across the Gulf. "
                          f"The top three share {pool:,} SAR in virtual prizes. All times are Riyadh local time.")
-    event.rules = (CIRCUITS[game.slug][2] + " Single elimination with a third-place playoff. "
-                   "Captains must check in before the draw. Keep the approved lineup throughout the event.")
+    event.rules = "\n".join(match_rules(game.slug, mode.team_size if mode else game.team_size))
     event.max_teams = 4
     event.region = "gcc"
     event.platform = game.platform
@@ -143,7 +135,7 @@ class Command(BaseCommand):
                 event.status = "ongoing"
                 event.save(update_fields=["status"])
         keys = set(local.values_list("season_key", flat=True))
-        for index, (slug, (game_name, titles, _, base)) in enumerate(CIRCUITS.items()):
+        for index, (slug, (game_name, titles, base)) in enumerate(CIRCUITS.items()):
             teams = list(Team.objects.filter(game__slug=slug, demo_index__isnull=False).select_related(
                 "game", "game_mode", "captain").prefetch_related("roster__user__player_card").order_by("demo_index"))
             if len(teams) != 4 or any(len(t.roster.all()) < t.capacity or

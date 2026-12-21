@@ -1,3 +1,5 @@
+from collections import Counter
+
 from django import forms
 from django.core.paginator import Paginator
 from django.db.models import Count, Exists, F, Max, OuterRef, Prefetch, Q
@@ -21,7 +23,7 @@ class Filters(forms.Form):
     game = forms.ModelChoiceField(Game.objects.filter(is_active=True), to_field_name="slug",
                                   empty_label="All games", required=False)
     mode = forms.ModelChoiceField(GameMode.objects.none(), empty_label="All modes", required=False)
-    role = forms.ModelChoiceField(GameRole.objects.none(), empty_label="Any role", required=False)
+    role = forms.ModelChoiceField(GameRole.objects.none(), empty_label="All roles", required=False)
     platform = forms.ChoiceField(choices=[("", "All platforms")] + Profile.PLATFORMS, required=False)
     region = forms.ChoiceField(choices=[("", "All regions")] + Profile.REGIONS, required=False)
     skill = forms.ChoiceField(choices=[("", "Any level")] + Profile.SKILLS, required=False)
@@ -50,8 +52,31 @@ def teams():
         size=Count("roster", distinct=True), wins=Count("titles", distinct=True),
         has_entry=Exists(active), frozen=Exists(active.filter(lineup__isnull=True)), playing=Exists(active.filter(status="accepted", tournament__status="ongoing")),
         vacancies=Coalesce("game_mode__team_size", "game__team_size") + F("reserve_slots") - F("size")
-    ).order_by("-created_at", "-pk").prefetch_related("wanted_roles", "schedule", Prefetch("roster", queryset=TeamMembership.objects.select_related(
+    ).order_by("-created_at", "-pk").prefetch_related("game__roles", "wanted_roles", "schedule", Prefetch("roster", queryset=TeamMembership.objects.select_related(
         "user__profile", "user__player_card", "role").order_by("joined_at", "pk")))
+
+
+def recruitment_roles(team):
+    """Show captain preferences, or derive coverage from active roles in this lineup."""
+    roles = team.game_roles
+    assigned = Counter(member.role_id for member in team.lineup if member.role_id)
+    covered = [role for role in roles if assigned[role.pk]]
+    if not team.open:
+        return ("Roster roles", covered) if covered else ("Game roles", roles)
+
+    requested = {role.pk for role in team.wanted_roles.all()}
+    preferred = [role for role in roles if role.pk in requested]
+    if preferred:
+        return "Requested roles", preferred
+    if team.size >= team.capacity:
+        return "Reserve coverage", covered or roles
+
+    # A second damage or support player can still fill a starting slot.
+    targets = {}
+    if team.game.slug == "overwatch" and team.capacity in (5, 6):
+        targets = {"Tank": team.capacity - 4, "Damage": 2, "Support": 2}
+    missing = [role for role in roles if assigned[role.pk] < targets.get(role.name, 1)]
+    return ("Suggested roles", missing) if missing else ("Game roles", roles)
 
 
 def decorate(team, user):
@@ -61,6 +86,8 @@ def decorate(team, user):
     team.state = ("Recruiting reserves" if team.open and team.size >= team.capacity else
                   "In tournament" if team.playing else "Competition lineup locked" if team.frozen else
                   "Full roster" if team.vacancies <= 0 else "Recruiting" if team.open else "Not recruiting")
+    team.game_roles = [role for role in team.game.roles.all() if role.is_active]
+    team.role_label, team.recruitment_roles = recruitment_roles(team)
     team.seats = range(max(0, team.vacancies))
     return team
 
@@ -137,7 +164,7 @@ def directory(request, scope):
     if data["mode"]:
         items = items.filter(Q(game_mode=data["mode"]) | Q(game_mode=None, game__team_size=data["mode"].team_size))
     if data["role"]:
-        items = items.filter(wanted_roles=data["role"])
+        items = items.filter(is_recruiting=True, vacancies__gt=0, frozen=False)
     if signed:
         context["checks"] = user.attendance_set.filter(round__current=True, answer="pending",
             round__entry__status="accepted", round__entry__team__members=user,
@@ -158,18 +185,21 @@ def directory(request, scope):
     ranked = scope == "fit" or order == "fit"
     if scope == "fit":
         items = items.filter(game_id__in=profiles).exclude(pk__in=mine.values("pk"))
-    if not ranked:
+    if not ranked and not data["role"]:
         context["page"] = page(request, items)
         items = context["page"].object_list
     results = []
     for team in items:
         decorate(team, user)
+        if data["role"] and data["role"] not in team.recruitment_roles:
+            continue
         if team.game_id in profiles and team.open and not team.mine:
             team.score, team.reasons = compatibility(profiles[team.game_id], team)
         if scope != "fit" or (getattr(team, "score", 0) or 0) > 0:
             results.append(team)
     if ranked:
         results.sort(key=lambda t: -(getattr(t, "score", None) or 0))
+    if ranked or data["role"]:
         context["page"] = page(request, results)
     return context
 

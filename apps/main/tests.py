@@ -48,6 +48,44 @@ class SubmissionTests(TestCase):
         self.assertEqual(static("js/base.js"), "/static/js/base.js")
 
 
+class HeroCarouselTests(TestCase):
+    def test_one_public_tournament_per_game_without_changing_cards(self):
+        host = User.objects.create_user("carousel-host")
+        now = timezone.now()
+
+        def cup(game, status, days, **kwargs):
+            start = now + timedelta(days=days)
+            return Tournament.objects.create(
+                title=f"{game.name} {status} {days}", game=game, organizer=host, status=status,
+                start_date=start, registration_start=start - timedelta(days=2),
+                registration_end=start - timedelta(days=1), **kwargs,
+            )
+
+        games = [Game.objects.create(name=f"Game {i}", team_size=5, category="hero", platform="pc")
+                 for i in range(9)]
+        live = cup(games[0], "ongoing", -1)
+        cup(games[0], "open", 1, featured=True)
+        cup(games[1], "ongoing", -2, is_suspended=True)
+        upcoming = [cup(game, "open", i + 2) for i, game in enumerate(games[1:7])]
+        cup(games[7], "completed", -10)
+        recent = cup(games[7], "completed", -5)
+        cup(games[8], "draft", 3)
+        response = self.client.get(reverse("main:home"))
+        self.assertEqual(response.context["featured_tournaments"], [live, *upcoming, recent])
+        self.assertEqual(len(response.context["upcoming_tournaments"]), 3)
+        self.assertContains(response, 'data-bs-slide-to="7"')
+        self.assertContains(response, "Completed tournament")
+
+        directory = self.client.get(reverse("tournaments:list"))
+        self.assertEqual(directory.context["slides"], response.context["featured_tournaments"])
+        self.assertContains(directory, 'data-bs-slide-to="7"')
+        self.assertContains(directory, 'id="homeHeroToggle"', count=1)
+        self.assertContains(directory, live.get_absolute_url() + "#bracket")
+        self.assertNotContains(directory, 'id="homeIntro"')
+        filtered = self.client.get(reverse("tournaments:list"), {"scope": "ongoing"})
+        self.assertNotContains(filtered, 'id="homeHeroCarousel"')
+
+
 class AboutTests(TestCase):
     def test_guest_and_member_actions(self):
         url = reverse("main:about")

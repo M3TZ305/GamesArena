@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
-from django.db.models import Count, F, Prefetch, Q, Sum
+from django.db.models import Case, Count, F, Prefetch, Q, Sum, When, Window
+from django.db.models.functions import RowNumber
 from django.utils import timezone
 
 from apps.games.hub import compatibility
@@ -116,23 +117,10 @@ def get_featured_games():
     )
 
 
-def get_active_tournaments():
+def _homepage_tournaments():
     return (
         get_public_tournaments()
-        .filter(
-            is_suspended=False,
-            game__is_active=True,
-        )
-        .filter(
-            Q(status=Tournament.Status.ONGOING)
-            | Q(
-                status__in=[
-                    Tournament.Status.OPEN,
-                    Tournament.Status.CLOSED,
-                ],
-                start_date__gte=timezone.now(),
-            )
-        )
+        .filter(is_suspended=False, game__is_active=True)
         .select_related("game", "game_mode")
         .annotate(
             filled_count=Count(
@@ -144,6 +132,33 @@ def get_active_tournaments():
             )
         )
     )
+
+
+def _active_events():
+    return Q(status=Tournament.Status.ONGOING) | Q(
+        status__in=[Tournament.Status.OPEN, Tournament.Status.CLOSED],
+        start_date__gte=timezone.now(),
+    )
+
+
+def get_active_tournaments():
+    return _homepage_tournaments().filter(_active_events())
+
+
+def get_hero_tournaments(events=None):
+    # Rank IDs first so we only load artwork and registration counts for the winners.
+    completed = Q(status=Tournament.Status.COMPLETED)
+    priority = Case(When(status=Tournament.Status.ONGOING, then=0), When(completed, then=2), default=1)
+    ordering = [priority.asc(), Case(When(completed, then="start_date")).desc(),
+                F("featured").desc(), F("start_date").asc(), F("pk").asc()]
+    picks = (
+        Tournament.objects.filter(_active_events() | completed, is_suspended=False, game__is_active=True)
+        .annotate(position=Window(RowNumber(), partition_by=[F("game_id")], order_by=ordering))
+        .filter(position=1).order_by().values("pk")
+    )
+    if events is None:
+        events = _homepage_tournaments()
+    return events.filter(pk__in=picks).order_by(*ordering)
 
 
 def get_recruiting_queryset(user):
@@ -375,7 +390,7 @@ def get_homepage_context(user, selection="", registration_enabled=True):
     ).prefetch_related(Prefetch("prizes", queryset=TournamentPrize.objects.filter(place=1),
                                 to_attr="first_prizes")).order_by("-end_date", "-pk")[:3])
     return {
-        "featured_tournaments": featured,
+        "featured_tournaments": list(get_hero_tournaments()),
         "matches": list(live_matches()),
         "platform_statistics": get_platform_statistics(),
         "featured_games": list(get_featured_games()),

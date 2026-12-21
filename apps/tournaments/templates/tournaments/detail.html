@@ -82,7 +82,29 @@
 {% endif %}
 {% if event.winner %}<h3>Champion &middot; {{ event.winner }}</h3>{% endif %}
 {% if contests %}{% include "tournaments/competition.html" %}{% elif not standings and not draw %}<p>No bracket published. {{ confirmed|length }} of {{ event.max_teams }} slots confirmed.</p><a href="#participants">View teams</a>{% endif %}</section>
-<section data-panel id="rules" class="ga-box"><h2>Rules</h2>{{ event.rules|linebreaks }}</section>
+<section data-panel id="rules" class="ga-box">
+    <div class="ga-overline">{{ game }} &middot; {{ event.format_label }} &middot; {{ event.device }}</div>
+    <h2>Match rules</h2>
+    {% if event.match_rules %}
+        <ol class="cup-match-rules">
+            {% for rule in event.match_rules %}<li>{{ rule }}</li>{% endfor %}
+        </ol>
+    {% endif %}
+    <h3>Entry and competition</h3>
+    <ul class="cup-match-rules">
+        <li>Use the approved lineup of {{ event.capacity }} player{{ event.capacity|pluralize }} per side.
+            {{ event.get_region_display }} &middot; {{ event.get_mode_display }}{% if event.venue %} &middot; {{ event.venue }}{% endif %}.</li>
+        {% if event.check_in_start and event.check_in_end %}
+            <li>Captain check-in runs from {{ event.check_in_start|date:"j M H:i" }} to {{ event.check_in_end|date:"j M H:i" }} (Riyadh).</li>
+        {% endif %}
+        <li>Single elimination with a third-place playoff. The losing semifinalists play for bronze.</li>
+        <li>One captain reports the score. The opposing captain confirms or disputes it. Keep the result screen until review is complete.</li>
+    </ul>
+    {% if event.organizer_rules %}
+        <h3>Organizer conditions</h3>
+        {{ event.organizer_rules|linebreaks }}
+    {% endif %}
+</section>
 <section data-panel id="announcements" class="ga-box"><h2>Announcements</h2>
 {% if owner %}<form method="post" action="{% url 'tournaments:action' event.slug %}" class="ga-fields">{% csrf_token %}<input type="hidden" name="panel" value="announcements"><textarea required maxlength="1500" name="body" aria-label="Announcement" placeholder="Share an update with participants"></textarea><label><input type="checkbox" name="pinned"> Pin to top</label><button class="ga-btn" name="action" value="announce">Publish update</button></form>{% endif %}
 {% for post in event.announcements.all %}<article class="cup-post"><small>{% if post.pinned %}Pinned &middot; {% endif %}{{ post.created_at|date:"d M, H:i" }}</small>{{ post.body|linebreaks|urlize }}

@@ -47,7 +47,7 @@ def detail(request, slug):
     pending = team.requests.filter(status="pending").select_related("user__profile", "user__player_card", "team__game")
     team.saved = user.is_authenticated and team.saved_by.filter(pk=user.pk).exists()
     personal = pending.filter(user_id=user.pk).first()
-    context = {"team": team, "roles": list(team.game.roles.filter(is_active=True)), "personal_list": [personal],
+    context = {"team": team, "roles": team.game_roles, "personal_list": [personal],
                "game": team.game, "tab": tab, "tabs": tabs, "captain": captain,
                "support_email": get_support_email(),
                "member": team.mine, "protected": set(services.active_entries(team).values_list("lineup__player_id", flat=True)), "locked": team.frozen, "next_entry": discovery.upcoming(team).first(),

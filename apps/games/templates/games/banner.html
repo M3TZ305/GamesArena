@@ -11,7 +11,7 @@
     </div>
     <div class="{% if directory %}ga-actions{% else %}ga-hero-actions{% endif %}">
       {% if directory %}<a class="ga-btn" href="{{ game.get_absolute_url }}">Explore {{ game }} <i class="bi bi-arrow-up-right"></i></a>
-      <a href="{% url 'tournaments:list' %}?game={{ game.slug }}">Tournaments →</a>
+      <a class="gx-tournaments" href="{% url 'tournaments:list' %}?game={{ game.slug }}">Browse Tournaments</a>
       {% elif game.is_active %}
       {% if game.slug == "fortnite" %}
       {% for mode in game.modes.all %}{% if mode.is_active %}<a {% if mode.team_size == 2 %}class="ga-btn"{% endif %} href="{% url 'teams:list' %}?scope=open&amp;game={{ game.slug }}&amp;mode={{ mode.pk }}">{% if mode.team_size == 2 %}<i class="bi bi-person-plus" aria-hidden="true"></i> Find a Duo{% else %}<i class="bi bi-people" aria-hidden="true"></i> Squads{% endif %}</a>{% endif %}{% endfor %}

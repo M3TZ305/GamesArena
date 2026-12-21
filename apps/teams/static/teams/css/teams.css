@@ -351,14 +351,14 @@ border:2px solid var(--surface);background:var(--arena-primary-soft);color:var(-
 .th .th-cover:has(>img,>.gx-overwatch-art)::after {content:none}
 .th .th-cover .club-tag {max-width:calc(100% - 162px);overflow:hidden;font-size:clamp(32px,3.6vw,54px);line-height:82px}
 .th .th-brand .ga-crest {width:clamp(72px,8vw,102px);height:auto;aspect-ratio:1}
-.th .pc-hero>img {object-fit:contain;object-position:center;width:52%;height:auto;aspect-ratio:16/9;top:50%;transform:translateY(-50%);border-radius:12px}
+.th .pc-hero>img {object-fit:cover;object-position:center;width:52%;height:100%}
 .th .pc-hero:has(>img)::after {content:none}
 @media(min-width:961px){
  .th .pc-hero:has(>img) {min-height:min(28vw,356px)}
  .th .pc-hero:has(>img)>:not(img) {max-width:47%;overflow-wrap:anywhere}
 }
 @media(max-width:960px){
- .th .pc-hero>img {position:static;transform:none;opacity:1;display:block;width:100%;margin-bottom:18px}
+ .th .pc-hero>img {position:static;opacity:1;display:block;width:100%;height:auto;aspect-ratio:16/9;margin-bottom:18px;border-radius:10px}
 }
 
 /* The toolbar follows the available text column, including split cover layouts. */

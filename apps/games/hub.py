@@ -11,6 +11,7 @@ from apps.teams.models import Team, TeamMembership
 from apps.accounts.models import User
 from apps.tournaments.models import Tournament, TournamentRegistration
 
+from .catalog import GAME_ABOUT
 from .models import Game, PlayerGameProfile
 
 
@@ -190,6 +191,8 @@ def hub(request, game):
                "pool": events.aggregate(total=Sum("prize_pool"))["total"] or 0,
                "events": events.filter(status__in=["open", "ongoing", "closed"])[:4],
                "teams": positions.order_by("-created_at")[:4]}
+    if tab == "info":
+        context["intro"], context["gameplay"] = GAME_ABOUT.get(game.slug, (game.description, ""))
     if tab == "overview":
         context.update(overview(user, game, profile, positions, events))
     if tab == "teams":

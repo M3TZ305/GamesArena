@@ -134,6 +134,31 @@
  .gx .gx-card .gx-meta {margin-bottom:6px}
 }
 
+.gx .gx-reel .gx-copy .ga-actions {gap:12px}
+.gx .gx-reel .gx-copy .gx-tournaments {
+    display:inline-flex;
+    justify-content:center;
+    align-items:center;
+    min-height:44px;
+    padding:12px 20px;
+    border:1px solid #00e5e5;
+    border-radius:8px;
+    background:rgba(7,20,30,.45);
+    color:#f5f7fa;
+    font-size:14px;
+    font-weight:700;
+    text-shadow:none;
+    text-decoration:none;
+    transition:var(--arena-transition);
+}
+.gx .gx-reel .gx-copy .gx-tournaments:is(:hover,:focus-visible) {
+    background:rgba(0,229,229,.15);
+    color:#00e5e5;
+}
+@media (max-width:540px) {
+    .gx .gx-reel .ga-actions > a {width:100%}
+}
+
 .gx .gx-reel .gx-copy {max-width:none;padding-bottom:76px}
 .gx .gx-copy {max-width:none;min-width:0}
 .gx .gx-switch {left:clamp(18px,2.6vw,36px);right:auto;max-width:calc(100% - 40px)}

@@ -1,9 +1,9 @@
 .cups {--edge:var(--arena-border); --accent:var(--tone)}
 .cups [hidden] {display:none!important}
-.cups .cup-top,.cups .cup-facts,.cup-more,.cup-pager {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cups .cup-top,.cups .cup-facts,.cup-more {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .cups .cup-top {justify-content:space-between}
 .cups .cup-top h1,.cup-editor h1 {font-size:clamp(2.1rem,4vw,3.2rem)}
-.cup-reel,.cup-banner {position:relative}
+.cup-banner {position:relative}
 .cup-banner {
     padding:clamp(25px,4vw,54px); margin:22px 0 30px; color:white; border:1px solid var(--edge);
     isolation:isolate; overflow:hidden; border-radius:20px; background:linear-gradient(120deg,#081723,#095563);
@@ -17,10 +17,10 @@
 .cup-facts div {display:grid;gap:4px}
 .cup-facts b {font-size:clamp(1rem,1.8vw,1.42rem);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
 .cup-facts small,.cup-stats small {font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;margin:0}
-.cup-pager,.cup-save {position:absolute;right:20px;bottom:20px}
+.cup-save {position:absolute;right:20px;bottom:20px}
 .cup-save {top:14px;right:14px;bottom:auto}
-.cups :is(.cup-pager,.cup-save) button {color:white;width:42px;height:42px;border-radius:50%;background:#07141edb;border:1px solid #ffffff66}
-.cups .cup-save [aria-pressed=true],.cups .cup-pager button:hover {color:#00e5e5}
+.cups .cup-save button {color:white;width:42px;height:42px;border-radius:50%;background:#07141edb;border:1px solid #ffffff66}
+.cups .cup-save [aria-pressed=true] {color:#00e5e5}
 .cups .ga-tabs {scroll-margin-top:95px;margin-top:18px}
 .cups .ga-tabs a {font-size:.85rem}
 .cups .ga-tabs b {font-size:.74rem;margin-left:3px}
@@ -140,13 +140,12 @@
 .cup-editor fieldset {margin-bottom:24px}
 .cup-editor .ga-field {min-width:0}
 @media (prefers-reduced-motion:no-preference) {
-    .cup-banner[data-slide],.cups [data-panel] {animation:cup-in .35s ease-out}
+    .cups [data-panel] {animation:cup-in .35s ease-out}
     @keyframes cup-in {from {opacity:.45;transform:translateY(5px)}}
 }
 @media(max-width:760px){
     .cup-banner {padding:140px 20px 23px;font-size:.88rem}
     .cups .cup-banner :is(h1,h2) {max-width:100%}
-    .cup-pager {bottom:auto;top:14px;right:14px;gap:5px}
     .cup-stats {grid-template-columns:1fr 1fr}
     .cup-more select {flex:1 1 42%;min-width:0;width:42%}
     .cups .ga-tabs {gap:2px 12px}
@@ -198,7 +197,6 @@
 .cups .cup-banner .cup-facts>div:first-child b {color:var(--gold)}
 .cups .cup-banner .ga-actions {margin-top:18px;gap:16px}
 .cups .cup-banner .cup-kicker {letter-spacing:.04em}
-.cups .cup-reel .cup-banner {margin:0}
 .cups .cup-feed {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px;margin-top:20px}
 .cups .cup-feed .ga-box {margin:0;padding:18px}
 .cups .cup-feed a {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:var(--rule)}
@@ -220,8 +218,6 @@
 .cups .cup-podium a:first-child i {color:var(--gold)}
 @media(max-width:700px){
  .cups .cup-banner {padding:18px}
- .cups .cup-reel .cup-banner {padding-top:64px}
- .cups .cup-reel .cup-pager {top:12px;bottom:auto;right:14px}
  .cups .cup-banner .cup-kicker {padding-right:40px}
  .cups .cup-banner .cup-facts {display:grid;grid-template-columns:1fr 1fr;gap:8px}
  .cups .cup-banner .cup-facts>div:last-child {grid-column:span 2;display:flex;align-items:center;gap:8px}
@@ -534,6 +530,18 @@
     margin-left: auto;
 }
 
+.cup-rules-preview {
+    margin-bottom: 16px;
+    padding: 16px 20px;
+    background: var(--arena-bg);
+    border: var(--rule);
+    border-radius: 12px;
+    font-size: .92rem;
+}
+.cup-match-rules { padding-inline-start: 1.4rem; line-height: 1.6; margin: 12px 0 0; }
+.cup-match-rules li + li { margin-top: 8px; }
+.cup-match-rules li::marker { color: var(--tone); font-weight: 700; }
+
 .cup-review-summary {
     display: flex;
     align-items: center;
@@ -803,10 +811,8 @@
 }
 
 
-.cups .cup-banner,.cups .cup-reel .cup-banner {padding:0;background:#071724}
+.cups .cup-banner {padding:0;background:#071724}
 .cups .cup-copy {padding:clamp(18px,2.5vw,36px);min-width:0;overflow-wrap:anywhere}
 .cups .cup-copy :is(h1,h2) {max-width:none}
-.cups .cup-reel:has(.cup-pager) .cup-copy {padding-bottom:76px}
-.cups .cup-reel .cup-pager {top:auto;bottom:16px;left:clamp(18px,2.5vw,36px);right:auto}
 .cups .cup-copy .cup-kicker {padding-right:0}
 

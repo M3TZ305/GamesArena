@@ -9,53 +9,11 @@
     const all = s => Array.from(root.querySelectorAll(s));
     const one = s => root.querySelector(s);
 
-    let rotation, countdown, listeners;
+    let countdown, listeners;
     function setupDirectory() {
-        clearInterval(rotation);
         clearInterval(countdown);
         listeners?.abort();
         listeners = new AbortController();
-        const slides = all("[data-slide]");
-        if (slides.length > 1) {
-            let current = 0;
-            let paused = true;
-            const control = one("[data-pause]");
-            function shift(step) {
-                current = (
-                    current + step + slides.length
-                ) % slides.length;
-                slides.forEach((slide, index) => {
-                    slide.hidden = current !== index;
-                });
-            }
-            function update() {
-                control.firstChild.className = paused
-                    ? "bi bi-play-fill"
-                    : "bi bi-pause-fill";
-                control.ariaLabel = paused
-                    ? "Play rotation"
-                    : "Pause rotation";
-            }
-            update();
-            control.onclick = () => {
-                paused = !paused;
-                update();
-            };
-            all("[data-step]").forEach(button => {
-                button.onclick = () => {
-                    shift(Number(button.dataset.step));
-                };
-            });
-            rotation = setInterval(() => {
-                if (
-                    !paused &&
-                    !document.hidden &&
-                    !one(".cup-reel").matches(":focus-within, :hover")
-                ) {
-                    shift(1);
-                }
-            }, 8000);
-        }
         const clocks = all("[data-clock]");
         function tick() {
             for (const clock of clocks) {
@@ -201,6 +159,27 @@
     const last = panels.length - 1;
     const progress = one("[data-editor-progress]");
     const data = form.elements;
+    const rulesByMode = JSON.parse(one("#cup-rule-options").textContent);
+
+    function showMatchRules() {
+        const rules = rulesByMode[data.game_mode.value] || [];
+        for (const panel of all("[data-match-rules]")) {
+            panel.hidden = !rules.length;
+            panel.replaceChildren();
+            if (!rules.length) continue;
+
+            const title = document.createElement("strong");
+            title.textContent = data.game_mode.selectedOptions[0].text + " match rules";
+            const list = document.createElement("ol");
+            list.className = "cup-match-rules";
+            for (const rule of rules) {
+                const item = document.createElement("li");
+                item.textContent = rule;
+                list.append(item);
+            }
+            panel.append(title, list);
+        }
+    }
 
     let step = Math.max(
         0,
@@ -834,6 +813,7 @@
     }
 
     function draw() {
+        showMatchRules();
 
         panels.forEach((panel, index) => {
 

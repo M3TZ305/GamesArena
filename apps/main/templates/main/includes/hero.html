@@ -12,6 +12,8 @@
                     <div class="home-hero-content">
                         {% if event.status == "ongoing" %}
                             <span class="home-hero-featured is-live"><i class="bi bi-broadcast"></i> Live tournament</span>
+                        {% elif event.status == "completed" %}
+                            <span class="home-hero-featured"><i class="bi bi-trophy"></i> Completed tournament</span>
                         {% else %}
                             <span class="home-hero-featured">Starts in <time data-countdown datetime="{{ event.start_date|date:'c' }}">{{ event.start_date|timeuntil }}</time></span>
                         {% endif %}
@@ -23,8 +25,15 @@
                             <span><i class="bi bi-controller"></i>{{ event.format_label }}</span>
                         </div>
                         <div class="home-hero-actions">
+                            {% if directory %}
+                                {% include "tournaments/cta.html" with button_class="home-btn-primary" %}
+                                {% if event.cta != "View details" %}
+                                    <a class="home-btn-outline" href="{{ event.get_absolute_url }}">View details <i class="bi bi-arrow-up-right"></i></a>
+                                {% endif %}
+                            {% else %}
                             <a class="home-btn-primary" href="{{ event.get_absolute_url }}">View Tournament <i class="bi bi-arrow-right"></i></a>
                             <a class="home-btn-outline" href="{% url 'tournaments:list' %}">Browse Tournaments</a>
+                            {% endif %}
                         </div>
                     </div>
                 </div>
@@ -44,12 +53,15 @@
         </div>
         {% endif %}
     </div>
+    {% if not directory %}
     <button type="button" class="home-intro-trigger" aria-haspopup="dialog"
             aria-controls="homeIntro" aria-label="Watch intro, 15 seconds" hidden>
         <i class="bi bi-play-circle-fill" aria-hidden="true"></i>
         <span>Watch intro &nbsp;·&nbsp; 0:15</span>
     </button>
+    {% endif %}
 </section>
+{% if not directory %}
 <dialog id="homeIntro" class="home-intro" aria-label="GameArena introduction">
     <button type="button" class="home-intro-close" aria-label="Close intro" autofocus>
         <i class="bi bi-x-lg" aria-hidden="true"></i>
@@ -59,4 +71,5 @@
            data-light="{% static 'main/media/hero-light.mp4' %}"></video>
     <p role="status" hidden>Unable to play the intro. Please close and try again.</p>
 </dialog>
+{% endif %}
 {% endif %}

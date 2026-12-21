@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from apps.arena import check_image, unique_slug
 from gamearena.storage import match_evidence_storage
+from .rules import match_rules
 
 
 class Tournament(models.Model):
@@ -87,6 +88,14 @@ class Tournament(models.Model):
                 raise ValidationError({"check_in_end": "Set both times between registration close and the start."})
         if self.mode == "lan" and not self.venue.strip():
             raise ValidationError({"venue": "Enter the LAN venue."})
+
+    @property
+    def match_rules(self):
+        return match_rules(self.game.slug, self.capacity)
+
+    @property
+    def organizer_rules(self):
+        return "" if self.rules == "\n".join(self.match_rules) else self.rules
 
     @property
     def device(self):

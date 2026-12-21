@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from apps.games.models import Game
 from apps.teams.models import Team
+from apps.tournaments.rules import match_rules
 from apps.tournaments.models import Tournament
 
 
@@ -29,7 +30,7 @@ def populate():
         event = Tournament.objects.create(
             game=game, organizer=host, title=title, featured=i == 0,
             description=f"A regional {game} competition. Build a roster and compete for the title.",
-            rules="Single elimination. Captains must confirm attendance before the draw.",
+            rules="\n".join(match_rules(game.slug, game.team_size)) or "Confirm attendance before the draw.",
             prize_pool=(i + 1) * 2500, max_teams=4, platform=game.platform,
             mode="lan" if i == 3 else "online", venue="Riyadh" if i == 3 else "",
             region=["sa", "gcc", "mena", "sa", "global", "gcc"][i],
