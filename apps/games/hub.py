@@ -8,6 +8,7 @@ from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from apps.teams.models import Team, TeamMembership
+from apps.accounts.models import User
 from apps.tournaments.models import Tournament, TournamentRegistration
 
 from .models import Game, PlayerGameProfile
@@ -202,7 +203,8 @@ def hub(request, game):
             teams.sort(key=lambda t: -(getattr(t, "score", None) or 0))
         context["page"] = page(request, teams)
     if tab == "players" and user.is_authenticated:
-        players = game.players.filter(looking=True, user__is_active=True).exclude(user=user).prefetch_related(
+        players = game.players.filter(looking=True, user__is_active=True).exclude(
+            user__groups__name__in=User.COMPETITION_STAFF).exclude(user=user).prefetch_related(
             "roles").select_related("preferred_mode", "user__profile", "user__player_card").order_by("-updated_at")
         for key in ("platform", "skill", "region"):
             if value := request.GET.get(key):

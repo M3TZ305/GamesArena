@@ -30,4 +30,4 @@
 {% elif opt.can_wait %}<button class="ga-btn" name="action" value="waitlist">Join waitlist ({{ queue_size }})</button>
 {% elif opt.short %}<a href="{{ opt.team.get_absolute_url }}?tab=recruit">Invite players &rarr;</a> &middot; <a href="#participants">Recruit here</a>{% endif %}
 {% endif %}</form></div>
-{% empty %}{% if not personal %}<div class="ga-box">{% if event.accepting %}<p>Captains can enter a roster of {{ event.capacity }} for {{ game }}.</p><a href="#participants">Find or create a team &rarr;</a>{% else %}Registration unavailable.{% endif %}</div>{% endif %}{% endfor %}{% endif %}
+{% empty %}{% if can_play and not owner and not personal %}<div class="ga-box">{% if event.accepting %}<p>Captains can enter a roster of {{ event.capacity }} for {{ game }}.</p><a href="#participants">Find or create a team &rarr;</a>{% else %}Registration unavailable.{% endif %}</div>{% endif %}{% endfor %}{% endif %}

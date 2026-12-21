@@ -100,7 +100,8 @@ def detail(request, slug):
     roster = event.recruiting.annotate(size=Count("members")).filter(
         size__lt=Coalesce("game_mode__team_size", "game__team_size"), is_recruiting=True)
     personal = entries.filter(Q(lineup__player_id=request.user.pk) | Q(team__captain_id=request.user.pk)).distinct().exclude(status="withdrawn") if request.user.is_authenticated else []
-    if request.user.is_authenticated and event.status in {"open", "closed"}:
+    if (request.user.is_authenticated and event.status in {"open", "closed"}
+            and not request.user.competition_staff and request.user.pk != event.organizer_id):
         for team in request.user.led_teams.filter(game=event.game).select_related('game_mode', 'game'):
             if not team.supports(event):
                 continue
@@ -155,10 +156,17 @@ def detail(request, slug):
     steps = ["Registration", "Check-in", "Competition", "Podium"]
     current = {"completed": 3, "ongoing": 2, "closed": 1}.get(event.status, int(event.checking_in))
     event.saved = request.user.is_authenticated and event.bookmarks.filter(user=request.user).exists()
+    pending = []
+    if owner and event.status in ("open", "closed"):
+        pending = list(entries.filter(status="pending").prefetch_related(lineup))
+        for entry in pending:
+            entry.self_review = entry.team.captain_id == request.user.pk or any(
+                seat.player_id == request.user.pk for seat in entry.lineup.all()
+            )
     return render(request, "tournaments/detail.html", {
         "event": event, "game": event.game, "owner": owner, "options": options, "personal": personal,
         "confirmed": entries.filter(status="accepted").prefetch_related(lineup), "recruiting": roster,
-        "pending": entries.filter(status="pending").prefetch_related(lineup) if owner and event.status in ("open", "closed") else [],
+        "pending": pending,
         "checklist": services.checklist(event) if owner else [],
         "can_release": event.check_in_end and event.check_in_end <= now < event.start_date,
         "steps": steps, "current_step": steps[current], "contests": contests, "standings": standings, "draw": draw, "room": room, "analytics": analytics, "can_rate": can_rate,

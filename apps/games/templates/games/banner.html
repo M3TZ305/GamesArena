@@ -15,7 +15,7 @@
       {% elif game.is_active %}
       {% if game.slug == "fortnite" %}
       {% for mode in game.modes.all %}{% if mode.is_active %}<a {% if mode.team_size == 2 %}class="ga-btn"{% endif %} href="{% url 'teams:list' %}?scope=open&amp;game={{ game.slug }}&amp;mode={{ mode.pk }}">{% if mode.team_size == 2 %}Find a Duo partner{% else %}Browse Squads{% endif %}</a>{% endif %}{% endfor %}
-      {% else %}<a class="ga-btn" href="{% url 'teams:create' %}?game={{ game.slug }}">Build your team</a>{% endif %}
+      {% else %}{% if can_play %}<a class="ga-btn" href="{% url 'teams:create' %}?game={{ game.slug }}">Build your team</a>{% endif %}{% endif %}
       <a href="{% url 'games:profile' game.slug %}">{% if profile %}Edit game profile{% else %}Set up game profile{% endif %}</a>
       {% if perms.tournaments.add_tournament %}<a href="{% url 'tournaments:create' %}?game={{ game.slug }}">Host tournament</a>{% endif %}
       {% endif %}

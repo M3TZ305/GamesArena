@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.test import TestCase
 
 from apps.games.models import Game
@@ -37,6 +38,29 @@ class TeamTests(TestCase):
         self.client.force_login(self.other)
         self.client.post(self.url, {"action": "join"})
         self.assertFalse(self.team.requests.filter(status="pending").exists())
+
+    def test_staff_cannot_create_join_or_take_over_an_invitation(self):
+        self.client.post(self.url, {"action": "invite", "username": self.player.username})
+        invite = self.team.requests.get()
+        for role, person in (("Moderator", self.player), ("Organizers", self.other)):
+            person.groups.add(Group.objects.get_or_create(name=role)[0])
+            self.client.force_login(person)
+            self.assertNotContains(self.client.get("/teams/"), 'href="/teams/create/"')
+            self.assertEqual(self.client.get("/teams/create/").status_code, 403)
+            self.assertEqual(self.client.post("/teams/create/", {
+                "name": "New Club", "tag": "CL", "game": self.game.pk,
+            }).status_code, 403)
+            self.assertEqual(self.client.post(self.url, {"action": "join"}).status_code, 403)
+        self.client.force_login(self.player)
+        self.assertEqual(self.client.post(self.url, {"action": "accept", "id": invite.pk}).status_code, 403)
+        self.assertEqual(self.team.members.count(), 1)
+        self.assertEqual(Team.objects.count(), 1)
+
+    def test_duplicate_team_fields_have_friendly_errors(self):
+        page = self.client.post("/teams/create/", {"name": "ORBIT", "tag": "orb", "game": self.game.pk})
+        self.assertContains(page, "This team name is already taken.")
+        self.assertContains(page, "This team tag is already taken.")
+        self.assertNotContains(page, "unique_team_name")
 
     def test_join_and_transfer(self):
         self.client.force_login(self.player)

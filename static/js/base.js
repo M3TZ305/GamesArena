@@ -20,9 +20,7 @@
     function applyTheme(theme) {
         root.dataset.bsTheme = theme;
         const button = document.getElementById("themeToggle");
-        const icon = document.getElementById("themeIcon");
         const dark = theme === "dark";
-        if (icon) icon.className = dark ? "bi bi-sun" : "bi bi-moon-stars";
         if (button) {
             button.title = dark ? "Light Mode" : "Dark Mode";
             button.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");

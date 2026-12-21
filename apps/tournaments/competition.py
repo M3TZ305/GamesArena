@@ -4,6 +4,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 
 from apps.arena import check_image
 from apps.moderation.services import (
+    ensure_not_banned,
     ensure_players_allowed,
     ensure_team_allowed,
 )
@@ -44,12 +45,10 @@ def start(event):
 
     for entry in entries:
         ensure_team_allowed(entry.team)
-        ensure_players_allowed(
-            entry.lineup.values_list(
-                "player_id",
-                flat=True,
-            )
-        )
+        participants = [entry.team.captain_id, *entry.lineup.values_list("player_id", flat=True)]
+        if event.organizer_id in participants:
+            raise ValidationError("The organizer cannot participate in their own tournament.")
+        ensure_players_allowed(participants)
 
     pair(event, len(entries), entries)
 
@@ -122,6 +121,7 @@ def advance(event, stage):
 
 def permissions(game, user, owner):
     captain = user.pk in (game.left.team.captain_id, game.right.team.captain_id)
+    captain = captain and not owner and not user.competition_staff
     game.can_report = captain and not game.reporter_id
     game.can_review = captain and game.reporter_id and user.pk != game.reporter_id and not game.dispute
     game.can_resolve = owner and bool(game.dispute)
@@ -147,7 +147,7 @@ def decide(event, user, data, files):
 
     for entry in (game.left, game.right):
         ensure_team_allowed(entry.team)
-        ensure_players_allowed(
+        ensure_not_banned(
             entry.lineup.values_list(
                 "player_id",
                 flat=True,

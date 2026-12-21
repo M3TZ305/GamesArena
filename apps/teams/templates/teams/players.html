@@ -8,12 +8,12 @@
 <h3>{{ p.game }} &middot; {{ p.preferred_mode.name|default:"Any mode" }}</h3>
 <p>{{ p.platform }} &middot; {{ p.region }} &middot; {{ p.skill }}<br>{{ p.language }} &middot; {{ p.availability }}</p>
 <div class="th-pills">{% for r in p.roles.all %}<b>{{ r }}</b>{% endfor %}</div>
-{% if team %}{% if p.reasons %}<p>Matched on {{ p.reasons|join:", " }}</p>{% endif %}
+{% if can_play and team %}{% if p.reasons %}<p>Matched on {{ p.reasons|join:", " }}</p>{% endif %}
 {% if p.sent %}Pending{% else %}<form action="{% url 'games:invite' game.slug %}" method="post">{% csrf_token %}<input name="team" type="hidden" value="{{ team.pk }}"><input type="hidden" name="origin" value="roster"><input name="profile" type="hidden" value="{{ p.pk }}"><button class="ga-btn">Invite player</button></form>{% endif %}
-{% elif p.options %}<form action="{% url 'games:invite' p.game.slug %}" method="post" class="ga-actions">{% csrf_token %}
+{% elif can_play and p.options %}<form action="{% url 'games:invite' p.game.slug %}" method="post" class="ga-actions">{% csrf_token %}
 <input name="profile" type="hidden" value="{{ p.pk }}"><input type="hidden" name="origin" value="agents">
 <select required aria-label="Team inviting {% player_name p.user p.alias %}" name="team">{% for t in p.options %}<option value="{{ t.pk }}">{{ t }} / {{ t.format_label }}</option>{% endfor %}</select>
 <button class="ga-btn">Invite player</button></form>
-{% else %}<a href="{% url 'teams:create' %}?game={{ p.game.slug }}">Create a team &rarr;</a>{% endif %}</article>
+{% else %}{% if can_play %}<a href="{% url 'teams:create' %}?game={{ p.game.slug }}">Create a team &rarr;</a>{% endif %}{% endif %}</article>
 {% empty %}<p>No matching players. {% if team %}<a href="?tab=recruit">Clear filters</a>{% endif %} <a href="{% url 'games:list' %}">Set up your game profile</a></p>{% endfor %}</div>
 {% include "games/pages.html" with page=players %}

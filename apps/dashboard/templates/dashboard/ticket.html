@@ -1,7 +1,7 @@
 {% extends "dashboard/base.html" %}
 {% block title %}{{ ticket.reference }} | Support{% endblock %}
 {% block content %}
-<a href="{% url 'dashboard:tickets' %}"><i class="bi bi-arrow-left"></i> Support tickets</a>
+<a href="{% url 'dashboard:tickets' %}"><i class="bi bi-arrow-left"></i> {{ ticket_label }}</a>
 <header class="dashboard-page-heading mt-3 text-break">
     <div><h1>{{ ticket.subject }}</h1><p>{{ ticket.reference }} · {{ ticket.get_category_display }}</p></div>
     <strong>{{ ticket.get_status_display }}</strong>

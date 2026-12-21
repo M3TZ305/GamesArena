@@ -1,4 +1,5 @@
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db.models import Q
 from django.db import transaction
 from django.utils import timezone
 
@@ -18,6 +19,7 @@ from apps.moderation.services import (
     issue_warning,
     force_logout,
     ensure_team_allowed,
+    ensure_not_banned,
     ensure_players_allowed,
     send_moderation_notice,
 )
@@ -401,7 +403,11 @@ def tournament_action(actor, action, event, form):
 
         organizer = data["organizer"]
 
-        ensure_players_allowed([organizer.pk])
+        ensure_not_banned([organizer.pk])
+        if event.registrations.filter(status__in=["pending", "accepted", "waitlist"]).filter(
+            Q(team__captain=organizer) | Q(lineup__player=organizer)
+        ).exists():
+            raise ValidationError("A participant cannot organize this tournament.")
 
         if not organizer.has_perm("tournaments.add_tournament"):
             raise ValidationError(
@@ -487,7 +493,7 @@ def resolve_match(actor, contest, data):
 
         ensure_team_allowed(entry.team)
 
-        ensure_players_allowed(
+        ensure_not_banned(
             entry.lineup.values_list("player_id", flat=True)
         )
 

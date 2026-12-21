@@ -10,7 +10,7 @@ from .forms import TicketForm
 from .models import Ticket
 from .services.homepage import get_community_counts, get_homepage_context, visible_tournaments
 from .services.search import get_search_context
-from .services.support import STORAGE_ERRORS, submit_ticket
+from .services.support import STORAGE_ERRORS, submit_ticket, ticket_nav_label
 
 
 @require_GET
@@ -82,7 +82,7 @@ def contact(request):
             messages.success(request, f"Request {item.reference} received. Keep this number. We will reply by email.")
             return redirect("main:contact")
     return render(request, "main/pages/contact.html", {
-        "page_title": "Contact & Support", "form": form,
+        "page_title": "Contact & Support", "form": form, "ticket_label": ticket_nav_label(request.user),
     })
 
 

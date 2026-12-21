@@ -58,6 +58,7 @@
 </section>
 <div class="th-stats pc-numbers"><div><b>{{ card.wins }}</b>Titles</div><div><b>{{ card.games_played }}</b>Tournaments</div><div><b>{{ record.podiums }}</b>Podiums</div></div>
 <nav class="th-tabs" aria-label="Player sections">{% for key,label in tabs %}<a href="?tab={{ key }}{% if preview %}&amp;preview=1{% endif %}" {% if tab == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+{% include "matches/includes/performance.html" %}
 {% if tab == "badges" or tab == "overview" %}
 {% if tab == "badges" and viewer == person %}
 <form class="ga-box" method="post" action="{% url 'teams:customize' %}">{% csrf_token %}

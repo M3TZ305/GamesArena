@@ -54,6 +54,7 @@
 {% endif %}
 </div>
 {% if tab == "overview" %}
+{% include "matches/includes/performance.html" %}
 <div class="th-split"><section class="ga-box"><div class="ga-overline">Team profile</div>
 <h2>{{ team.get_goal_display|default:"Open play" }}</h2><p>{{ team.description|default:"No bio yet." }}</p>
 <div class="ga-row">Captain <b>{% include "teams/identity.html" with player=team.captain %}</b></div>

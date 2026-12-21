@@ -21,8 +21,8 @@
 {% elif owner %}<a class="ga-btn" href="#manage">Manage tournament</a>
 {% elif event.accepting and not user.is_authenticated %}<a class="ga-btn" href="{% url 'accounts:login' %}?next={{ request.path }}%23entry">Sign in to join</a>
 {% elif personal %}<a class="ga-btn" href="#entry">{% if event.checking_in and options %}Check in{% else %}My entry{% endif %}</a>
-{% elif event.accepting and not options %}<a class="ga-btn" href="#participants">Find a team</a>
-{% elif event.accepting %}<a class="ga-btn" href="#entry">{% if options|length == 1 and options.0.short %}Complete roster{% else %}Register team{% endif %}</a>{% endif %}
+{% elif can_play and event.accepting and not options %}<a class="ga-btn" href="#participants">Find a team</a>
+{% elif can_play and event.accepting %}<a class="ga-btn" href="#entry">{% if options|length == 1 and options.0.short %}Complete roster{% else %}Register team{% endif %}</a>{% endif %}
 <button type="button" data-share><i class="bi bi-share"></i> Share</button>
 {% if request.user.pk != event.organizer_id %}
     {% include "includes/report.html" with report_type="Tournament" report_id=event.pk %}
@@ -32,7 +32,7 @@
 {% if event.status != 'cancelled' %}<ol class="cup-steps">{% for step in steps %}<li {% if step == current_step %}aria-current="step"{% endif %}>{{ step }}</li>{% endfor %}</ol>{% endif %}
 <nav class="ga-tabs" data-tabs aria-label="Tournament sections">
 <a href="#overview">Overview</a><a href="#bracket">Competition</a><a href="#participants">Participants ({{ confirmed|length }})</a><a href="#rules">Rules</a><a href="#announcements">Updates ({{ event.announcements.count }})</a>
-{% if room and event.status != "completed" %}<a href="#room">War room</a>{% endif %}{% if personal or options or event.accepting %}<a href="#entry">My entry</a>{% endif %}{% if owner %}<a href="#manage">Manage</a>{% endif %}</nav>
+{% if room and event.status != "completed" %}<a href="#room">War room</a>{% endif %}{% if personal or options or can_play and not owner and event.accepting %}<a href="#entry">My entry</a>{% endif %}{% if owner %}<a href="#manage">Manage</a>{% endif %}</nav>
 <section data-panel id="overview">
 {% if rating %}<div class="ga-box"><h2>Organizer rating</h2>
 {% if rating.total %}<b>{{ rating.avg|floatformat:1 }} / 5</b> · {{ rating.total }} ratings{% else %}No ratings yet.{% endif %}
@@ -67,9 +67,9 @@
 {% for opt in options %}{% if opt.short and opt.team.is_recruiting %}<form class="ga-row" action="{% url 'tournaments:action' event.slug %}" method="post">{% csrf_token %}<input type="hidden" name="team" value="{{ opt.team.pk }}"><input type="hidden" name="panel" value="players">{{ opt.team }}
 {% if opt.listed %}<button name="action" value="stop_recruiting">Remove listing</button>{% else %}<button name="action" value="recruit">List open spots</button>{% endif %}</form>{% endif %}{% endfor %}
 {% for team in recruiting %}<div class="ga-row"><a href="{{ team.get_absolute_url }}">{{ team }} &middot; {{ team.size }}/{{ event.capacity }}</a>
-{% if user.is_authenticated and user not in team.members.all %}<form action="{% url 'teams:action' team.slug %}" method="post">{% csrf_token %}<button name="action" value="join">Request to join</button></form>{% endif %}</div>
+{% if can_play and not owner and user.is_authenticated and user not in team.members.all %}<form action="{% url 'teams:action' team.slug %}" method="post">{% csrf_token %}<button name="action" value="join">Request to join</button></form>{% endif %}</div>
 {% empty %}<p>No teams have listed positions for this event.</p>{% endfor %}
-<div class="ga-actions"><a class="ga-btn" href="{% url 'teams:create' %}?game={{ game.slug }}">Create a team</a><a href="{% url 'teams:list' %}?scope=open&amp;game={{ game.slug }}">All recruiting teams &rarr;</a></div>
+<div class="ga-actions">{% if can_play %}<a class="ga-btn" href="{% url 'teams:create' %}?game={{ game.slug }}">Create a team</a>{% endif %}<a href="{% url 'teams:list' %}?scope=open&amp;game={{ game.slug }}">All recruiting teams &rarr;</a></div>
 {% else %}<p>Recruitment is available during registration.</p>{% endif %}</section>
 <section data-panel id="bracket" class="ga-box"><h2>Bracket</h2>
 {% url 'matches:bracket' event.slug as bracket %}

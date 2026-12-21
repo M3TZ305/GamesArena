@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from apps.games.hub import compatibility
 from apps.games.models import Game, GameMode, GameRole, PlayerGameProfile as Profile
+from apps.accounts.models import User
 from apps.tournaments.models import TournamentRegistration
 from .models import Team, TeamMembership, TeamRequest
 
@@ -180,7 +181,7 @@ def upcoming(team):
 
 def agents(request, team=None):
     players = Profile.objects.filter(looking=True, user__is_active=True, game__is_active=True).exclude(
-        user=request.user).select_related("game", "preferred_mode", "user__profile", "user__player_card").prefetch_related("roles")
+        user__groups__name__in=User.COMPETITION_STAFF).exclude(user=request.user).select_related("game", "preferred_mode", "user__profile", "user__player_card").prefetch_related("roles")
     if team:
         players = players.filter(game=team.game).exclude(user__in=team.members.all()).filter(
             Q(preferred_mode=None) | Q(preferred_mode__team_size=team.capacity))

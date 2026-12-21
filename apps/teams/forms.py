@@ -42,10 +42,18 @@ class TeamForm(ModeFormMixin, forms.ModelForm):
             raise forms.ValidationError("Choose roles from this game only.")
         return roles
 
+    def clean_name(self):
+        name = self.cleaned_data["name"]
+        if Team.objects.filter(name__iexact=name).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("This team name is already taken.")
+        return name
+
     def clean_tag(self):
         tag = self.cleaned_data["tag"].upper()
         if not tag.isalnum() or not 2 <= len(tag) <= 5:
             raise forms.ValidationError("Use 2–5 letters or digits.")
+        if Team.objects.filter(tag__iexact=tag).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("This team tag is already taken.")
         return tag
 
     def clean(self):

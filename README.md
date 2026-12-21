@@ -48,10 +48,13 @@ On a new local SQLite database, run these in order. The season commands require 
 .venv\Scripts\python.exe manage.py seed_community
 .venv\Scripts\python.exe manage.py seed_player_profiles
 .venv\Scripts\python.exe manage.py seed_season
+.venv\Scripts\python.exe manage.py seed_staff
 .venv\Scripts\python.exe manage.py runserver
 ```
 
 Open [GameArena](http://127.0.0.1:8000/). The seeded community has eight games, 32 teams and 136 fictional player profiles. Event dates depend on the run date. Use a fresh database to reproduce this setup. A new installation does not copy a developer's accounts, personal uploads, reports or sessions.
+
+On local DEBUG SQLite, `seed_staff` creates ten organizers and five moderators, then distributes seeded captain-owned events. New login details are written once to an ignored `private_uploads/staff-*.csv` file. Keep it private. Repeating the command preserves passwords and manual assignments.
 
 ### Demo accounts and permissions
 

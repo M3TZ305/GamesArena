@@ -13,7 +13,7 @@
         <span class="home-team-vacancies">{{ team.vacancies }} open position{{ team.vacancies|pluralize }}</span>
         {% if team.wanted_roles.all %}<small>Looking for {{ team.wanted_roles.all|join:", " }}</small>{% endif %}
         {% if show_fit and team.home_fit != None %}<span class="home-team-match">{{ team.home_fit }}% Match</span>{% endif %}
-        {% if team.can_request %}
+        {% if can_play and team.can_request %}
         <form method="post" action="{% url 'teams:action' team.slug %}">
             {% csrf_token %}
             <button class="home-card-button" name="action" value="join">Request to Join</button>

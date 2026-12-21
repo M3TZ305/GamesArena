@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
+from django.contrib.auth.models import Group, Permission
 from django.test import TestCase
 from django.utils import timezone
 
@@ -176,6 +176,29 @@ class TournamentTests(TestCase):
         self.assertEqual(event.contests.count(), 4)
         self.assertEqual(pending.dispute, "Review")
         self.assertEqual((pending.left_score, pending.right_score), (2, 0))
+
+    def test_host_cannot_enter_or_approve_own_team(self):
+        self.act(self.host, "open")
+        team = self.team("Host", self.host)
+        self.assertEqual(self.act(self.host, "register", team=team.pk).status_code, 403)
+        self.assertFalse(self.event.registrations.exists())
+        entry = self.event.registrations.create(team=team, status="pending")
+        self.assertContains(self.client.get(self.url), "You cannot approve your own entry.")
+        self.assertEqual(self.act(self.host, "accept", entry=entry.pk).status_code, 403)
+        entry.refresh_from_db()
+        self.assertEqual(entry.status, "pending")
+
+    def test_role_change_blocks_pending_registration(self):
+        self.act(self.host, "open")
+        captain = self.player("competitor")
+        team = self.team("Club", captain)
+        self.act(captain, "register", team=team.pk)
+        entry = self.event.registrations.get()
+        captain.groups.add(Group.objects.get_or_create(name="Moderator")[0])
+        self.act(self.host, "accept", entry=entry.pk)
+        entry.refresh_from_db()
+        self.assertEqual(entry.status, "pending")
+        self.assertEqual(self.act(captain, "waitlist", team=team.pk).status_code, 403)
 
     def test_lifecycle(self):
         self.assertContains(self.client.get(self.url), "Publish")

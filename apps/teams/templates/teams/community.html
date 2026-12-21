@@ -4,11 +4,11 @@
 <header class="ga-head"><h1>Players<em>.</em></h1>
 {% if user.is_authenticated %}<div class="ga-actions"><a href="{% url 'teams:compare' %}">Compare players</a>
 <a href="?watching=1">My watchlist</a>
-{% if user.player_card.public %}<a class="ga-btn" href="{{ user.player_card.get_absolute_url }}">My card</a>{% else %}
+{% if not user.competition_staff %}{% if user.player_card.public %}<a class="ga-btn" href="{{ user.player_card.get_absolute_url }}">My card</a>{% else %}
 {% if user.player_card %}<a href="{{ user.player_card.get_absolute_url }}?preview=1">Preview as visitor</a>{% endif %}
 <details><summary>Publish my card</summary><form method="post" action="{% url 'teams:visibility' %}" class="ga-box">{% csrf_token %}
 <p>Share your username, gaming name, photos, bio, country, roles, skill, teams and competition history publicly. Signed-in users can see your recruiting preferences for games marked as looking for a team.</p>
-<button name="publish" value="yes" class="ga-btn">Publish</button></form></details>{% endif %}</div>{% endif %}</header>
+<button name="publish" value="yes" class="ga-btn">Publish</button></form></details>{% endif %}{% endif %}</div>{% endif %}</header>
 <form class="th-search">{% if request.GET.watching %}<input type="hidden" name="watching" value="1">{% endif %}<label>Search<input name="q" placeholder="Player or username" value="{{ query }}"></label>
 <label>Game<select name="game"><option value="">All games</option>{% for game in games %}<option value="{{ game.slug }}" {% if selected == game.slug %}selected{% endif %}>{{ game }}</option>{% endfor %}</select></label>
 <button class="ga-btn">Search</button><a href="{% url 'teams:community' %}">Reset</a></form>

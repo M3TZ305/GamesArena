@@ -6,12 +6,12 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
+from apps.matches.services.performance import performance
 from apps.notifications.services.in_app import get_notifications
 from apps.teams.models import TeamRequest
 from apps.tournaments.models import Contest, Tournament
 from apps.tournaments.results import player_record
 from ..permissions import dashboard_role_required
-from ..services.player_matches import recent_matches
 from ..services.reports import recent_reports
 from ..services.statistics import confirmed_entries, get_player_statistics
 from ..services.workspace import metric
@@ -25,6 +25,7 @@ def overview(request):
     user = request.user
     now = timezone.now()
     stats = get_player_statistics(user, now)
+    career = performance(user) if stats["entries"] else None
     entries = confirmed_entries(user).select_related("tournament__game", "tournament__game_mode", "team")
     scheduled = entries.filter(tournament__status__in=["open", "closed"]).order_by("tournament__start_date")
     seats = list(user.appearances.filter(
@@ -82,7 +83,8 @@ def overview(request):
             "suggestions": suggestions.order_by("registration_end", "pk")[:3],
             "saved_teams": saved_teams,
             "saved_events": saved_events,
-            "recent_matches": recent_matches(matches, results, now) if stats["entries"] else [],
+            "performance": career,
+            "recent_matches": career["form"] if career else [],
             "cards": [
                 metric("My teams", stats["teams"], "people", "#my-teams", "Current memberships"),
                 metric("Active tournaments", stats["active_tournaments"], "broadcast", "#my-events", "On the lineup", "green"),

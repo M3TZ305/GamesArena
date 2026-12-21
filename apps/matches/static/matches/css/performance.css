@@ -1,0 +1,34 @@
+.career-panel {
+    margin: 16px 0;
+    padding: clamp(14px, 2vw, 22px);
+    background: var(--arena-surface);
+    color: var(--arena-text);
+    border: 1px solid var(--arena-border);
+    border-radius: 16px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+.career-panel :is(header, .career-line) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+}
+.career-panel header h2 { font-size: 18px; font-weight: 750; margin: 0; }
+.career-panel a, .career-panel summary { color: var(--arena-primary); font-weight: 650; text-decoration: none; }
+.career-panel a:hover { text-decoration: underline; }
+.career-panel dl { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin: 18px 0; }
+.career-panel dt, .career-panel small { display: block; color: var(--arena-muted); font-size: 12px; font-weight: 500; }
+.career-panel dd { margin: 0; font-size: clamp(17px, 2vw, 23px); font-weight: 750; }
+.career-panel dl div:last-child dd { color: var(--arena-primary); }
+.career-panel .career-line { padding: 10px 0; border-top: 1px solid var(--arena-border); }
+.career-form { display: inline-flex; gap: 5px; align-items: center; color: var(--arena-muted); font-size: 12px; }
+.career-form b { padding: 3px 7px; border-radius: 6px; color: var(--arena-danger); background: var(--arena-bg); }
+.career-form b.won { color: var(--arena-success); }
+.career-panel .career-scroll { max-height: 22rem; overflow: auto; margin-top: 10px; }
+.career-scroll a span { color: var(--arena-text); overflow-wrap: anywhere; }
+.career-panel summary { padding: 6px 0; }
+@media (max-width: 760px) {
+    .career-panel dl { grid-template-columns: repeat(3, 1fr); }
+}

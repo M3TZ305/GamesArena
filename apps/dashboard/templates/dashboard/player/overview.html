@@ -25,6 +25,7 @@
 </section>
 
 {% if onboarding %}{% include "dashboard/includes/onboarding.html" %}{% else %}{% include "dashboard/includes/metrics.html" %}{% endif %}
+{% include "matches/includes/performance.html" %}
 {% include "dashboard/includes/player_hub.html" %}
 {% include "dashboard/includes/report_history.html" with hub=True %}
 <div class="row g-4 mt-1">

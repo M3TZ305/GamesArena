@@ -1,0 +1,5 @@
+<button type="button" class="ranking-link{% if podium_button %} podium-points{% endif %}"
+        data-bs-toggle="modal" data-bs-target="#score-{{ row.rank }}"
+        aria-label="Show {{ row.points }} points breakdown for rank {{ row.rank }}">
+    {{ row.points }} {% if podium_button %}<small>PTS</small>{% else %}<i class="bi bi-chevron-right" aria-hidden="true"></i>{% endif %}
+</button>

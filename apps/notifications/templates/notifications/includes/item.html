@@ -11,7 +11,8 @@
 <form method="post" data-notification-ajax action="{% url 'notifications:item_action' n.pk 'open' %}{% querystring %}">{% csrf_token %}
 <button class="notification-title-button">{{ n.title }}</button></form>
 <p>{% if compact %}{{ n.message|truncatechars:110 }}{% else %}{{ n.message }}{% endif %}</p>
-{% if n.active %}
+{% if n.active and not can_play and n.action_kind != "resolve" %}<a href="{{ n.url }}">View details</a>
+{% elif n.active %}
 {% if n.guest %}<form class="notice-decide" method="post" action="{% url 'teams:friendly' n.guest.slug %}">{% csrf_token %}<input type="hidden" name="id" value="{{ n.reference }}"><button name="action" value="accept">Accept</button><button name="action" value="decline">Decline</button></form>
 {% elif n.action_kind == "resolve" %}<a href="{{ n.url }}">Review dispute ↗</a>
 {% else %}<form method="post" class="notice-decide" data-notification-ajax action="{% url 'notifications:item_action' n.pk 'respond' %}{% querystring %}">{% csrf_token %}

@@ -120,6 +120,19 @@ def eligibility(event, team, *, reviewing=False, players=None):
     return checks
 
 
+ENTRY_ERRORS = {
+    "No schedule conflict": "A selected player has a scheduling conflict with another tournament.",
+    "Same game": "Choose a team for this game.",
+    "Matching mode": "Choose a team that supports this tournament mode.",
+    "Complete roster": "Complete your roster before registering.",
+    "Available slot": "No places are available. Check the waiting list.",
+    "No player on another entry": "A selected player is already registered with another team.",
+    "One team per captain": "You already have a team in this tournament.",
+    "Registration open": "Registration is closed.",
+    "No existing entry": "Your team is already registered.",
+}
+
+
 def validate_team(event, team, reviewing=False, reserved=False, selection=None):
     if reviewing:
         players = list(event.registrations.get(team=team).lineup.values_list("player_id", flat=True))
@@ -128,11 +141,12 @@ def validate_team(event, team, reviewing=False, reserved=False, selection=None):
     else:
         players = [m.user_id for m in selection]
     ensure_team_allowed(team)
-    ensure_players_allowed(players)
-
-    failures = [label for label, ok in eligibility(event, team, reviewing=reviewing, players=players) if not ok and not (reserved and label == "Available slot")]
-    if failures:
-        raise ValidationError("Check your entry: " + ", ".join(failures))
+    if event.organizer_id == team.captain_id or event.organizer_id in players:
+        raise ValidationError("The organizer cannot participate in their own tournament.")
+    ensure_players_allowed([team.captain_id, *players])
+    for label, ok in eligibility(event, team, reviewing=reviewing, players=players):
+        if not ok and not (reserved and label == "Available slot"):
+            raise ValidationError(ENTRY_ERRORS[label])
 
 
 def participants(event):
@@ -184,6 +198,8 @@ def act(event_id, user, data, files=None):
         if not team or event.status not in {"open", "closed"}:
             raise PermissionDenied
         if action not in {"withdraw", "stop_recruiting"}:
+            if user.competition_staff or event.organizer_id == user.pk:
+                raise PermissionDenied
             ensure_team_allowed(team)
 
         if action == "checkin":
@@ -308,6 +324,8 @@ def act(event_id, user, data, files=None):
         if not entry or event.status not in {"open", "closed"}:
             raise ValidationError("This entry is no longer available.")
         if action == "accept":
+            if entry.team.captain_id == user.pk or entry.lineup.filter(player=user).exists():
+                raise PermissionDenied
             if event.check_in_end and timezone.now() >= event.check_in_end:
                 raise ValidationError("Check-in has closed.")
             team = Team.objects.select_for_update().get(pk=entry.team_id)

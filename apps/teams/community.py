@@ -2,6 +2,7 @@ from collections import Counter
 from datetime import timedelta
 
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.contrib.auth.models import AnonymousUser
@@ -10,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from apps.matches.services.performance import performance
 from apps.tournaments.results import player_record
 from apps.games.hub import compatibility
 from apps.dashboard.services.platform import get_support_email
@@ -33,7 +35,7 @@ def cards():
 
 
 def directory(request):
-    listing = cards().filter(public=True)
+    listing = cards().filter(public=True).exclude(user__groups__name__in=["Organizers", "Moderator"])
     query = request.GET.get("q", "").strip()[:70]
     slug = request.GET.get("game", "")
     if request.GET.get("watching") and request.user.is_authenticated:
@@ -51,6 +53,8 @@ def directory(request):
 @login_required
 @require_POST
 def visibility(request):
+    if request.user.competition_staff:
+        raise PermissionDenied
     card, _ = PlayerCard.objects.get_or_create(user=request.user)
     card.public = request.POST.get("publish") == "yes"
     card.save(update_fields=["public"])
@@ -137,6 +141,7 @@ def player(request, username):
     pinned = set(card.pinned.values_list("pk", flat=True))
     featured = [e for e in trophies if e.tournament_id in pinned]
     return render(request, "teams/player.html", {
+        "performance": performance(person) if tab == "overview" else None,
         "preview": preview, "viewer": viewer, "pinned": pinned, "trophies": trophies,
         "featured": featured or trophies[:3], "statuses": PlayerCard._meta.get_field("availability").choices,
         "title": card.identity or username, "card": card, "person": person, "tabs": tabs, "tab": tab,

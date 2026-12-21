@@ -212,7 +212,7 @@ class WorkspaceTests(TestCase):
         self.assertEqual(self.page("administrator").context["portfolio"]["overdue"], 0)
 
     def test_onboarding_opens_gaming_profile(self):
-        self.client.force_login(self.mod)
+        self.client.force_login(User.objects.create_user("newplayer", email="new@example.org"))
         page = self.page("player")
         url = reverse("accounts:profile", query={"edit": "gaming"})
         self.assertContains(page, url)
@@ -234,8 +234,8 @@ class WorkspaceTests(TestCase):
         self.assertContains(self.page("moderator"), "Moderation center")
         self.assertContains(self.page("organizer"), "Open cup")
         self.assertRedirects(self.page("index"), reverse("dashboard:organizer"))
-        self.assertContains(self.page("player"), "Player hub")
-        self.assertRedirects(self.page("index"), reverse("dashboard:player"))
+        self.assertEqual(self.page("player").status_code, 403)
+        self.assertRedirects(self.page("index"), reverse("dashboard:organizer"))
         self.page("organizer")
         self.host.groups.remove(Group.objects.get(name="Organizers"))
         self.assertEqual(self.page("organizer").status_code, 403)
@@ -420,6 +420,9 @@ class WorkspaceTests(TestCase):
         self.event.winner = self.team
         self.event.end_date = self.event.start_date + timedelta(hours=2)
         self.event.season_key = "history:test:0"
+        self.event.rules = "Single elimination with a third-place playoff"
+        self.event.max_teams = 4
+        Team.objects.filter(pk=self.team.pk).update(demo_index=1)
         self.event.save()
         self.entry.placement = 1
         self.entry.save()
@@ -427,19 +430,33 @@ class WorkspaceTests(TestCase):
             TournamentRoster.objects.get_or_create(entry=self.entry, player=person, defaults={'approved_at': timezone.now()})
         TournamentPrize.objects.create(tournament=self.event, place=1, amount=900)
         for place in range(2, 5):
-            other = Team.objects.create(name=f"Club {place}", tag=f"C{place}", game=self.game, captain=self.host)
+            other = Team.objects.create(name=f"Club {place}", demo_index=place, tag=f"C{place}", game=self.game, captain=self.host)
             rival = TournamentRegistration.objects.create(
                 team=other, tournament=self.event, status="accepted", placement=place)
+        from django.apps import apps
+        from apps.matches.season_archive import import_season
+        self.assertEqual(import_season(apps), 4)
         self.client.force_login(self.player)
         response = self.page("player")
         public = self.client.get(reverse("teams:player", args=[self.player.username]))
         self.assertEqual(response.context["record"], public.context["record"])
+        personal = self.client.get(reverse("accounts:profile"))
+        club = self.client.get(self.team.get_absolute_url())
+        for page in (response, public, personal, club):
+            self.assertContains(page, "Competitive record")
+            stats = page.context["performance"]
+            self.assertEqual((stats["wins"], stats["losses"], stats["points"]), (2, 0, 125))
+            self.assertEqual(len(stats["history"]), stats["played"])
+            self.assertEqual(stats["games"][0]["rank"], 1)
         self.assertEqual(response.context["record"]["total"], 450)
         self.assertEqual([m["result"] for m in response.context["recent_matches"]], ["Win", "Win"])
         game = Contest.objects.create(tournament=self.event, stage=4, slot=1, left=self.entry,
                                       right=rival, left_score=2, right_score=1)
         self.assertEqual(self.page("player").context["recent_matches"], [])
         game.reviewer = self.host
+        game.save()
+        self.assertEqual(self.page("player").context["recent_matches"], [])
+        game.reporter = self.player
         game.save()
         self.assertEqual(self.page("player").context["recent_matches"][0]["result"], "2 – 1")
 

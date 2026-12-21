@@ -1,11 +1,11 @@
 <div class="ws-split">
 <section id="matches" class="ws-panel"><h2>My matches</h2>
-{% for match in recent_matches %}<a class="ws-line" href="{{ match.tournament.get_absolute_url }}#bracket"><strong>{{ match.left.name }} vs {{ match.right.name }}<small>{{ match.tournament.display_title }} · {{ match.label }}</small></strong>{{ match.result }}</a>
+{% for match in recent_matches %}<a class="ws-line" href="{{ match.tournament.get_absolute_url }}#bracket"><strong>{{ match.left.name }} vs {{ match.right.name }}<small>{{ match.tournament.display_title }} · {{ match.label }}</small></strong>{% if match.archived %}{{ match.result }}{% else %}{{ match.result }} &middot; {{ match.won|yesno:"Win,Loss" }}{% endif %}</a>
 {% empty %}<p class="ws-empty">{% if results %}No match scores recorded. <a href="#progress">View tournament standings</a>{% else %}Final scores will appear here.{% endif %}</p>{% endfor %}</section>
 <section class="ws-panel" id="progress"><h2>Stats & achievements</h2>
-<p>{{ progress.finished }} completed events · {{ progress.wins }} wins · {{ progress.podiums }} podiums</p>
+<p>{{ progress.finished }} completed events · {{ progress.wins }} titles · {{ progress.podiums }} podiums</p>
 {% if record.finished %}
-<div class="ws-between"><span>Event win rate</span><strong>{{ record.rate }}%</strong></div>
+<div class="ws-between"><span>Title rate</span><strong>{{ record.rate }}%</strong></div>
 <div class="ws-between"><span>My virtual prize share</span><strong>{{ record.total|floatformat:"-2g" }} SAR</strong></div>
 {% endif %}
 {% if results %}

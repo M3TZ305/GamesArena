@@ -10,6 +10,12 @@ class GameForm(forms.ModelForm):
         fields = ["name", "category", "platform", "team_size", "cover", "description", "is_active"]
         widgets = {"description": forms.Textarea(attrs={"rows": 4})}
 
+    def clean_name(self):
+        name = self.cleaned_data["name"]
+        if Game.objects.filter(name__iexact=name).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("This game name is already taken.")
+        return name
+
     def clean_team_size(self):
         size = self.cleaned_data["team_size"]
         if self.instance.pk and size != self.instance.team_size and (
@@ -94,6 +100,10 @@ class PlayerForm(forms.ModelForm):
         for name in ("rank", "specialty"):
             self.fields[name].help_text = "Optional. Visible on your public player card."
         account = self.instance.user
+        if account.competition_staff:
+            self.fields["looking"].disabled = True
+            self.initial["looking"] = False
+            self.fields["looking"].help_text = "Recruitment is available to players only."
         if getattr(getattr(account, "profile", None), "gaming_name", "") and getattr(
                 getattr(account, "player_card", None), "public", False):
             # Keep the private in-game alias as a fallback, never overwrite it on a display-name change.

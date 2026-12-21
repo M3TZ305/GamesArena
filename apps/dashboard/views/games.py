@@ -16,6 +16,7 @@ from django.views.decorators.http import (
     require_POST,
 )
 
+from apps.games.catalog import MODES
 from apps.games.models import Game
 
 from ..forms import DashboardGameForm
@@ -121,6 +122,10 @@ def game_edit(request, pk=None):
             with transaction.atomic():
 
                 saved_game = form.save()
+                if not editing:
+                    size = saved_game.team_size
+                    label = MODES.get(saved_game.slug, {}).get(size, f"{size}v{size}")
+                    saved_game.modes.create(team_size=size, name=label)
 
                 record_audit(
                     actor=request.user,

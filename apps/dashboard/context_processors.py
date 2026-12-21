@@ -1,6 +1,7 @@
 from urllib.parse import urlsplit
 
 from django.conf import settings
+from django.utils.functional import SimpleLazyObject
 
 from .services.platform import get_platform_settings
 
@@ -26,9 +27,12 @@ def platform_context(request):
     navigation = {}
     if request.resolver_match and request.resolver_match.namespace == "dashboard":
         from .services.spaces import context
+        from apps.main.services.support import ticket_nav_label
         navigation = context(request)
+        navigation["ticket_label"] = ticket_nav_label(request.user)
     return {
         **navigation,
+        "can_play": SimpleLazyObject(lambda: not request.user.is_authenticated or not request.user.competition_staff),
         "platform_settings": platform,
         "support_email": (
             platform.support_email or settings.SUPPORT_EMAIL

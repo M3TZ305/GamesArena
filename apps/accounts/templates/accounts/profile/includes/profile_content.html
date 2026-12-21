@@ -51,7 +51,7 @@
 
             </button>
 
-            {% if player_card.public %}
+            {% if not competition_staff and player_card.public %}
                 <a href="{% url 'teams:player' person.username %}"
                    class="btn btn-outline-secondary">
 
@@ -67,6 +67,15 @@
 
     <div class="profile-stats">
 
+        {% if competition_staff %}
+        {% for icon,value,label in staff_statistics %}
+        <div class="profile-stat">
+            <i class="bi bi-{{ icon }}"></i>
+            <strong>{{ value }}</strong>
+            <span>{{ label }}</span>
+        </div>
+        {% endfor %}
+        {% else %}
         <div class="profile-stat">
             <i class="bi bi-people"></i>
             <strong>{{ stats.teams }}</strong>
@@ -90,10 +99,13 @@
             <strong>{{ stats.titles }}</strong>
             <span>Titles Won</span>
         </div>
+        {% endif %}
 
     </div>
 
 </div>
+
+{% include "matches/includes/performance.html" %}
 
 <ul class="nav profile-tabs"
     id="profileTabs"
@@ -333,6 +345,10 @@
 
                     <div class="profile-detail">
 
+                        {% if competition_staff %}
+                        <span>Workspace</span>
+                        <a href="{% url 'dashboard:index' %}">Open dashboard</a>
+                        {% else %}
                         <span>Player card</span>
 
                         {% if player_card.public %}
@@ -341,6 +357,7 @@
                             <strong>Private</strong>
                         {% endif %}
 
+                        {% endif %}
                     </div>
 
                 </div>
@@ -479,6 +496,14 @@
 
         <div class="profile-card">
 
+            {% if competition_staff %}
+            <h3>{{ role }} workspace</h3>
+            {% if role == "Organizer" %}
+            <a href="{% url 'dashboard:organizer' %}" class="btn btn-outline-primary">Manage tournaments</a>
+            {% else %}
+            <a href="{% url 'dashboard:moderator' %}" class="btn btn-outline-primary">Open moderation center</a>
+            {% endif %}
+            {% else %}
             <h3>Competitive Profile</h3>
 
             {% if player_card.public %}
@@ -509,6 +534,7 @@
                 Explore Teams
 
             </a>
+            {% endif %}
 
         </div>
 
@@ -575,6 +601,7 @@
 
             </div>
 
+            {% if not competition_staff %}
             <div class="profile-security-row">
 
                 <div class="profile-security-icon">
@@ -602,6 +629,7 @@
                 </button>
 
             </div>
+            {% endif %}
 
         </div>
 

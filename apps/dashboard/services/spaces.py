@@ -28,17 +28,21 @@ def spaces(request):
         available.append("organizer")
     if user.led_teams.exists():
         available.append("captain")
-    available.append("player")
+    if not groups.intersection({"Moderator", "Organizers"}):
+        available.append("player")
     request._spaces = tuple(available)
     return request._spaces
 
 
 def preferred(request):
     allowed = spaces(request)
+    if not allowed:
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied
     last = request.session.get("arena_space")
     if last in allowed:
         return last
-    return "player" if allowed[0] == "captain" else allowed[0]
+    return "player" if allowed[0] == "captain" and "player" in allowed else allowed[0]
 
 
 def context(request):
@@ -52,7 +56,7 @@ def context(request):
         active = name
     elif name in {"ticket", "tickets"}:
         active = preferred(request)
-    elif name == "report":
+    elif name == "report" and "player" in choices:
         active = "player"
     elif name in {"management_list", "management_action", "record"} and moderation_mode(request):
         active = "moderator"

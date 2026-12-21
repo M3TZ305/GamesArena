@@ -1,0 +1,45 @@
+<div class="modal fade ranking-modal" tabindex="-1" aria-hidden="true"
+     id="{% if modal_id %}{{ modal_id }}{% else %}score-{{ row.rank }}{% endif %}"
+     aria-labelledby="ranking-title-{{ row.rank|default:'guide' }}">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="fs-5 mb-0" id="ranking-title-{{ row.rank|default:'guide' }}">
+                    {% if row %}#{{ row.rank }} &middot; Points breakdown{% else %}How ranking works{% endif %}
+                </h2>
+                <button class="ranking-link" type="button" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% if row %}
+                    {% include "matches/includes/identity.html" with entry=row.entry category=category only %}
+                    <dl>
+                        {% for label,count,value,total in row.breakdown %}
+                            <div><dt>{{ label }} <small>{{ count }} &times; {{ value }}</small></dt><dd>{{ total }}</dd></div>
+                        {% endfor %}
+                        <div><dt>Total</dt><dd>{{ row.points }} pts</dd></div>
+                    </dl>
+                    <p>{{ row.wins }} wins &middot; {{ row.losses }} losses &middot; {{ row.titles }} titles</p>
+                    {% if row.archived %}
+                        <p>{{ row.archived }} of {{ row.played }} matches come from archived four-team standings with a third-place playoff.</p>
+                    {% endif %}
+                {% else %}
+                    <p>Each player on the recorded lineup earns the team's full points. Select a score to see the calculation.</p>
+                    <dl>
+                        {% for key,label,value in awards %}
+                            <div><dt>{{ label }}</dt><dd>+{{ value }} pts</dd></div>
+                        {% endfor %}
+                        <div><dt>Match losses</dt><dd>0 pts</dd></div>
+                    </dl>
+                    <p>Recorded matches count after approval, including live events. An open dispute holds that result. Win rate is wins divided by matches.</p>
+                    <p>Archived four-team season cups without match logs include a semifinal and a final or bronze playoff. First place went 2-0, second and third went 1-1, and fourth went 0-2.</p>
+                    <p>Participation counts once per tournament. A recorded finish or completed event check-in also counts when match scores are unavailable. Podium bonuses apply after completion.</p>
+                    <p>Ties use more titles, then more wins, then fewer events. Weekly and monthly cover 7 and 30 days by event end date, or start date for live events or missing end dates.</p>
+                    <p>Rank changes compare with {% if period == "all" %}7 days ago{% else %}the previous period{% endif %}.</p>
+                {% endif %}
+                {% if not row.played %}<p>&mdash; means no match record is available for this selection.</p>{% endif %}
+            </div>
+        </div>
+    </div>
+</div>

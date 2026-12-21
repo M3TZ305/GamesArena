@@ -23,3 +23,9 @@
 - [Competition](../apps/tournaments/competition.py) seeds the bracket from approved teams, validates decisions and advances winners. [Rankings](../apps/matches/services/leaderboard.py) reads results for the public leaderboard.
 - Match evidence is restricted to participating captains, the authorized host and authorized reviewers. Private uploads must stay outside public file hosting.
 - SQLite supports the classroom demo. Test concurrent registration on a database with row locking before production use.
+
+## Match records and rankings
+
+Run `python manage.py migrate` on an existing season database. The matches migration imports eligible four-team demo brackets into `ArchivedMatch`. New demo seasons use the same import. Archive rows store the round and the winning and losing registrations. Numeric scores and human approvals belong to actual contests. Any contest in a tournament supersedes its entire archive, including while a dispute is pending.
+
+[Player and team records](../apps/matches/services/performance.py) use the same scoring rules as the leaderboard. Each registered lineup earns 10 points per approved or archived win, 5 for participating once per event, and 100, 60 or 30 for a completed podium finish. Win rate uses matches. Title rate uses completed tournaments. Points, rates and positions are recalculated on page load. Private players see their own statistics without a public rank.

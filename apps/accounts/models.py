@@ -6,8 +6,13 @@ from django.utils.crypto import salted_hmac
 
 
 class User(AbstractUser):
+    COMPETITION_STAFF = ("Moderator", "Organizers")
     email = models.EmailField(unique=True)
     session_version = models.PositiveBigIntegerField(default=0)
+
+    @property
+    def competition_staff(self):
+        return self.groups.filter(name__in=self.COMPETITION_STAFF).exists()
 
     def _get_session_auth_hash(self, secret=None):
         if self.session_version == 0:

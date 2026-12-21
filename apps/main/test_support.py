@@ -28,6 +28,27 @@ class SupportTests(TestCase):
         cls.contact = reverse("main:contact")
         cls.data = {"subject": "Team access", "message": "Cannot open my team.", "category": "general"}
 
+    def test_ticket_navigation_follows_access_and_ownership(self):
+        tickets = reverse("dashboard:tickets")
+        for user, label in ((self.admin, "Support Management"), (self.mod, "Support Tickets")):
+            self.client.force_login(user)
+            self.assertContains(self.client.get(tickets), f"<span>{label}</span>")
+            self.assertContains(self.client.get(self.contact), label)
+
+        self.other.groups.add(Group.objects.get_or_create(name="Organizers")[0])
+        self.other.user_permissions.add(Permission.objects.get(
+            content_type__app_label="tournaments", codename="add_tournament"))
+        for user, space in ((self.player, "player"), (self.other, "organizer")):
+            self.client.force_login(user)
+            dashboard = reverse("dashboard:" + space)
+            self.assertNotContains(self.client.get(dashboard), f'href="{tickets}"')
+            self.assertNotContains(self.client.get(self.contact), f'href="{tickets}"')
+            self.assertEqual(self.client.post(self.contact, self.data).status_code, 302)
+            self.assertContains(self.client.get(dashboard), "<span>My Tickets</span>")
+            self.assertContains(self.client.get(self.contact), "My Tickets")
+            self.assertContains(self.client.get(tickets), "<h1>My Tickets</h1>")
+            self.assertEqual(self.client.get(tickets).context["page_obj"].paginator.count, 1)
+
     def test_information_pages(self):
         self.assertRedirects(self.client.get(reverse("main:support")), self.contact)
         for name in ("terms", "privacy"):

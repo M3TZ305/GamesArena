@@ -35,4 +35,6 @@
 <a class="dashboard-nav-link" href="{% url 'dashboard:player' %}#saved"><i class="bi bi-bookmark"></i><span>Saved items</span></a>
 <a class="dashboard-nav-link {% if active_page == 'my-reports' %}active{% endif %}" href="{% url 'dashboard:report' %}"><i class="bi bi-chat-square-text"></i><span>My reports</span></a>
 {% endif %}
-<a class="dashboard-nav-link {% if active_page == 'support' %}active{% endif %}" href="{% url 'dashboard:tickets' %}"><i class="bi bi-headset"></i><span>Support tickets</span></a>
+{% if ticket_label %}
+<a class="dashboard-nav-link {% if active_page == 'support' %}active{% endif %}" href="{% url 'dashboard:tickets' %}"><i class="bi bi-headset"></i><span>{{ ticket_label }}</span></a>
+{% endif %}

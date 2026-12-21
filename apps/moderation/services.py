@@ -327,6 +327,13 @@ def ensure_team_allowed(team):
 
 
 def ensure_players_allowed(player_ids):
+    ids = tuple(player_ids)
+    if User.objects.filter(pk__in=ids, groups__name__in=User.COMPETITION_STAFF).exists():
+        raise ValidationError("Organizers and moderators cannot participate as players.")
+    ensure_not_banned(ids)
+
+
+def ensure_not_banned(player_ids):
     if UserBan.objects.active().filter(
         user_id__in=player_ids
     ).exists():

@@ -3,7 +3,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
@@ -11,6 +11,7 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from apps.matches.services.performance import performance
 from apps.games.models import Game
 from apps.moderation.models import TeamBan
 from apps.moderation.services import active_team_ban
@@ -114,12 +115,16 @@ def detail(request, slug):
             context["page"] = discovery.page(request, readiness.opportunities(team), 4 if tab == "events" else 1)
             for event in context["page"].object_list:
                 readiness.assess(event, team)
+    if tab == "overview":
+        context["performance"] = performance(team, team=True)
     return render(request, "teams/detail.html", context)
 
 
 @login_required
 @transaction.atomic
 def edit(request, slug=None):
+    if request.user.competition_staff:
+        raise PermissionDenied
     team = get_object_or_404(Team.objects.select_for_update(), slug=slug, captain=request.user) if slug else None
     if team and active_team_ban(team):
         messages.error(request, "This team is suspended.")
@@ -204,6 +209,8 @@ def opponents(team):
 @require_POST
 @transaction.atomic
 def friendly(request, slug):
+    if request.user.competition_staff and request.POST.get("action") not in {"decline", "cancel"}:
+        raise PermissionDenied
     team = get_object_or_404(Team.objects.select_for_update(), slug=slug, captain=request.user)
     if active_team_ban(team):
         messages.error(request, "This team is suspended.")

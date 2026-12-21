@@ -1,0 +1,50 @@
+{% load static %}
+{% if performance %}
+<link rel="stylesheet" href="{% static 'matches/css/performance.css' %}">
+{% with p=performance %}
+<section class="career-panel" aria-label="Competitive record">
+    <header>
+        <h2>Competitive record</h2>
+        <a href="{% url 'matches:leaderboard' %}?category={{ p.category }}">
+            {% if p.rank %}Overall #{{ p.rank }}{% else %}Leaderboard{% endif %} &nearr;
+        </a>
+    </header>
+    <dl>
+        <div><dt>Matches</dt><dd>{{ p.played }}</dd></div>
+        <div><dt>Wins</dt><dd>{{ p.wins }}</dd></div>
+        <div><dt>Losses</dt><dd>{{ p.losses }}</dd></div>
+        <div><dt>Win rate</dt><dd>{% if p.played %}{{ p.win_rate|floatformat:"-1" }}%{% else %}&mdash;{% endif %}</dd></div>
+        <div><dt>Titles</dt><dd>{{ p.titles }}</dd></div>
+        <div><dt>Points</dt><dd>{{ p.points }}</dd></div>
+    </dl>
+    <div class="career-line">
+        <span>{{ p.events }} ranked event{{ p.events|pluralize }} &middot; {{ p.titles }} gold &middot; {{ p.silver }} silver &middot; {{ p.bronze }} bronze</span>
+        {% if p.form %}<span class="career-form">Latest first
+            {% for match in p.form %}<b class="{% if match.won %}won{% endif %}" title="{{ match.won|yesno:'Win,Loss' }} vs {{ match.opponent }}">{{ match.won|yesno:"W,L" }}</b>{% endfor %}
+        </span>{% endif %}
+    </div>
+    {% for game in p.games %}
+    <a class="career-line" href="{% url 'matches:leaderboard' %}?category={{ p.category }}&amp;game={{ game.game.slug }}">
+        <strong>{{ game.game.name }} {% if game.rank %}#{{ game.rank }}{% endif %}</strong>
+        <span>{{ game.wins }} W &middot; {{ game.losses }} L &middot; {{ game.points }} pts &nearr;</span>
+    </a>
+    {% endfor %}
+    {% if p.history %}
+    <details>
+        <summary>Match history ({{ p.played }})</summary>
+        {% if p.archived %}<small>Archive results follow the original season bracket. No numeric scores were recorded.</small>{% endif %}
+        <div class="career-scroll" tabindex="0" aria-label="Match history">
+        {% for m in p.history %}
+            <a class="career-line" href="{{ m.tournament.get_absolute_url }}#bracket">
+                <span>{{ m.left.name }} vs {{ m.right.name }}
+                    <small>{{ m.tournament.start_date|date:"j M Y" }} &middot; {{ m.tournament.display_title }} &middot; {{ m.label }}</small>
+                </span>
+                <strong>{% if m.archived %}Archive{% else %}{{ m.result }}{% endif %} &middot; {{ m.won|yesno:"Win,Loss" }}</strong>
+            </a>
+        {% endfor %}
+        </div>
+    </details>
+    {% endif %}
+</section>
+{% endwith %}
+{% endif %}

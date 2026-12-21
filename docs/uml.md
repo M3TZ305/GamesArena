@@ -1,6 +1,6 @@
 # GameArena · UML class diagrams
 
-The ten diagrams cover all 36 project models. A class with no attributes in a diagram is a reference to a class defined in another section or to Django Auth. Click a model name in the index to inspect its Python source.
+The ten diagrams cover all 37 project models. A class with no attributes in a diagram is a reference to a class defined in another section or to Django Auth. Click a model name in the index to inspect its Python source.
 
 Each association points from the declaring model to its target. Multiplicity at the arrowhead gives the number of targets per source. PK marks a primary key. Nullable fields allow SQL NULL. Form blank values are a separate Django validation rule. Inherited User fields are included. Automatically generated join tables and reverse accessors are omitted.
 
@@ -12,7 +12,7 @@ Each association points from the declaring model to its target. Multiplicity at 
 | [Community and careers](#community-and-careers) | [PlayerCard](../apps/teams/models.py), [CareerEvent](../apps/teams/models.py), [TeamActivity](../apps/teams/models.py), [Friendly](../apps/teams/models.py) |
 | [Registration and attendance](#registration-and-attendance) | [TournamentRegistration](../apps/tournaments/models.py), [TournamentRoster](../apps/teams/models.py), [TeamReadiness](../apps/teams/models.py), [Attendance](../apps/teams/models.py) |
 | [Tournament rules and awards](#tournament-rules-and-awards) | [Tournament](../apps/tournaments/models.py), [TournamentPrize](../apps/tournaments/models.py), [TournamentAnnouncement](../apps/tournaments/models.py) |
-| [Matches and engagement](#matches-and-engagement) | [Contest](../apps/tournaments/models.py), [TournamentRating](../apps/tournaments/models.py), [TournamentBookmark](../apps/tournaments/models.py) |
+| [Matches and engagement](#matches-and-engagement) | [Contest](../apps/tournaments/models.py), [ArchivedMatch](../apps/matches/models.py), [TournamentRating](../apps/tournaments/models.py), [TournamentBookmark](../apps/tournaments/models.py) |
 | [Inbox](#inbox) | [Notification](../apps/notifications/models.py), [NotificationPreference](../apps/notifications/models.py), [ReminderDelivery](../apps/notifications/models.py) |
 | [Operations](#operations) | [AuditLog](../apps/dashboard/models.py), [PlatformSettings](../apps/dashboard/models.py), [Report](../apps/dashboard/models.py) |
 | [Moderation](#moderation) | [UserBan](../apps/moderation/models.py), [TeamBan](../apps/moderation/models.py), [Warning](../apps/moderation/models.py) |
@@ -372,6 +372,14 @@ TournamentAnnouncement "0..*" --> "1" Tournament : tournament
 ```mermaid
 classDiagram
 direction LR
+class ArchivedMatch {
+    +id BigAutoField PK
+    +tournament ForeignKey
+    +stage PositiveSmallIntegerField
+    +slot PositiveSmallIntegerField
+    +winner ForeignKey
+    +loser ForeignKey
+}
 class Contest {
     +id BigAutoField PK
     +tournament ForeignKey
@@ -397,6 +405,9 @@ class TournamentBookmark {
     +tournament ForeignKey
     +user ForeignKey
 }
+ArchivedMatch "0..*" --> "1" Tournament : tournament
+ArchivedMatch "0..*" --> "1" TournamentRegistration : winner
+ArchivedMatch "0..*" --> "1" TournamentRegistration : loser
 Contest "0..*" --> "1" Tournament : tournament
 Contest "0..*" --> "1" TournamentRegistration : left
 Contest "0..*" --> "1" TournamentRegistration : right

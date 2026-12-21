@@ -24,6 +24,19 @@ def review_scope(user):
     return None
 
 
+def ticket_nav_label(user):
+    if not user.is_authenticated or not user.is_active:
+        return None
+    role = review_scope(user)
+    if role == "administrator":
+        return "Support Management"
+    if role == "moderator":
+        return "Support Tickets"
+    if Ticket.objects.filter(owner=user).exists():
+        return "My Tickets"
+    return None
+
+
 def accessible_tickets(user):
     tickets = Ticket.objects.all()
     role = review_scope(user)

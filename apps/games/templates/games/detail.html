@@ -34,7 +34,7 @@
 {% for event in events %}<a class="ga-row" href="{{ event.get_absolute_url }}">{{ event }}<small>{{ event.phase }} · {{ event.start_date|date:"d M" }}</small></a>{% empty %}<p>No competitions scheduled yet.</p>{% endfor %}
 <a href="{% url 'tournaments:list' %}?game={{ game.slug }}">Browse tournaments →</a></section>
 <section class="ga-box"><h2>Open rosters</h2>
-{% for team in teams %}<a class="ga-row" href="{{ team.get_absolute_url }}">{{ team }}<small>{{ team.format_label }} · {{ team.size }}/{{ team.roster_limit }}</small></a>{% empty %}<p>No open spots right now. <a href="{% url 'teams:create' %}?game={{ game.slug }}">Build your team &rarr;</a></p>{% endfor %}
+{% for team in teams %}<a class="ga-row" href="{{ team.get_absolute_url }}">{{ team }}<small>{{ team.format_label }} · {{ team.size }}/{{ team.roster_limit }}</small></a>{% empty %}<p>No open spots right now. {% if can_play %}<a href="{% url 'teams:create' %}?game={{ game.slug }}">Build your team &rarr;</a>{% endif %}</p>{% endfor %}
 <a href="?tab=teams&amp;open=1#game-hub">Find a team →</a></section></div>
 {% elif tab == "players" %}
 {% include "games/players.html" %}

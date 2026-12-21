@@ -28,7 +28,7 @@ def locked(team, player_id=None):
 
 def check_space(team, player):
     ensure_team_allowed(team)
-    ensure_players_allowed([player.pk])
+    ensure_players_allowed([team.captain_id, player.pk])
 
     if not team.game.is_active:
         raise ValidationError("This game is archived.")
@@ -40,6 +40,8 @@ def check_space(team, player):
 
 @transaction.atomic
 def act(team_id, actor, action, data):
+    if action not in {"save", "unsave", "cancel", "decline", "leave", "transfer", "remove"} and actor.competition_staff:
+        raise PermissionDenied
     # Acquire the SQLite write lock before reading the last available seat.
     if connection.vendor == "sqlite" and action == "accept":
         Team.objects.filter(pk=team_id).update(is_recruiting=F("is_recruiting"))

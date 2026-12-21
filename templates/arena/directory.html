@@ -7,7 +7,7 @@
     <p>{% if section == 'games' %}Pick a title to explore its teams and tournaments.{% elif section == 'teams' %}Find an open spot or build your own roster.{% else %}Find your next competition. All times are in Riyadh (UTC+3).{% endif %}</p>
   </div>
   {% if section == "games" and perms.games.add_game %}<a class="ga-btn" href="{% url 'games:create' %}">+ Add game</a>
-  {% elif section == "teams" %}<a class="ga-btn" href="{% url 'teams:create' %}">+ Create team</a>
+  {% elif section == "teams" %}{% if can_play %}<a class="ga-btn" href="{% url 'teams:create' %}">+ Create team</a>{% endif %}
   {% elif section == "tournaments" and perms.tournaments.add_tournament %}<a class="ga-btn" href="{% url 'tournaments:create' %}">+ Create tournament</a>
   {% elif section == "tournaments" %}<a class="ga-btn ghost" href="{% url 'teams:list' %}">Find a team →</a>{% endif %}
 </header>
@@ -88,7 +88,7 @@
     {% elif section == "tournaments" and request.GET.scope == "mine" %}<h2>No current entries found</h2><p>Active competitions your team has entered appear here.</p>
     {% else %}<h2>No {{ section }} found</h2>{% endif %}
     {% if request.GET %}<a href="{{ request.path }}">Clear filters →</a>
-    {% elif section == "teams" %}<a href="{% url 'teams:create' %}">Build the first roster →</a>
+    {% elif section == "teams" %}{% if can_play %}<a href="{% url 'teams:create' %}">Build the first roster →</a>{% endif %}
     {% elif section == "tournaments" and not perms.tournaments.add_tournament %}<p>Organizers publish events here. Get your roster ready while you wait.</p><a href="{% url 'teams:list' %}">Explore teams →</a>
     {% else %}<p>Published {{ section }} will appear here.</p>{% endif %}
   </div>

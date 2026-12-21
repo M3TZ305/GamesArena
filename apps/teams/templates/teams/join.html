@@ -1,2 +1,2 @@
-{% if user.is_authenticated %}<form method="post" action="{% url 'teams:action' team.slug %}">{% csrf_token %}<button name="action" class="ga-btn" value="join">Request to join</button></form>
-{% else %}<a href="{% url 'accounts:login' %}?next={{ team.get_absolute_url }}">Sign in to join</a>{% endif %}
+{% if can_play and user.is_authenticated %}<form method="post" action="{% url 'teams:action' team.slug %}">{% csrf_token %}<button name="action" class="ga-btn" value="join">Request to join</button></form>
+{% elif not user.is_authenticated %}<a href="{% url 'accounts:login' %}?next={{ team.get_absolute_url }}">Sign in to join</a>{% endif %}

@@ -1,8 +1,8 @@
 {% extends "dashboard/base.html" %}
-{% block title %}Support tickets | GameArena{% endblock %}
+{% block title %}{{ ticket_label|default:"My Tickets" }} | GameArena{% endblock %}
 {% block content %}
 <header class="dashboard-page-heading">
-    <div><h1>Support tickets</h1><p>{{ page_obj.paginator.count }} request{{ page_obj.paginator.count|pluralize }} · {% if reviewer == "moderator" %}General support and your requests{% elif reviewer %}All categories{% else %}Your requests{% endif %}</p></div>
+    <div><h1>{{ ticket_label|default:"My Tickets" }}</h1><p>{{ page_obj.paginator.count }} request{{ page_obj.paginator.count|pluralize }} · {% if reviewer == "moderator" %}General support and your requests{% elif reviewer %}All categories{% else %}Your requests{% endif %}</p></div>
     <a class="btn btn-primary" href="{% url 'main:contact' %}">New request</a>
 </header>
 <form method="get" class="ws-filters mb-3">

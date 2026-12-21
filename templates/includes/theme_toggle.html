@@ -1,0 +1,15 @@
+<button class="icon-button theme-eclipse" id="themeToggle" type="button" aria-label="Switch theme">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <defs>
+            <mask id="theme-eclipse-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+                <rect width="24" height="24" fill="white"/>
+                <circle class="eclipse-shadow" cx="16" cy="8" r="8" fill="black"/>
+            </mask>
+        </defs>
+        <g mask="url(#theme-eclipse-mask)">
+            <circle class="eclipse-disc" cx="12" cy="12" r="9" fill="currentColor"/>
+        </g>
+        <path class="eclipse-rays" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+              d="M12 1.5v2 M12 20.5v2 M1.5 12h2 M20.5 12h2 M4.58 4.58 6 6 M18 18l1.42 1.42 M4.58 19.42 6 18 M18 6l1.42-1.42"/>
+    </svg>
+</button>

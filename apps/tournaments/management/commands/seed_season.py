@@ -3,12 +3,15 @@ from datetime import timedelta
 from random import Random
 from time import sleep
 
+from django.apps import apps
 from django.conf import settings
 from django.core.management import BaseCommand, CommandError
 from django.db import connection, transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
+from apps.accounts.season_staff import assign_season_hosts
+from apps.matches.season_archive import import_season
 from apps.teams.models import PlayerCard, Team
 from apps.tournaments.models import Tournament
 
@@ -198,6 +201,8 @@ class Command(BaseCommand):
                                      "open", mode=mode)
                 if event.accepting and mode.team_size == teams[0].capacity:
                     enroll(event, teams[:1+index%3], now-timedelta(hours=1))
+        import_season(apps)
+        assign_season_hosts()
         self.stdout.write(f"Season synchronized: {local.count()} events.")
 
     def history(self, teams, index, name, names, base, anchor):

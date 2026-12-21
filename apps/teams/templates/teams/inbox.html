@@ -15,7 +15,7 @@
         <input type="hidden" name="source" value="inbox"><input type="hidden" name="next" value="{{ request.get_full_path }}">
         <input type="hidden" name="id" value="{{ entry.pk }}">
         {% if entry.kind == "invite" and entry.user_id == user.pk or entry.kind == "join" and entry.team.captain_id == user.pk %}
-          <button class="ga-btn" name="action" value="accept">Accept</button>
+          {% if can_play %}<button class="ga-btn" name="action" value="accept">Accept</button>{% endif %}
           <button name="action" value="decline" data-confirm="Decline this request?">Decline</button>
         {% else %}
           <button name="action" value="cancel" data-confirm="Cancel this request?">Cancel</button>

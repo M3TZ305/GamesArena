@@ -1,6 +1,6 @@
 {% extends "teams/base.html" %}
 {% block hub %}
-<header class="ga-head"><h1>Teams<em>.</em></h1><div class="ga-actions"><a class="ga-btn" href="{% url 'teams:create' %}"><i class="bi bi-plus-lg"></i> Build your team</a></div></header>
+<header class="ga-head"><h1>Teams<em>.</em></h1><div class="ga-actions">{% if can_play %}<a class="ga-btn" href="{% url 'teams:create' %}"><i class="bi bi-plus-lg"></i> Build your team</a>{% endif %}</div></header>
 <nav class="th-tabs th-directory" aria-label="Team directory">
     {% for key,label in tabs %}
     <a href="{% url 'teams:list' %}{% if key %}?scope={{ key }}{% endif %}"
@@ -49,6 +49,6 @@
 <div class="ga-actions utility"><a href="{% url 'teams:compare_teams' %}">Compare teams</a><a href="{% url 'teams:community' %}">Players &rarr;</a></div><div class="ga-line"><h2>{{ page.paginator.count }} team{{ page.paginator.count|pluralize }}</h2><span></span></div>
 <div class="th-grid">{% for team in page %}{% include "teams/card.html" with game=team.game %}
 {% empty %}<div class="ga-empty"><h2>{% if scope == "mine" %}Your roster starts here{% elif scope == "saved" %}No saved teams yet{% elif scope == "fit" %}No matching openings yet{% else %}No teams found{% endif %}</h2>
-<p>{% if request.GET.game == "fortnite" and request.GET.mode %}No open spots in this mode. <a href="?scope=open&amp;game=fortnite">Explore all Fortnite modes</a>{% else %}Try another mode or build your own team.{% endif %}</p><div class="ga-actions"><a href="{% url 'teams:list' %}">All teams</a><div class="ga-actions"><a href="{% url 'teams:community' %}">Players &rarr;</a><a class="ga-btn" href="{% url 'teams:create' %}">Build your team</a></div></div></div>{% endfor %}</div>
+<p>{% if request.GET.game == "fortnite" and request.GET.mode %}No open spots in this mode. <a href="?scope=open&amp;game=fortnite">Explore all Fortnite modes</a>{% else %}Try another mode{% if can_play %} or build your own team{% endif %}.{% endif %}</p><div class="ga-actions"><a href="{% url 'teams:list' %}">All teams</a><div class="ga-actions"><a href="{% url 'teams:community' %}">Players &rarr;</a>{% if can_play %}<a class="ga-btn" href="{% url 'teams:create' %}">Build your team</a>{% endif %}</div></div></div>{% endfor %}</div>
 {% include "games/pages.html" %}{% endif %}
 {% endblock %}

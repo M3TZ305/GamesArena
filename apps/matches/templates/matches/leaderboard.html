@@ -8,7 +8,7 @@
 {% block extra_css %}
 
     <link rel="stylesheet"
-          href="{% static 'matches/css/leaderboard.css' %}?v=filters1">
+          href="{% static 'matches/css/leaderboard.css' %}?v=scoring2">
 
 {% endblock %}
 
@@ -29,7 +29,7 @@
             <h1>Leaderboard</h1>
 
             <p>
-                Discover competitive players and teams.
+                Ranked by match wins, tournament finishes and participation.
             </p>
 
         </div>
@@ -96,9 +96,10 @@
     </form>
 
     <div class="leaderboard-notice">
-        <i class="bi bi-info-circle"></i>
-        <span>Completed tournaments only &middot; Champion 100 pts &middot; Runner-up 60 &middot; Third 30 &middot; Other finishers 10.
-        Players earn their lineup's points. Rank changes since {% if period == "all" %}7 days ago{% else %}the previous period{% endif %}.</span>
+        <button type="button" class="ranking-link" data-bs-toggle="modal" data-bs-target="#ranking-guide">
+            <i class="bi bi-info-circle" aria-hidden="true"></i> How ranking works
+        </button>
+        <span>{% if has_archive %}Includes match records from season standings. {% elif rows and not has_matches %}No approved match scores in this view. Points come from finishes and participation. {% endif %}Select a points total for the breakdown.</span>
     </div>
 
     {% if podium %}
@@ -117,12 +118,7 @@
 
                     {% include "matches/includes/identity.html" with entry=row.entry category=category only %}
 
-                    <strong class="podium-points">
-
-                        {{ row.points }}
-                        <small>PTS</small>
-
-                    </strong>
+                    {% include "matches/includes/points.html" with podium_button=True %}
 
                 </article>
 
@@ -172,10 +168,11 @@
                             {% endif %}
                         </th>
 
-                        <th scope="col">Events</th>
+                        <th scope="col">Matches</th>
+                        <th scope="col">Wins</th>
+                        <th scope="col">Losses</th>
+                        <th scope="col">Win Rate</th>
                         <th scope="col">Titles</th>
-                        <th scope="col">Non-wins</th>
-                        <th scope="col">Title Rate</th>
                         <th scope="col">Points</th>
 
                     </tr>
@@ -210,22 +207,10 @@
                                 {{ row.losses|default_if_none:"—" }}
                             </td>
 
-                            <td>
-
-                                {% if row.win_rate != None %}
-
-                                    {{ row.win_rate }}%
-
-                                {% else %}
-
-                                    —
-
-                                {% endif %}
-
-                            </td>
-
+                            <td>{% if row.win_rate != None %}{{ row.win_rate }}%{% else %}&mdash;{% endif %}</td>
+                            <td>{{ row.titles }}</td>
                             <td class="leaderboard-points">
-                                {{ row.points|default_if_none:"—" }}
+                                {% include "matches/includes/points.html" %}
                             </td>
 
                         </tr>
@@ -234,7 +219,7 @@
 
                         <tr>
 
-                            <td colspan="7"
+                            <td colspan="8"
                                 class="leaderboard-empty">
 
                                 No {{ category }} found.
@@ -294,6 +279,10 @@
 
     </section>
 
+    {% include "matches/includes/scoring.html" with modal_id="ranking-guide" %}
+    {% for row in rows %}
+        {% include "matches/includes/scoring.html" %}
+    {% endfor %}
 </div>
 
 {% endblock %}

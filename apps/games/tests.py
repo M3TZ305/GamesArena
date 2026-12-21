@@ -77,6 +77,12 @@ class CatalogTests(TestCase):
         self.assertEqual(response.status_code, 302)
 
         game = Game.objects.get(name="Arena")
+        self.assertEqual(game.modes.get(team_size=3, is_active=True).name, "3v3")
+        duplicate = self.client.post(reverse("dashboard:game_add"), {
+            "name": "ARENA", "category": "sports", "description": "Test", "platform": "pc", "team_size": 3,
+        })
+        self.assertContains(duplicate, "This game name is already taken.")
+        self.assertNotContains(duplicate, "unique_game_name")
         url = reverse(
             "dashboard:game_status",
             args=[game.pk],

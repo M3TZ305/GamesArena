@@ -321,6 +321,8 @@ def revoke_organizer_role(user, administrator):
 
     if user.groups.filter(pk=organizer_group.pk).exists():
         user.groups.remove(organizer_group)
+        if not user.is_superuser and not user.groups.filter(name__in=["Administrator", "Moderator"]).exists():
+            user.groups.add(Group.objects.get(name="Player"))
 
         organizer_role_revoked(user)
 
