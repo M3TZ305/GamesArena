@@ -82,7 +82,7 @@ def discover(request, queryset):
                    all(ok for _, ok in services.eligibility(e, t)) for t in ready)]
     page = Paginator(results, 9).get_page(params.get("page"))
     slides, live_now, closing = [], [], []
-    if not params or (scope == "" and not any(params.values())):
+    if not any(value for key, value in params.items() if key != "page"):
         live_now = events.filter(status="ongoing").order_by("-start_date")[:3]
         closing = groups["open"][1].order_by("registration_end")[:2]
         slides = list(get_hero_tournaments(events.annotate(filled_count=F("filled"))))

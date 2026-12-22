@@ -1,6 +1,7 @@
-{% load identity %}
-<article class="home-team-card">
-    <div class="home-team-logo">{% include "main/includes/team_logo.html" %}</div>
+<article class="home-team-card{% if not show_fit %} recruiting-card{% endif %}">
+    <a class="home-team-logo" href="{{ team.get_absolute_url }}" aria-label="{{ team.name }}">
+        {% include "main/includes/team_logo.html" %}
+    </a>
     <div class="home-team-content">
         <h3><a href="{{ team.get_absolute_url }}">{{ team.name }}</a></h3>
         <span class="home-card-label">{{ team.game.name }} &middot; {{ team.tag }}</span>
@@ -10,9 +11,10 @@
             {% endfor %}
             <small>{{ team.size }}/{{ team.roster_limit }} Players</small>
         </div>
+        {% if show_fit %}
         <span class="home-team-vacancies">{{ team.vacancies }} open position{{ team.vacancies|pluralize }}</span>
         {% if team.wanted_roles.all %}<small>Looking for {{ team.wanted_roles.all|join:", " }}</small>{% endif %}
-        {% if show_fit and team.home_fit != None %}<span class="home-team-match">{{ team.home_fit }}% Match</span>{% endif %}
+        {% if team.home_fit != None %}<span class="home-team-match">{{ team.home_fit }}% Match</span>{% endif %}
         {% if can_play and team.can_request %}
         <form method="post" action="{% url 'teams:action' team.slug %}">
             {% csrf_token %}
@@ -21,5 +23,26 @@
         {% else %}
         <a class="home-team-link" href="{{ team.get_absolute_url }}">View Team &rarr;</a>
         {% endif %}
+        {% elif team.recruitment_roles %}
+        <small class="recruiting-roles">
+            {% if team.role_label == "Requested roles" %}Looking for{% else %}{{ team.role_label }} &middot;{% endif %}
+            {{ team.recruitment_roles|slice:":2"|join:", " }}{% if team.recruitment_roles|length > 2 %} +{{ team.recruitment_roles|length|add:"-2" }}{% endif %}
+        </small>
+        {% endif %}
     </div>
+    {% if not show_fit %}
+    <div class="home-card-footer">
+        <div class="home-team-vacancies">
+            <strong>{{ team.vacancies }} spot{{ team.vacancies|pluralize }} open</strong>
+            <small>
+                {% if team.starter_spots and team.reserve_spots %}
+                    {{ team.starter_spots }} starter{{ team.starter_spots|pluralize }} &middot; {{ team.reserve_spots }} reserve{{ team.reserve_spots|pluralize }}
+                {% elif team.starter_spots %}Starting lineup{% else %}Reserves{% endif %}
+            </small>
+        </div>
+        <a class="home-card-action" href="{{ team.get_absolute_url }}" aria-label="View team: {{ team.name }}">
+            View team <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
+    </div>
+    {% endif %}
 </article>

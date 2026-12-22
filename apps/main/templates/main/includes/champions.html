@@ -10,8 +10,19 @@
                 <div class="home-team-content">
                     <span class="home-card-label">{{ event.game.name }} &middot; {{ event.end_date|date:"d M" }}</span>
                     <h3><a href="{{ event.winner.get_absolute_url }}">{{ event.winner.name }}</a></h3>
-                    {% if event.first_prizes %}<div class="home-prize"><i class="bi bi-trophy-fill"></i> {{ event.first_prizes.0.amount|floatformat:"-2g" }} SAR</div>{% endif %}
-                    <a class="home-team-link" href="{{ event.get_absolute_url }}#prizes">{{ event.display_title }} &middot; View Results &rarr;</a>
+                    <a class="champion-event" href="{{ event.get_absolute_url }}">{{ event.display_title }}</a>
+                </div>
+                <div class="home-card-footer">
+                    {% if event.first_prizes %}
+                    <div class="home-prize">
+                        <i class="bi bi-trophy-fill" aria-hidden="true"></i>
+                        {{ event.first_prizes.0.amount|floatformat:"-2g" }} SAR
+                    </div>
+                    {% endif %}
+                    <a class="home-card-action" href="{{ event.get_absolute_url }}#bracket"
+                       aria-label="View results for {{ event.display_title }}">
+                        View results <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
                 </div>
             </article>
         </div>

@@ -9,8 +9,18 @@
     const all = s => Array.from(root.querySelectorAll(s));
     const one = s => root.querySelector(s);
 
-    let countdown, listeners;
+    let countdown, listeners, scopes;
     function setupDirectory() {
+        const previousScroll = scopes?.scrollLeft || 0;
+        scopes = one(".cup-scopes");
+        const current = scopes?.querySelector("[aria-current]");
+        if (current && scopes.scrollWidth > scopes.clientWidth) {
+            scopes.scrollLeft = previousScroll;
+            const rail = scopes.getBoundingClientRect();
+            const tab = current.getBoundingClientRect();
+            if (tab.left < rail.left + 6) scopes.scrollLeft += tab.left - rail.left - 6;
+            else if (tab.right > rail.right - 6) scopes.scrollLeft += tab.right - rail.right + 6;
+        }
         clearInterval(countdown);
         listeners?.abort();
         listeners = new AbortController();

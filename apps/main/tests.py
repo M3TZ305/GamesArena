@@ -82,6 +82,17 @@ class HeroCarouselTests(TestCase):
         self.assertContains(directory, 'id="homeHeroToggle"', count=1)
         self.assertContains(directory, live.get_absolute_url() + "#bracket")
         self.assertNotContains(directory, 'id="homeIntro"')
+        # Pagination alone should keep the Discover header and both feeds.
+        cup(games[0], "open", 1.5)
+        for number in (2, 1):
+            with self.subTest(page=number):
+                result = self.client.get(reverse("tournaments:list"), {"page": number})
+                self.assertEqual(result.context["page"].number, number)
+                self.assertEqual(result.context["slides"], directory.context["slides"])
+                self.assertContains(result, 'id="homeHeroCarousel"', count=1)
+                self.assertContains(result, "Live now")
+                self.assertContains(result, "Closing soon")
+                self.assertContains(result, 'class="cup-search"')
         filtered = self.client.get(reverse("tournaments:list"), {"scope": "ongoing"})
         self.assertNotContains(filtered, 'id="homeHeroCarousel"')
 

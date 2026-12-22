@@ -7,7 +7,7 @@ from apps.games.hub import compatibility
 from apps.games.models import Game
 from apps.matches.services.leaderboard import get_homepage_leaderboard
 from apps.moderation.models import TeamBan, UserBan
-from apps.teams.discovery import teams as team_collection
+from apps.teams.discovery import decorate, teams as team_collection
 from apps.teams.models import Friendly, Team
 from apps.tournaments.models import Contest, Tournament, TournamentPrize, TournamentRegistration
 from apps.tournaments.results import rounds
@@ -367,6 +367,11 @@ def get_homepage_context(user, selection="", registration_enabled=True):
     recommendations = get_recommendations(user)
     suggested = [team.pk for team in recommendations["teams"]] if recommendations else []
     teams = list(get_recruiting_teams(user, suggested))
+    for team in teams:
+        decorate(team, user)
+        team.starter_spots = max(0, team.capacity - team.size)
+        team.reserve_spots = team.vacancies - team.starter_spots
+
     banned = set(UserBan.objects.active().values_list("user_id", flat=True))
     for team in teams + (recommendations["teams"] if recommendations else []):
         team.preview = [
@@ -380,7 +385,7 @@ def get_homepage_context(user, selection="", registration_enabled=True):
         recommendations["events"] = [event for event in recommendations["events"] if event not in cards]
         pending = set(user.team_requests.filter(status="pending").values_list("team_id", flat=True))
         eligible = user.pk not in banned
-        for team in teams + recommendations["teams"]:
+        for team in recommendations["teams"]:
             team.can_request = eligible and team.pk not in pending
 
     champions = list(get_public_tournaments().filter(

@@ -21,13 +21,21 @@
             <progress value="{{ event.filled_count }}" max="{{ event.max_teams }}" aria-label="Team slots filled"></progress>
         </div>
         {% if event.status == "ongoing" %}
-            <a class="home-card-button" href="{{ event.get_absolute_url }}#bracket">View Matches &rarr;</a>
+            <a class="home-card-button" href="{{ event.get_absolute_url }}#bracket">
+                <i class="bi bi-diagram-3" aria-hidden="true"></i> View Matches
+            </a>
         {% elif event.status == "completed" %}
-            <a class="home-card-button" href="{{ event.get_absolute_url }}#prizes">View Results &rarr;</a>
+            <a class="home-card-button" href="{{ event.get_absolute_url }}#prizes">
+                <i class="bi bi-bar-chart" aria-hidden="true"></i> View Results
+            </a>
         {% elif event.accepting and platform_settings.tournament_registration_enabled and event.filled_count < event.max_teams %}
-            <a class="home-card-button" href="{{ event.get_absolute_url }}#entry">Register Now &rarr;</a>
+            <a class="home-card-button" href="{{ event.get_absolute_url }}#entry">
+                <i class="bi bi-person-plus" aria-hidden="true"></i> Register Now
+            </a>
         {% else %}
-            <a class="home-card-button" href="{{ event.get_absolute_url }}">View Tournament &rarr;</a>
+            <a class="home-card-button" href="{{ event.get_absolute_url }}">
+                <i class="bi bi-trophy" aria-hidden="true"></i> View Tournament
+            </a>
         {% endif %}
     </div>
 </article>

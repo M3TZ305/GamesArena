@@ -13,7 +13,14 @@
 <header class="cup-top"><h1>{% if stats %}Organizer dashboard{% else %}Tournaments{% endif %}<em>.</em></h1>
 {% if perms.tournaments.add_tournament %}<a class="ga-btn" href="{% url 'tournaments:create' %}">+ Create tournament</a>
 {% elif user.is_authenticated %}<a class="ga-btn ghost" href="{% url 'accounts:organizer_overview' %}">Become an organizer &nearr;</a>{% endif %}</header>
-<nav class="ga-tabs" aria-label="Tournament views">{% for key,label,count in tabs %}<a href="{% if key %}?scope={{ key }}{% else %}{% url 'tournaments:list' %}{% endif %}" {% if key == scope %}aria-current="page"{% endif %}>{{ label }} <b>{{ count }}</b></a>{% endfor %}</nav>
+<nav class="ga-tabs cup-scopes" aria-label="Tournament views">
+    {% for key,label,count in tabs %}
+        <a href="{% if key %}?scope={{ key }}{% else %}{% url 'tournaments:list' %}{% endif %}"{% if key == scope %} aria-current="page"{% endif %}>
+            {% if key == "ongoing" and count %}<span class="cup-live-dot" aria-hidden="true"></span>{% endif %}
+            {{ label }} <b>{{ count }}</b>
+        </a>
+    {% endfor %}
+</nav>
 {% include "main/includes/hero.html" with featured_tournaments=slides directory=True %}
 {% if stats %}<div class="cup-stats">{% for label,count in stats %}<div><small>{{ label }}</small><strong>{{ count }}</strong></div>{% endfor %}</div>{% endif %}
 <form class="cup-search" role="search" aria-label="Tournament filters">

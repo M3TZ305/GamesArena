@@ -22,8 +22,38 @@
 .cups .cup-save button {color:white;width:42px;height:42px;border-radius:50%;background:#07141edb;border:1px solid #ffffff66}
 .cups .cup-save [aria-pressed=true] {color:#00e5e5}
 .cups .ga-tabs {scroll-margin-top:95px;margin-top:18px}
-.cups .ga-tabs a {font-size:.85rem}
-.cups .ga-tabs b {font-size:.74rem;margin-left:3px}
+.ga .cups .ga-tabs.cup-scopes {
+    gap:clamp(18px,2.4vw,29px);
+}
+.cups .cup-scopes a {
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-weight:600;
+}
+.cups .cup-scopes a:focus-visible {outline-offset:-2px}
+.cups .cup-scopes b {
+    padding:3px 8px;
+    font-size:12px;
+    line-height:1.25;
+    font-variant-numeric:tabular-nums;
+    color:inherit;
+    background:color-mix(in srgb,currentColor 12%,transparent);
+    border-radius:6px;
+}
+.cup-live-dot {
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#ff5272;
+}
+@media (prefers-reduced-motion:no-preference) {
+    .cup-live-dot {animation:cup-live-pulse 2s ease-out infinite}
+    @keyframes cup-live-pulse {
+        from {box-shadow:0 0 0 0 #ff527266}
+        75%,to {box-shadow:0 0 0 5px #ff527200}
+    }
+}
 .cup-search {
     --control-height:52px;
     display:grid;

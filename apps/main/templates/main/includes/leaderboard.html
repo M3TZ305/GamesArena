@@ -1,24 +1,11 @@
 <section class="home-content-section">
 
-    <div class="home-section-header">
-
-        <div>
-
-            <h2>Leaderboard</h2>
-
-            <p>All-time points &middot; Movement over the last 7 days</p>
-
-        </div>
-
-        <a href="{% url 'matches:leaderboard' %}"
-           class="home-section-link">
-
-            View Leaderboard
-
-            <i class="bi bi-arrow-right"></i>
-
+    <div class="home-section-header home-browse-header">
+        <h2>Leaderboard</h2>
+        <a href="{% url 'matches:leaderboard' %}" class="home-section-link">
+            Full leaderboard <i class="bi bi-arrow-right" aria-hidden="true"></i>
         </a>
-
+        <p>All-time points &middot; Movement over the last 7 days</p>
     </div>
 
     <div class="row row-cols-1 row-cols-lg-2 g-3">

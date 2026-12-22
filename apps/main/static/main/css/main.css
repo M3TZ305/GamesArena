@@ -469,6 +469,66 @@ html:has(.home-intro[open]) { overflow: hidden; }
     color: var(--arena-primary-hover);
 }
 
+.home-section-header.home-browse-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 2px 10px;
+}
+
+.home-browse-header h2 { margin: 0; }
+.home-browse-header p { grid-column: 1 / -1; }
+
+.home-browse-header .home-section-link {
+    min-height: 44px;
+    color: var(--arena-text);
+    white-space: nowrap;
+    border-radius: 8px;
+}
+
+.home-browse-header .home-section-link i {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--arena-primary-soft);
+    color: var(--arena-primary);
+    font-size: 16px;
+}
+
+.home-browse-header .home-section-link:is(:hover, :focus-visible) i {
+    background: var(--arena-primary);
+    color: var(--arena-primary-contrast);
+}
+
+.home-browse-header .home-section-link:focus-visible {
+    outline: 2px solid var(--arena-primary);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .home-browse-header .home-section-link i {
+        transition: background-color 180ms ease, color 180ms ease;
+    }
+    .home-browse-header .home-section-link i::before {
+        transition: transform 180ms ease;
+    }
+    .home-browse-header .home-section-link:hover i::before {
+        transform: translateX(2px);
+    }
+}
+
+@media (min-width: 360px) and (max-width: 400px) {
+    .home-section-header.home-browse-header h2 { font-size: 19px; }
+}
+
+@media (max-width: 359px) {
+    .home-section-header.home-browse-header { grid-template-columns: 1fr; }
+    .home-browse-header .home-section-link { justify-self: end; }
+    .home-browse-header p { grid-row: 2; }
+}
+
 .home-game-card {
     display: block;
     position: relative;
@@ -680,6 +740,21 @@ html:has(.home-intro[open]) { overflow: hidden; }
     font-weight: 700;
     text-decoration: none;
     transition: var(--arena-transition);
+}
+
+.home-tournament-card .home-card-button .bi {
+    display: flex;
+    font-size: 16px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .home-tournament-card .home-card-button .bi {
+        transition: transform 180ms ease;
+    }
+
+    .home-tournament-card .home-card-button:is(:hover, :focus-visible) .bi {
+        transform: translateY(-1px) scale(1.08);
+    }
 }
 
 .home-card-button:hover {
@@ -1273,12 +1348,46 @@ html:has(.home-intro[open]) { overflow: hidden; }
     font-weight: 700;
 }
 .home-page { padding-bottom: 18px; }
+@property --home-rail-thumb {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: transparent;
+}
 .match-rail, .game-rail {
     display: flex;
     overflow-x: auto;
     scroll-snap-type: x proximity;
-    scrollbar-width: thin;
-    scrollbar-color: var(--arena-border) transparent;
+    --home-rail-thumb: color-mix(in srgb, var(--arena-primary) 35%, transparent);
+}
+:is(.match-rail, .game-rail):is(:hover, :focus-within, :active) {
+    --home-rail-thumb: color-mix(in srgb, var(--arena-primary) 85%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .match-rail, .game-rail {
+        transition: --home-rail-thumb 200ms ease;
+    }
+}
+@supports selector(::-webkit-scrollbar) {
+    :is(.match-rail, .game-rail)::-webkit-scrollbar {
+        height: 6px;
+        background: transparent;
+    }
+    :is(.match-rail, .game-rail)::-webkit-scrollbar-button {
+        display: none;
+    }
+    /* Keep the drag area wider than the visible 3px line. */
+    :is(.match-rail, .game-rail)::-webkit-scrollbar-thumb {
+        border-block: solid transparent;
+        border-block-width: 1px 2px;
+        border-radius: 999px;
+        background: var(--home-rail-thumb) padding-box;
+    }
+}
+@supports not selector(::-webkit-scrollbar) {
+    .match-rail, .game-rail {
+        scrollbar-width: thin;
+        scrollbar-color: var(--home-rail-thumb) transparent;
+    }
 }
 .match-rail {
     align-items: center;
@@ -1432,7 +1541,72 @@ html:has(.home-intro[open]) { overflow: hidden; }
 .home-squad small { margin-left: 7px; color: var(--arena-muted); font-size: 12px; }
 .home-team-content button { border: none; }
 .home-team-logo img { padding: 5px; }
-.champion { background: linear-gradient(135deg, #f2b73514, transparent 55%),var(--arena-surface); }
+.home-team-card:is(.champion, .recruiting-card) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+}
+.recruiting-card .home-team-logo { text-decoration: none; }
+.recruiting-card .home-team-content { gap: 5px; }
+.recruiting-card .home-squad { row-gap: 5px; }
+.recruiting-card .home-squad small { white-space: nowrap; }
+.recruiting-card .recruiting-roles { font-size: 13px; line-height: 1.45; }
+.recruiting-card .home-team-vacancies { display: grid; gap: 2px; font-size: 14px; }
+.recruiting-card .home-team-vacancies small { color: var(--arena-muted); font-size: 12px; font-weight: 500; }
+.home-team-card.champion {
+    background-image: linear-gradient(135deg, #f2b73514, transparent 55%);
+}
+
+.champion .home-team-content { gap: 5px; }
+.champion-event {
+    align-self: flex-start;
+    color: var(--arena-muted);
+    font-size: 13px;
+    line-height: 1.4;
+    text-decoration: none;
+}
+.champion-event:is(:hover, :focus-visible) {
+    color: var(--arena-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.home-card-footer {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.home-card-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    white-space: nowrap;
+    padding: 8px 12px;
+    min-height: 38px;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--arena-primary) 48%, var(--arena-border));
+    background: var(--arena-primary-soft);
+    color: var(--arena-primary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+}
+.home-card-action:is(:hover, :focus-visible) {
+    color: var(--arena-primary-contrast);
+    background: var(--arena-primary);
+}
+.home-team-card a:focus-visible {
+    outline: 2px solid var(--arena-primary);
+    outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .home-card-action { transition: background-color 180ms ease, color 180ms ease; }
+    .home-card-action i { transition: transform 180ms ease; }
+    .home-card-action:hover i { transform: translateX(2px); }
+}
 @media (max-width: 1100px) {
     .game-rail .home-game-card { flex-basis: calc((100% - 32px)/3); }
 }

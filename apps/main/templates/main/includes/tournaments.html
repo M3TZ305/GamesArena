@@ -1,7 +1,9 @@
 <section class="home-content-section" id="competitions">
-    <div class="home-section-header">
+    <div class="home-section-header home-browse-header">
         <h2>Tournaments</h2>
-        <a class="home-section-link" href="{% url 'tournaments:list' %}">All Tournaments &rarr;</a>
+        <a class="home-section-link" href="{% url 'tournaments:list' %}">
+            All tournaments <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
     </div>
     <nav class="home-filters" aria-label="Tournament filters">
         {% for key,label in filters.items %}
