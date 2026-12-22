@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from .health import health
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
@@ -13,6 +14,7 @@ handler404 = "apps.main.errors.missing"
 handler500 = "apps.main.errors.server_error"
 
 urlpatterns = [
+    path('healthz/', health),
     path("admin/", admin.site.urls),
     path("games/", include("apps.games.urls")),
     path("teams/", include("apps.teams.urls")),

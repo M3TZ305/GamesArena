@@ -1,4 +1,6 @@
 {% extends "teams/base.html" %}
+{% load arena_share %}
+{% block share_card %}{% share_card "player" %}{% endblock %}
 {% block hub %}
 <a class="th-back" href="{% url 'teams:community' %}">&larr; Players</a>
 {% if preview %}<p class="ga-box">Visitor preview · {% if card.public %}<a href="{{ card.get_absolute_url }}">Return to my card</a>{% else %}This card is private.{% endif %}</p>{% endif %}

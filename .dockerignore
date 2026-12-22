@@ -1,0 +1,8 @@
+**/.env*
+**/.git
+**/*.sqlite*
+**/__pycache__
+**/.venv
+private_uploads
+media
+staticfiles

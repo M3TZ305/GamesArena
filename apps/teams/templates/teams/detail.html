@@ -1,4 +1,6 @@
 {% extends "teams/base.html" %}
+{% load arena_share %}
+{% block share_card %}{% share_card "team" %}{% endblock %}
 {% block hub %}
 <a class="th-back" href="{% url 'teams:list' %}">&larr; Teams</a>
 {% include "teams/hero.html" %}

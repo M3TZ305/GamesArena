@@ -111,3 +111,29 @@ Open Announcements in the dashboard. The preview counts distinct accounts and sh
 Run `python manage.py notify_reminders --watch` in a separate process with the virtual environment active, or run `python manage.py notify_reminders` once per minute. This worker also sends the existing reminders. With `--in-app-only`, scheduled email and mixed-channel announcements wait for a normal run. Times are shown in Riyadh time.
 
 The worker rechecks permissions, audience membership and notification preferences. It never adds accounts outside the approved list. A changed tournament start time for a relative reminder, an expired event reminder or loss of access puts the announcement in Needs review. Email counts indicate submission to the configured mail backend, not delivery to a mailbox.
+
+## Production release
+
+Use the repository root with the Railway Dockerfile builder. Keep Wait for CI
+enabled on main. Require the Django CI verify job on pull requests. The workflow
+checks code, migrations, tests, a repeated PostgreSQL import and the image build.
+
+Use Railway's private Postgres DATABASE_URL reference and generate a public
+domain before deployment. Set DEBUG=False, a unique SECRET_KEY of at least
+50 random characters, and LOAD_SHOWCASE=1 only for the initial demonstration.
+Set USE_R2_STORAGE=True and provide R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
+R2_SECRET_ACCESS_KEY, R2_MEDIA_BUCKET and R2_PRIVATE_BUCKET. The latter must
+remain private. Use a verified DEFAULT_FROM_EMAIL, SUPPORT_EMAIL and a Brevo
+BREVO_API_KEY for HTTPS mail. SMTP credentials are not API keys.
+
+The release command runs deployment checks and migrations before starting
+Gunicorn. The fixture is a freshly generated fictional season without usable
+passwords, real accounts, verification records, reports or inboxes. Loading
+skips populated sites. Create the administrator separately with createsuperuser
+in the running service. Run python manage.py notify_reminders from a separate
+scheduled job sharing the database and mail settings. Avoid duplicate schedules.
+
+Check /healthz/, the homepage, registration, email, file persistence and
+restricted evidence after release. Take a database backup before schema changes.
+To revert code, redeploy the previous successful Railway deployment after
+checking schema compatibility. Restore data separately if required.

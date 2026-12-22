@@ -1,4 +1,6 @@
 {% extends "games/base.html" %}
+{% load arena_share %}
+{% block share_card %}{% share_card "game" %}{% endblock %}
 {% block arena %}
 <div class="gx">
 <div class="ga-actions"><a href="{% url 'games:list' %}">← Games</a>
