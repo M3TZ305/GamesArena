@@ -1,10 +1,15 @@
-from io import BytesIO
 import json
+from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from django.core.files.storage import InMemoryStorage
 from django.core.mail import EmailMultiAlternatives
+from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase
 
+from apps.main.models import Ticket
 from gamearena.brevo import BrevoBackend
 
 
@@ -45,3 +50,23 @@ class MailTests(SimpleTestCase):
         self.assertEqual(BrevoBackend(fail_silently=True).send_messages([self.message()]), 0)
         with self.assertRaises(TimeoutError):
             BrevoBackend().send_messages([self.message()])
+
+
+class CloudMigrationTests(TestCase):
+    def test_support_uses_private_bucket_and_handles_remote_only(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "private_uploads" / "support" / "proof.png"
+            source.parent.mkdir(parents=True)
+            source.write_bytes(b"private support screenshot")
+            Ticket.objects.create(subject="Test", message="Test", attachment="support/proof.png")
+            public, private = InMemoryStorage(), InMemoryStorage()
+            with self.settings(BASE_DIR=root, MEDIA_ROOT=root / "media"), patch(
+                "apps.main.management.commands.copy_media_to_r2.storages",
+                {"r2_media": public, "r2_private": private},
+            ):
+                call_command("copy_media_to_r2", copy=True)
+                self.assertFalse(public.exists("support/proof.png"))
+                self.assertEqual(private.open("support/proof.png").read(), source.read_bytes())
+                source.unlink()
+                call_command("copy_media_to_r2")
