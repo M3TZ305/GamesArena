@@ -307,3 +307,40 @@ OTP_MAX_SENDS_PER_HOUR = 5
 AUTHENTICATION_BACKENDS = [
     "apps.accounts.backends.UsernameOrEmailBackend",
 ]
+# Railway runs with an explicit production flag. A missing database must never
+# silently create a new SQLite file on ephemeral storage.
+PRODUCTION = bool(os.getenv("RAILWAY_ENVIRONMENT_ID")) or os.getenv("GAMEARENA_ENV") == "production"
+if PRODUCTION and (DEBUG or len(SECRET_KEY) < 50 or not os.getenv("DATABASE_URL")):
+    raise ImproperlyConfigured("Production needs DEBUG=False, a strong SECRET_KEY and DATABASE_URL.")
+if os.getenv("DATABASE_URL"):
+    import dj_database_url
+
+    DATABASES["default"] = dj_database_url.config(conn_max_age=60, conn_health_checks=True)
+    if PRODUCTION and DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
+        raise ImproperlyConfigured("Production requires PostgreSQL.")
+
+if PRODUCTION:
+    domain = os.getenv("RAILWAY_PUBLIC_DOMAIN", "").strip()
+    if domain:
+        ALLOWED_HOSTS.append(domain)
+    if not ALLOWED_HOSTS or any("*" in host for host in ALLOWED_HOSTS):
+        raise ImproperlyConfigured("Provide an exact public hostname.")
+    CSRF_TRUSTED_ORIGINS = [f"https://{host}" for host in ALLOWED_HOSTS]
+    ALLOWED_HOSTS.append("healthcheck.railway.app")
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SECURE_REDIRECT_EXEMPT = [r"^healthz/$"]
+    SECURE_HSTS_SECONDS = 3600
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+    if not USE_R2_STORAGE:
+        raise ImproperlyConfigured("Production requires durable media and private evidence storage.")
+    if not os.getenv("DEFAULT_FROM_EMAIL"):
+        raise ImproperlyConfigured("Set a verified DEFAULT_FROM_EMAIL.")
+    if os.getenv("BREVO_API_KEY"):
+        EMAIL_BACKEND = "gamearena.brevo.BrevoBackend"
+    elif EMAIL_BACKEND != "django.core.mail.backends.smtp.EmailBackend" or not EMAIL_HOST_PASSWORD:
+        raise ImproperlyConfigured("Configure Brevo HTTPS or an SMTP-enabled account.")
+    # A Railway hostname is not a domain we own for HSTS preloading.
+    if domain.endswith(".up.railway.app") and not [h for h in ALLOWED_HOSTS if h not in (domain, "healthcheck.railway.app")]:
+        SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]

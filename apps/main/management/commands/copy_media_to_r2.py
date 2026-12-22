@@ -7,6 +7,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from apps.accounts.models import Profile
 from apps.games.models import Game
+from apps.main.models import Ticket
 from apps.teams.models import Team
 from apps.tournaments.models import Contest, Tournament
 
@@ -28,7 +29,8 @@ class Command(BaseCommand):
         parser.add_argument("--copy", action="store_true")
 
     def handle(self, *args, **options):
-        local = FileSystemStorage(location=settings.MEDIA_ROOT)
+        media = FileSystemStorage(location=settings.MEDIA_ROOT)
+        support = FileSystemStorage(location=settings.BASE_DIR / "private_uploads")
 
         targets = [
             (Profile, "avatar", "r2_media"),
@@ -37,6 +39,7 @@ class Command(BaseCommand):
             (Team, "logo", "r2_media"),
             (Tournament, "banner", "r2_media"),
             (Contest, "proof", "r2_private"),
+            (Ticket, "attachment", "r2_private"),
         ]
 
         checked = set()
@@ -44,6 +47,7 @@ class Command(BaseCommand):
 
         for model, field, alias in targets:
             remote = storages[alias]
+            local = support if model is Ticket else media
 
             names = (
                 model.objects
@@ -63,8 +67,13 @@ class Command(BaseCommand):
                 checked.add(identity)
 
                 try:
+                    if model is Ticket and not name.startswith("support/"):
+                        raise ValueError("Invalid attachment path.")
                     if not local.exists(name):
-                        raise ValueError("Local file is missing.")
+                        if remote.exists(name):
+                            self.stdout.write(f"Cloud only: {alias}/{model._meta.label}.{field}")
+                            continue
+                        raise ValueError("File missing from both locations.")
 
                     if not remote.exists(name):
                         if not options["copy"]:
@@ -85,7 +94,7 @@ class Command(BaseCommand):
 
                 except Exception as error:
                     failures += 1
-                    self.stderr.write(f"Failed: {name}: {error}")
+                    self.stderr.write(f"Failed: {model._meta.label}.{field} ({type(error).__name__})")
 
         if failures:
             raise CommandError(f"{failures} media files failed verification.")

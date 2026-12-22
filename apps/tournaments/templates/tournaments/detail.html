@@ -1,4 +1,6 @@
 {% extends "tournaments/base.html" %}
+{% load arena_share %}
+{% block share_card %}{% share_card "event" %}{% endblock %}
 {% block arena %}
 <div class="cups">
 <a href="{% url 'tournaments:list' %}">&larr; Tournaments</a>
