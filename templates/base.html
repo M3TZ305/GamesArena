@@ -7,7 +7,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <link rel="icon" type="image/png" href="{% static 'accounts/avatars/default.png' %}">
+    {% include "includes/favicon.html" %}
     {% block share_card %}{% share_card %}{% endblock %}
     <title>
         {% block title %}
