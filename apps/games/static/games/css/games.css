@@ -104,7 +104,8 @@
 
 
 .gx .gx-copy {padding:clamp(22px,2.6vw,36px)}
-.gx .gx-open {font-size:14px;color:var(--positive)}
+.gx .gx-open {--link-accent:var(--positive);align-self:flex-start;margin-top:auto}
+.gx .gx-open + .gx-links {margin-top:12px}
 @media(min-width:901px) {
  .gx .gx-reel .gx-hero {min-height:275px;display:flex;align-items:center}
  .gx .gx-reel .gx-hero[hidden] {display:none}

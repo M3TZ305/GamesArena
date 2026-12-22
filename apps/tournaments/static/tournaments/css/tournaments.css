@@ -147,7 +147,12 @@
 .cups .ga-body progress {margin-bottom:18px}
 .cups .ga-body .ga-review {margin:0 0 10px}
 .cup-banner .cup-kicker {text-shadow:0 1px 4px #06141f}
-.cups .ga-body .ga-btn {margin-top:auto}
+.cups .ga-body .ga-btn {margin-top:auto;gap:8px}
+.cups .ga-body .ga-btn .bi {display:flex;font-size:17px}
+@media (prefers-reduced-motion:no-preference) {
+    .cups .ga-body .ga-btn .bi {transition:transform 180ms ease}
+    .cups .ga-body .ga-btn:is(:hover,:focus-visible) .bi {transform:translateY(-1px) scale(1.08)}
+}
 .cups .state-ongoing {color:#ff99a1}
 .cups .state-open {color:#77ffd1}
 .cup-stats {display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}
@@ -229,6 +234,8 @@
 .cups .cup-banner .cup-kicker {letter-spacing:.04em}
 .cups .cup-feed {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px;margin-top:20px}
 .cups .cup-feed .ga-box {margin:0;padding:18px}
+.cups .cup-feed h2 {display:flex;align-items:center;gap:10px}
+.cups .cup-feed h2 .bi {display:flex}
 .cups .cup-feed a {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:var(--rule)}
 .cups .cup-feed a span {color:var(--ink);font-size:15px}
 .cups .cup-feed a small {display:block;font-weight:500;margin:0}

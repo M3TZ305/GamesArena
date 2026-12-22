@@ -7,6 +7,26 @@
 [data-bs-theme=light] .ga.arena-container {
     --arena-primary-contrast:white; --dim:#476176; --tone:#006b70; --gold:#855306; --positive:#096639; --live:#aa183a;
 }
+.ga .ga-card-link {
+    display:inline-flex;
+    align-items:center;
+    gap:9px;
+    font-size:15px;
+    font-weight:700;
+    color:var(--ink);
+}
+.ga-card-link .bi {
+    display:grid;
+    place-items:center;
+    width:28px;
+    height:28px;
+    border-radius:8px;
+    font-size:17px;
+    color:var(--link-accent,var(--tone));
+    background:color-mix(in srgb,var(--link-accent,var(--tone)) 12%,transparent);
+}
+.ga .ga-card-link:is(:hover,:focus-visible) {color:var(--link-accent,var(--tone));text-decoration:underline;text-underline-offset:3px}
+
 .ga.arena-container :is(h1,h2,h3,.metric) {
     font-family:"Space Grotesk",Inter,"Segoe UI",sans-serif;
     font-weight:700; letter-spacing:-.035em; text-wrap:balance;

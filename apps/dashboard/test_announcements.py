@@ -2,6 +2,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth.models import Group, Permission
+from django.core import mail
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -148,6 +149,23 @@ class AnnouncementTests(TestCase):
         self.assertEqual(Notification.objects.get().recipient, self.player)
         mail.assert_called_once_with(self.free, "Cup", "Join us")
         self.assertEqual(Announcement.objects.get().email_count, 1)
+
+    def test_email_only_submission(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            self.send(users=[self.free.pk], delivery="email")
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [self.free.email])
+        self.assertIn("Join us", mail.outbox[0].body)
+        self.assertFalse(Notification.objects.exists())
+        self.assertContains(self.client.get(reverse("dashboard:announcements")), "Inbox delivery is unconfirmed")
+
+    @patch("apps.dashboard.services.announcements.send_event_email", side_effect=[OSError(), 1])
+    def test_mail_failure_does_not_skip_next_user(self, sender):
+        with self.assertLogs("apps.dashboard.services.announcements", level="ERROR"):
+            with self.captureOnCommitCallbacks(execute=True):
+                self.send(users=[self.free.pk, self.player.pk], delivery="email")
+        row = Announcement.objects.get()
+        self.assertEqual((sender.call_count, row.email_failed, row.email_count), (2, 1, 1))
 
     def test_topic_preference_and_no_unapproved_recipients(self):
         NotificationPreference.objects.update_or_create(

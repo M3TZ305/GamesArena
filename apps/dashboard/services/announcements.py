@@ -1,3 +1,6 @@
+import logging
+
+from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import F, Q
@@ -15,6 +18,8 @@ from apps.tournaments.models import TournamentRegistration
 from ..announcement_forms import AnnouncementForm
 from ..models import Announcement
 from .audit import record_audit
+
+logger = logging.getLogger(__name__)
 
 
 def audience_ids(data):
@@ -91,10 +96,23 @@ def destination(data):
 
 def deliver_mail(pk, users, title, message):
     for user in users:
+        reason = "not accepted"
         try:
-            ok = send_event_email(user, title, message) == 1
-        except (OSError, RuntimeError, ValueError):
+            if settings.EMAIL_BACKEND in {
+                "django.core.mail.backends.console.EmailBackend",
+                "django.core.mail.backends.dummy.EmailBackend",
+                "django.core.mail.backends.filebased.EmailBackend",
+            }:
+                ok = False
+                reason = "non-delivering email backend"
+            else:
+                ok = send_event_email(user, title, message) == 1
+        except Exception as exc:
+            # Isolate each recipient without logging email addresses or message bodies.
             ok = False
+            reason = f"{type(exc).__name__} (SMTP {getattr(exc, 'smtp_code', '-')})"
+        if not ok:
+            logger.error("Announcement %s email submission failed for user %s: %s", pk, user.pk, reason)
         field = "email_count" if ok else "email_failed"
         Announcement.objects.filter(pk=pk).update(**{field: F(field) + 1})
 

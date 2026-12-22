@@ -24,7 +24,13 @@
             · {% firstof row.sent_at row.scheduled_at row.created_at %}</small>
         <h2>{{ row.payload.title|default:"Untitled draft" }}</h2>
         <p>{{ row.audience_label|truncatechars:160 }}</p>
-        {% if tab == "sent" %}<p>{{ row.in_app_count }} in-app · {{ row.email_count }} emails submitted · {{ row.email_failed }} email failures</p>{% endif %}
+        {% if tab == "sent" %}
+            <p>{{ row.in_app_count }} in-app · {{ row.email_count }} emails submitted
+                {% if row.email_failed %} · <strong class="text-danger">{{ row.email_failed }} email submission failures</strong>{% endif %}
+            </p>
+            {% if row.email_count %}<small>Submitted to the mail server. Inbox delivery is unconfirmed.</small>
+            {% elif row.payload.delivery != "in_app" and not row.email_failed %}<small>No email submission confirmed.</small>{% endif %}
+        {% endif %}
         <details><summary>View message</summary><div>{{ row.payload.message|linebreaksbr }}</div></details>
     </div>
     <div class="d-flex flex-wrap gap-2">

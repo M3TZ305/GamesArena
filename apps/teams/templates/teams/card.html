@@ -11,5 +11,9 @@
 {% if team.open %}<p>{% if team.recruitment_roles %}{{ team.role_label }} &middot; <em>{{ team.recruitment_roles|join:", " }}</em>{% else %}{{ team.format_label }} recruitment{% endif %}</p>{% endif %}
 {% if team.fit_coverage == 1 %}<small>Limited data · one shared criterion</small>{% endif %}{% if team.score != None %}<small>{{ team.fit_coverage }} criteria · Matched on {{ team.reasons|join:", "|default:"no shared criteria" }}</small>{% endif %}
 {% with practice=team.schedule.all.0 %}{% if practice %}<small><i class="bi bi-calendar3"></i> {{ practice.day }} · {{ practice.window }} (Riyadh)</small>{% endif %}{% endwith %}
-<footer><a href="{{ team.get_absolute_url }}">View team &rarr;</a>{% if team.mine %}<b>{% if user.pk == team.captain_id %}Captain{% else %}Member{% endif %}</b>{% elif team.applied %}<a href="?scope=requests">Pending</a>{% elif team.open %}{% include "teams/join.html" %}{% endif %}</footer>
+<footer>
+    <a class="ga-card-link" href="{{ team.get_absolute_url }}">
+        <i class="bi bi-people" aria-hidden="true"></i> View team
+    </a>
+    {% if team.mine %}<b>{% if user.pk == team.captain_id %}Captain{% else %}Member{% endif %}</b>{% elif team.applied %}<a href="?scope=requests">Pending</a>{% elif team.open %}{% include "teams/join.html" %}{% endif %}</footer>
 </div></article>

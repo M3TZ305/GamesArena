@@ -282,57 +282,42 @@ h6 {
     background: var(--arena-primary-soft);
 }
 
-.theme-prism {
-    position: relative;
-    display: inline-grid;
-    grid-template-columns: repeat(2, 1fr);
-    place-items: center;
-    flex: none;
-    width: 70px;
-    height: 37px;
-    padding: 3px;
-    border: 1px solid var(--arena-border);
-    border-radius: 99px;
-    background: var(--arena-surface);
-    color: #a8bdcc;
-    cursor: pointer;
-    direction: ltr;
-}
-
-.theme-prism::before {
-    content: "";
-    position: absolute;
-    left: 3px;
-    top: 3px;
-    width: calc(50% - 3px);
-    height: calc(100% - 6px);
-    background: var(--arena-primary);
-    border-radius: 50%;
-    transform: translateX(100%);
-}
-
-.theme-prism svg { position: relative; }
-.theme-prism .prism-sun { transform: rotate(-22.5deg); }
-.theme-prism .prism-moon { color: var(--arena-primary-contrast); }
-
-[data-bs-theme="light"] .theme-prism {
-    background: var(--arena-surface-hover);
-    color: #516678;
-}
-
-[data-bs-theme="light"] .theme-prism::before { transform: translateX(0); }
-[data-bs-theme="light"] .prism-sun { color: var(--arena-primary-contrast); transform: rotate(0); }
-[data-bs-theme="light"] .prism-moon { color: inherit; transform: rotate(15deg); }
-
-.theme-prism:hover { border-color: var(--arena-primary); }
-.theme-prism:focus-visible {
+.theme-core:focus-visible {
     outline: 2px solid var(--arena-primary);
     outline-offset: 2px;
 }
 
+.theme-core-center {
+    transform-origin: 12px 12px;
+    color: var(--arena-primary);
+    filter: drop-shadow(0 0 3px color-mix(in srgb, currentColor 45%, transparent));
+}
+
+[data-bs-theme="light"] .theme-core-center {
+    transform: rotate(180deg);
+    color: var(--arena-text);
+    filter: none;
+}
+
+.theme-core:is(:hover, :focus-visible) .theme-core-center {
+    color: var(--arena-primary);
+}
+
 @media (prefers-reduced-motion: no-preference) {
-    .theme-prism::before, .theme-prism svg {
-        transition: transform 220ms ease-in-out, color 180ms ease, background-color 220ms ease;
+    .theme-core svg {
+        transition: transform 260ms ease-out;
+    }
+
+    .theme-core-center {
+        transition: transform 260ms ease-out, color 180ms ease, filter 220ms ease;
+    }
+
+    [data-bs-theme="light"] .theme-core svg {
+        transform: rotate(60deg);
+    }
+
+    [data-bs-theme="light"] .theme-core-center {
+        transform: rotate(120deg);
     }
 }
 

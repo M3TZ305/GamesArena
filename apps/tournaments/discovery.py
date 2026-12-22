@@ -88,32 +88,36 @@ def discover(request, queryset):
         slides = list(get_hero_tournaments(events.annotate(filled_count=F("filled"))))
     for event in [*page.object_list, *slides]:
         event.mine = host and event.organizer_id == user.pk
-        event.cta = "View details"
+        event.cta, event.cta_icon = "View details", "trophy"
         event.anchor = ""
         if event.mine:
-            event.cta, event.anchor = "Manage tournament", "#manage"
+            event.cta, event.cta_icon, event.anchor = "Manage tournament", "sliders", "#manage"
         elif event.status == "ongoing":
-            event.cta, event.anchor = ("View draw" if event.season_key else "View live scores"), "#bracket"
+            event.anchor = "#bracket"
+            event.cta, event.cta_icon = (
+                ("View draw", "diagram-3") if event.season_key else ("View live scores", "broadcast")
+            )
         elif event.status == "completed":
-            event.cta, event.anchor = "View final standings", "#bracket"
+            event.cta, event.cta_icon, event.anchor = "View final standings", "bar-chart", "#bracket"
         elif event.entered:
             event.anchor = "#entry"
-            event.cta = {"pending": "Pending approval", "waitlist": "My waitlist spot"}.get(
-                event.entry_status, "Check in" if event.checking_in else "My entry"
-            )
+            event.cta, event.cta_icon = {
+                "pending": ("Pending approval", "clock"),
+                "waitlist": ("My waitlist spot", "list-ol"),
+            }.get(event.entry_status, ("Check in", "check-circle") if event.checking_in else ("My entry", "ticket"))
         elif event.accepting:
             own = [t for t in teams if t.game_id == event.game_id and t.capacity == event.capacity]
             event.anchor = "#entry"
             if not user.is_authenticated:
-                event.cta = "Sign in to register"
+                event.cta, event.cta_icon = "Sign in to register", "box-arrow-in-right"
             elif not own:
-                event.cta, event.anchor = "Find a team", "#players"
+                event.cta, event.cta_icon, event.anchor = "Find a team", "search", "#players"
             elif not any(t.size == event.capacity for t in own):
-                event.cta, event.anchor = "Complete roster", "#players"
+                event.cta, event.cta_icon, event.anchor = "Complete roster", "people", "#players"
             elif event.filled >= event.max_teams:
-                event.cta = "Join waitlist"
+                event.cta, event.cta_icon = "Join waitlist", "hourglass-split"
             else:
-                event.cta = "Register team"
+                event.cta, event.cta_icon = "Register team", "person-plus"
     stats = None
     if scope == "hosting" and host:
         stats = [("Tournaments", hosting.count()), ("Confirmed teams", hosting.filter(

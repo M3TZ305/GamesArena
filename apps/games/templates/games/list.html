@@ -43,7 +43,12 @@
     <small>{{ game.get_category_display }}</small><h2><a href="{{ game.get_absolute_url }}">{{ game }}</a></h2>
     <div class="gx-labels"><i class="bi {% if game.platform == 'pc' %}bi-pc-display{% elif game.platform == 'console' %}bi-controller{% else %}bi-display{% endif %}"></i> {{ game.get_platform_display }}</div>
     <div class="gx-formats">{% for mode in game.formats %}<span>{{ mode.name }}</span>{% empty %}<span>{{ game.team_size }}v{{ game.team_size }}</span>{% endfor %}</div>
-    {% if game.recruiting_count %}<a class="gx-open" href="{{ game.get_absolute_url }}?tab=teams&amp;open=1#game-hub">{{ game.recruiting_count }} team{{ game.recruiting_count|pluralize }} recruiting &rarr;</a>{% endif %}
+    {% if game.recruiting_count %}
+      <a class="gx-open ga-card-link" href="{{ game.get_absolute_url }}?tab=teams&amp;open=1#game-hub">
+        <i class="bi bi-person-plus" aria-hidden="true"></i>
+        {{ game.recruiting_count }} team{{ game.recruiting_count|pluralize }} recruiting
+      </a>
+    {% endif %}
     <div class="gx-links"><a href="{% url 'tournaments:list' %}?game={{ game.slug }}&amp;scope=open"><i class="bi bi-trophy"></i> {{ game.open_count }} open</a><a href="{{ game.get_absolute_url }}?tab=teams"><i class="bi bi-people"></i> {{ game.squads }} teams</a></div>
   </div>
 </article>
